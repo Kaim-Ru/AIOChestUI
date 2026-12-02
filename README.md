@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./.github/icon.png" width="70" alt="icon">
+  <img src="./.github/icon.png" width="128" alt="icon">
 </p>
 
 <h1 align="center">All-in-One ChestUI</h1>
