@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./.github/icon.png" width="128" alt="icon">
+</p>
+
 <h1 align="center">All-in-One ChestUI</h1>
 
 <p align="center">
