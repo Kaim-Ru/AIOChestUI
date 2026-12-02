@@ -1,8 +1,8 @@
-# All-in-One ChestUI
+<h1 align="center">All-in-One ChestUI</h1>
 
-A general-purpose ChestUI for Minecraft Bedrock that you can run from the Script API or commands.
-
-Requires Minecraft Bedrock 1.26.70 or later (Preview) with Beta APIs enabled.
+<p align="center">
+  A general-purpose ChestUI for Minecraft Bedrock that you can run from the Script API or commands.
+</p>
 
 ## Install
 
