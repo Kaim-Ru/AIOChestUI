@@ -374,6 +374,13 @@ world.afterEvents.entitySpawn.subscribe(({ entity }) => {
   if (entity.typeId === "minecraft:item" && isDisplayItem(entity.getComponent(EntityComponentTypes.Item)?.itemStack)) entity.remove();
 });
 
+// A display item that still reaches a player's inventory is removed from it.
+world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => {
+  if (!isDisplayItem(itemStack)) return;
+  const inventory = inventoryOf(player);
+  if (isDisplayItem(inventory.getItem(slot))) inventory.setItem(slot, undefined);
+});
+
 system.afterEvents.scriptEventReceive.subscribe(
   ({ id, message }) => {
     if (id !== REQUEST_EVENT) return;
