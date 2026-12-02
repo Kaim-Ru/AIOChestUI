@@ -47,7 +47,7 @@ npm ci
 npm run build   # or: npm run watch
 ```
 
-`BP` and `RP` are the packs; link them into `development_behavior_packs` and `development_resource_packs`.
+link `BP` and `RP` into `development_behavior_packs` and `development_resource_packs`.
 
 ## Release
 
