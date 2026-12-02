@@ -1,0 +1,16 @@
+pack.name=All-in-One ChestUI
+pack.description=A general-purpose ChestUI you can run from the Script API or commands
+item.chestui:dummyitem= 
+tile.chestui:slot_blocker.name=Slot Blocker (default)
+tile.chestui:slot_blocker_red.name=Slot Blocker (red)
+tile.chestui:slot_blocker_orange.name=Slot Blocker (orange)
+tile.chestui:slot_blocker_yellow.name=Slot Blocker (yellow)
+tile.chestui:slot_blocker_lime.name=Slot Blocker (lime)
+tile.chestui:slot_blocker_green.name=Slot Blocker (green)
+tile.chestui:slot_blocker_cyan.name=Slot Blocker (cyan)
+tile.chestui:slot_blocker_blue.name=Slot Blocker (blue)
+tile.chestui:slot_blocker_purple.name=Slot Blocker (purple)
+tile.chestui:slot_blocker_pink.name=Slot Blocker (pink)
+tile.chestui:slot_blocker_brown.name=Slot Blocker (brown)
+tile.chestui:slot_blocker_big_3x3.name=Slot Blocker (big 3x3)
+tile.chestui:slot_blocker_big_3x3.tooltip=--big

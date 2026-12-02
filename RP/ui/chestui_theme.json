@@ -1,0 +1,405 @@
+// Background themes. A theme is shown when the container title ends with its token (see BP src/chestui/theme.ts).
+// To add a theme from another resource pack, put ui/chestui_theme.json at this same path, rank that pack above this one, and append:
+//   { "namespace": "chestui_theme", "bg": { "modifications": [ { "array_name": "controls", "operation": "insert_back",
+//     "value": { "ocean@chestui_theme.theme": { "$chestui_theme_name": "ocean", "$chestui_theme_tex_3": "textures/ui/ocean_3" } } } ] } }
+// Rows without a texture fall back to the default background.
+// "$chestui_theme_title_color" and "$chestui_theme_inventory_color" colour the title and "Inventory", [0.3, 0.3, 0.3] unless set;
+// "$chestui_theme_close_color" colours the close button's ×, vanilla's [0.275, 0.271, 0.275] unless set.
+// "$chestui_theme_show_title" and "$chestui_theme_show_inventory" set to false hide the title and "Inventory".
+{
+  "namespace": "chestui_theme",
+  // The title, "Inventory" and the close button, drawn by the background so each theme can colour them
+  // (virtual_container_screen.json hides the vanilla ones). bg is the dialog plus 64px on each side, so the offsets are vanilla's plus 64px.
+  "chrome": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "layer": "$chestui_chrome_layer",
+    "$chestui_chrome_layer|default": 1,
+    "$chestui_title_color|default": [0.3, 0.3, 0.3],
+    "$chestui_inventory_color|default": [0.3, 0.3, 0.3],
+    "$chestui_close_color|default": [0.275, 0.271, 0.275],
+    "$chestui_show_title|default": true,
+    "$chestui_show_inventory|default": true,
+    "controls": [
+      {
+        // virtual_container.container_label: 7px right and 10px down from the dialog's top left, 90% of its width.
+        "title": {
+          "type": "label",
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "offset": [71, 74],
+          "size": ["90% - 115.2px", "default"],
+          "max_size": ["90% - 115.2px", 10],
+          "text": "$container_title",
+          "color": "$chestui_title_color",
+          "localize": true,
+          "visible": "$chestui_show_title"
+        }
+      },
+      {
+        // common.inventory_panel_bottom_half_with_label: 7px right and 90px up from the dialog's bottom left.
+        "inventory": {
+          "type": "label",
+          "anchor_from": "bottom_left",
+          "anchor_to": "top_left",
+          "offset": [71, -154],
+          "text": "container.inventory",
+          "color": "$chestui_inventory_color",
+          "visible": "$chestui_show_inventory"
+        }
+      },
+      {
+        // common.close_button as common.common_panel places it. The × keeps the theme's colour in every state;
+        // hover and pressed put a half-clear black square behind it, which reads on any background.
+        "close@common.close_button": {
+          // common.close_button's own offset, [-2, 2], plus bg's 64px margin.
+          "offset": [-66, 66],
+          "controls": [
+            // Black at 1 - 0xae / 0xc6 darkens vanilla's #c6c6c6 panel to its hover #aeaeae.
+            { "default@chestui_theme.close_image": { "$chestui_close_shade": 0 } },
+            { "hover@chestui_theme.close_image": { "$chestui_close_shade": 0.121 } },
+            { "pressed@chestui_theme.close_image": { "$chestui_close_shade": 0.121 } }
+          ]
+        }
+      }
+    ]
+  },
+  // common.close_button_panel: vanilla's white × in the theme's colour, over a black square as opaque as $chestui_close_shade.
+  "close_image": {
+    "type": "panel",
+    "layer": 1,
+    "size": [15, 15],
+    "controls": [
+      {
+        "shade": {
+          "type": "image",
+          "layer": 1,
+          "size": ["100%", "100%"],
+          "texture": "textures/ui/white",
+          "color": [0, 0, 0],
+          "alpha": "$chestui_close_shade"
+        }
+      },
+      {
+        "image": {
+          "type": "image",
+          "layer": 2,
+          "size": ["100%", "100%"],
+          "texture": "textures/ui/close_button_default_light",
+          "color": "$chestui_close_color"
+        }
+      }
+    ]
+  },
+  "theme": {
+    "type": "panel",
+    "size": [
+      "100%",
+      "100%"
+    ],
+    "layer": 1,
+    "$chestui_theme_name|default": "",
+    "$chestui_theme_title_color|default": [0.3, 0.3, 0.3],
+    "$chestui_theme_inventory_color|default": [0.3, 0.3, 0.3],
+    "$chestui_theme_close_color|default": [0.275, 0.271, 0.275],
+    "$chestui_theme_show_title|default": true,
+    "$chestui_theme_show_inventory|default": true,
+    "$chestui_theme_tex_1|default": "textures/ui/chestui/default_1",
+    "$chestui_theme_tex_2|default": "textures/ui/chestui/default_2",
+    "$chestui_theme_tex_3|default": "textures/ui/chestui/default_3",
+    "$chestui_theme_tex_4|default": "textures/ui/chestui/default_4",
+    "$chestui_theme_tex_5|default": "textures/ui/chestui/default_5",
+    "$chestui_theme_tex_6|default": "textures/ui/chestui/default_6",
+    "property_bag": {
+      "#chestui_title": "$container_title",
+      "#chestui_name": "$chestui_theme_name"
+    },
+    "bindings": [
+      {
+        "binding_type": "view",
+        "source_property_name": "(((((#chestui_title - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((#chestui_title - '§') + '_'))",
+        "target_property_name": "#visible"
+      }
+    ],
+    "controls": [
+      {
+        "rows_1": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_1",
+          "visible": "$container_rows_1"
+        }
+      },
+      {
+        "rows_2": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_2",
+          "visible": "$container_rows_2"
+        }
+      },
+      {
+        "rows_3": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_3",
+          "visible": "$container_rows_3"
+        }
+      },
+      {
+        "rows_4": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_4",
+          "visible": "$container_rows_4"
+        }
+      },
+      {
+        "rows_5": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_5",
+          "visible": "$container_rows_5"
+        }
+      },
+      {
+        "rows_6": {
+          "type": "image",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "texture": "$chestui_theme_tex_6",
+          "visible": "$container_rows_6"
+        }
+      },
+      {
+        "chrome@chestui_theme.chrome": {
+          "$chestui_title_color": "$chestui_theme_title_color",
+          "$chestui_inventory_color": "$chestui_theme_inventory_color",
+          "$chestui_close_color": "$chestui_theme_close_color",
+          "$chestui_show_title": "$chestui_theme_show_title",
+          "$chestui_show_inventory": "$chestui_theme_show_inventory"
+        }
+      }
+    ]
+  },
+  "bg": {
+    "type": "panel",
+    "size": [
+      "100% + 128px",
+      "100% + 128px"
+    ],
+    "anchor_from": "center",
+    "anchor_to": "center",
+    "controls": [
+      {
+        "base": {
+          "type": "panel",
+          "size": [
+            "100%",
+            "100%"
+          ],
+          "layer": 0,
+          "controls": [
+            {
+              "default_1": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_1",
+                "visible": "$container_rows_1"
+              }
+            },
+            {
+              "default_2": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_2",
+                "visible": "$container_rows_2"
+              }
+            },
+            {
+              "default_3": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_3",
+                "visible": "$container_rows_3"
+              }
+            },
+            {
+              "default_4": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_4",
+                "visible": "$container_rows_4"
+              }
+            },
+            {
+              "default_5": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_5",
+                "visible": "$container_rows_5"
+              }
+            },
+            {
+              "default_6": {
+                "type": "image",
+                "size": [
+                  "100%",
+                  "100%"
+                ],
+                "texture": "textures/ui/chestui/default_6",
+                "visible": "$container_rows_6"
+              }
+            },
+            {
+              // On the base images' own layer, so any theme above covers them.
+              "chrome@chestui_theme.chrome": { "$chestui_chrome_layer": 0 }
+            }
+          ]
+        }
+      },
+      {
+        "red@chestui_theme.theme": {
+          "$chestui_theme_name": "red",
+          "$chestui_theme_tex_1": "textures/ui/chestui/red_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/red_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/red_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/red_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/red_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/red_6"
+        }
+      },
+      {
+        "orange@chestui_theme.theme": {
+          "$chestui_theme_name": "orange",
+          "$chestui_theme_tex_1": "textures/ui/chestui/orange_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/orange_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/orange_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/orange_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/orange_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/orange_6"
+        }
+      },
+      {
+        "yellow@chestui_theme.theme": {
+          "$chestui_theme_name": "yellow",
+          "$chestui_theme_tex_1": "textures/ui/chestui/yellow_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/yellow_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/yellow_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/yellow_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/yellow_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/yellow_6"
+        }
+      },
+      {
+        "lime@chestui_theme.theme": {
+          "$chestui_theme_name": "lime",
+          "$chestui_theme_tex_1": "textures/ui/chestui/lime_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/lime_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/lime_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/lime_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/lime_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/lime_6"
+        }
+      },
+      {
+        "green@chestui_theme.theme": {
+          "$chestui_theme_name": "green",
+          "$chestui_theme_tex_1": "textures/ui/chestui/green_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/green_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/green_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/green_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/green_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/green_6"
+        }
+      },
+      {
+        "cyan@chestui_theme.theme": {
+          "$chestui_theme_name": "cyan",
+          "$chestui_theme_tex_1": "textures/ui/chestui/cyan_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/cyan_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/cyan_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/cyan_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/cyan_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/cyan_6"
+        }
+      },
+      {
+        "blue@chestui_theme.theme": {
+          "$chestui_theme_name": "blue",
+          "$chestui_theme_tex_1": "textures/ui/chestui/blue_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/blue_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/blue_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/blue_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/blue_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/blue_6"
+        }
+      },
+      {
+        "purple@chestui_theme.theme": {
+          "$chestui_theme_name": "purple",
+          "$chestui_theme_tex_1": "textures/ui/chestui/purple_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/purple_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/purple_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/purple_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/purple_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/purple_6"
+        }
+      },
+      {
+        "pink@chestui_theme.theme": {
+          "$chestui_theme_name": "pink",
+          "$chestui_theme_tex_1": "textures/ui/chestui/pink_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/pink_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/pink_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/pink_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/pink_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/pink_6"
+        }
+      },
+      {
+        "brown@chestui_theme.theme": {
+          "$chestui_theme_name": "brown",
+          "$chestui_theme_tex_1": "textures/ui/chestui/brown_1",
+          "$chestui_theme_tex_2": "textures/ui/chestui/brown_2",
+          "$chestui_theme_tex_3": "textures/ui/chestui/brown_3",
+          "$chestui_theme_tex_4": "textures/ui/chestui/brown_4",
+          "$chestui_theme_tex_5": "textures/ui/chestui/brown_5",
+          "$chestui_theme_tex_6": "textures/ui/chestui/brown_6"
+        }
+      }
+    ]
+  }
+}

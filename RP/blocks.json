@@ -1,0 +1,39 @@
+{
+  "format_version": "1.21.0",
+  "chestui:slot_blocker": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_red": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_orange": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_yellow": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_lime": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_green": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_cyan": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_blue": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_purple": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_pink": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_brown": {
+    "sound": "stone"
+  },
+  "chestui:slot_blocker_big_3x3": {
+    "sound": "stone"
+  }
+}

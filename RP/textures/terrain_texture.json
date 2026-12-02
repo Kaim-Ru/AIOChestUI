@@ -1,0 +1,44 @@
+{
+  "resource_pack_name": "vanilla",
+  "texture_name": "atlas.terrain",
+  "padding": 8,
+  "num_mip_levels": 4,
+  "texture_data": {
+    "chestui_slot_blocker_default": {
+      "textures": "textures/blocks/chestui/slot_blocker_default"
+    },
+    "chestui_slot_blocker_red": {
+      "textures": "textures/blocks/chestui/slot_blocker_red"
+    },
+    "chestui_slot_blocker_orange": {
+      "textures": "textures/blocks/chestui/slot_blocker_orange"
+    },
+    "chestui_slot_blocker_yellow": {
+      "textures": "textures/blocks/chestui/slot_blocker_yellow"
+    },
+    "chestui_slot_blocker_lime": {
+      "textures": "textures/blocks/chestui/slot_blocker_lime"
+    },
+    "chestui_slot_blocker_green": {
+      "textures": "textures/blocks/chestui/slot_blocker_green"
+    },
+    "chestui_slot_blocker_cyan": {
+      "textures": "textures/blocks/chestui/slot_blocker_cyan"
+    },
+    "chestui_slot_blocker_blue": {
+      "textures": "textures/blocks/chestui/slot_blocker_blue"
+    },
+    "chestui_slot_blocker_purple": {
+      "textures": "textures/blocks/chestui/slot_blocker_purple"
+    },
+    "chestui_slot_blocker_pink": {
+      "textures": "textures/blocks/chestui/slot_blocker_pink"
+    },
+    "chestui_slot_blocker_brown": {
+      "textures": "textures/blocks/chestui/slot_blocker_brown"
+    },
+    "chestui_slot_blocker_big_3x3": {
+      "textures": "textures/blocks/chestui/slot_blocker_big_3x3"
+    }
+  }
+}

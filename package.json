@@ -1,0 +1,21 @@
+{
+  "name": "all-in-one-chestui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "tsdown",
+    "watch": "tsdown --watch",
+    "typecheck": "tsc"
+  },
+  "devDependencies": {
+    "@bedrock-apis/env-types": "1.1.0-rc",
+    "@minecraft/server": "2.13.0-beta.1.26.70-preview.26",
+    "@minecraft/server-ui": "2.5.0-beta.1.26.70-preview.26",
+    "tsdown": "^0.23.7",
+    "typescript": "^7.0.2"
+  },
+  "overrides": {
+    "@minecraft/server": "$@minecraft/server"
+  }
+}

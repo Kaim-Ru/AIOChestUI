@@ -1,0 +1,48 @@
+# Pushing a tag such as v0.1.0 builds the packs and publishes a release with them.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+      - name: Check the version
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          for file in package.json BP/manifest.json RP/manifest.json; do
+            actual=$(jq -r '.version // .header.version' "$file")
+            if [ "$actual" != "$VERSION" ]; then
+              echo "::error file=$file::version is $actual, but the tag says $VERSION"
+              exit 1
+            fi
+          done
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: Package
+        run: |
+          NAME="AIOChestUI_v$VERSION"
+          mkdir dist
+          (cd BP && zip -qr "../dist/${NAME}_BP.mcpack" .)
+          (cd RP && zip -qr "../dist/${NAME}_RP.mcpack" .)
+          zip -qr "dist/${NAME}.mcaddon" BP RP
+          cp client/chestui.js client/chestui.d.ts dist/
+
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "All-in-One ChestUI $GITHUB_REF_NAME" --generate-notes

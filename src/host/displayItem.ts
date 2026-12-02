@@ -1,0 +1,54 @@
+import { ItemStack } from "@minecraft/server";
+import { labelText, MAX_LABEL_OFFSET, utf8Length } from "../chestui/slotOptions";
+import { SlotFlags } from "../chestui/store";
+
+// Markers must match the RP (ui/virtual_container_screen.json), which reads them from the tooltip text.
+const MARKER = "§r§c§h§u§i";
+const DISPLAY = `${MARKER}§r`;
+const LABELED = `${MARKER}§t§r`;
+const BLANK = `${MARKER}§b§r`;
+const DISABLED = `${MARKER}§n§r`;
+const NO_TOOLTIP = `${MARKER}§q§r`;
+const NO_SHADOW = `${MARKER}§s§r`;
+const BLANK_ITEM_ID = "chestui:dummyitem";
+
+export function createDisplayItem(source: ItemStack | undefined, flags: SlotFlags): ItemStack {
+  const marks = (flags.disabled ? DISABLED : "") + (flags.tooltip ? "" : NO_TOOLTIP) + (flags.labelShadow ? "" : NO_SHADOW);
+  if (!source) return withMarkerLine(new ItemStack(BLANK_ITEM_ID), BLANK + marks);
+
+  const item = source.clone();
+  if (flags.label === undefined) return withMarkerLine(item, DISPLAY + marks);
+
+  // In front of the label go three two-digit numbers as format codes, which the RP cuts out by byte position:
+  // the label's byte length, then its x and y offsets plus MAX_LABEL_OFFSET + 1, so neither is negative.
+  const label = labelText(flags.label);
+  const digits = (value: number): string => [...String(value).padStart(2, "0")].map((digit) => `§${digit}`).join("");
+  const [x, y] = flags.labelOffset;
+  const head = digits(utf8Length(label)) + digits(x + MAX_LABEL_OFFSET + 1) + digits(y + MAX_LABEL_OFFSET + 1);
+  // A name is required to carry the label, and "%" makes the game translate the key mid-text.
+  const name = item.nameTag ?? `%${item.localizationKey}`;
+  item.nameTag = `${head}${label}${name}`;
+  return withMarkerLine(item, LABELED + marks);
+}
+
+export function isDisplayItem(item: ItemStack | undefined): boolean {
+  return !!item && (item.typeId === BLANK_ITEM_ID || item.getLore().some((line) => line.startsWith(MARKER)));
+}
+
+export function sameItem(a: ItemStack | undefined, b: ItemStack | undefined): boolean {
+  if (!a || !b) return a === b;
+  const loreA = a.getLore();
+  const loreB = b.getLore();
+  return (
+    a.typeId === b.typeId &&
+    a.amount === b.amount &&
+    a.nameTag === b.nameTag &&
+    loreA.length === loreB.length &&
+    loreA.every((line, index) => line === loreB[index])
+  );
+}
+
+function withMarkerLine(item: ItemStack, marker: string): ItemStack {
+  item.setLore([...item.getLore(), marker]);
+  return item;
+}
