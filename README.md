@@ -8,6 +8,12 @@
   A general-purpose ChestUI for Minecraft Bedrock that you can run from the Script API or commands.
 </p>
 
+<p align="center">
+  <img src="./.github/example_shop.png" height="240" alt="Shop example">
+  <img src="./.github/example_bag.png" height="240" alt="Saved Bag example">
+  <img src="./.github/example_pages.png" height="240" alt="Pages example">
+</p>
+
 ## Install
 
 Download `AIOChestUI_v*.mcaddon` from [Releases](../../releases) and open it, then add both packs to your world.
