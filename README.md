@@ -43,3 +43,7 @@ npm run build   # or: npm run watch
 
 Set the same version in `package.json`, `BP/manifest.json` and `RP/manifest.json`, then push a tag such as `v0.1.0`.
 GitHub Actions builds the packs and attaches the `.mcaddon`, both `.mcpack` files and `chestui.js` to the release.
+
+## License
+
+MIT
