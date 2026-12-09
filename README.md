@@ -26,13 +26,27 @@ Copy `chestui.js` and `chestui.d.ts` from the release into your add-on's `script
 import { ItemStack } from "@minecraft/server";
 import { ChestUI } from "./chestui.js";
 
-const ui = new ChestUI()
+// One layout is used as it is.
+new ChestUI(["a   b    "])
   .title("Shop")
-  .layout(["a        "])
-  .item("a", new ItemStack("minecraft:diamond"))
-  .onClick(({ player, key }) => player.sendMessage(`Clicked ${key}`));
-ui.open(player);
+  .item("a", new ItemStack("minecraft:diamond"), ({ player }) => player.sendMessage("Diamond"))
+  .item("b", new ItemStack("minecraft:emerald"))
+  .onClick(({ player, key }) => player.sendMessage(`Clicked ${key}`))
+  .show(player);
+
+// Named layouts: choose one with layout() before show().
+const pages = new ChestUI({ main: ["a       >"], more: ["<   c    "] });
+pages
+  .layout("main")
+  .item(">", new ItemStack("minecraft:arrow"), () => pages.layout("more"))
+  .item("<", new ItemStack("minecraft:arrow"), () => pages.layout("main"))
+  .show(player);
 ```
+
+Keys and layout names are checked by type: `item("z")` and `layout("mroe")` are errors when the layouts do not have them.
+
+A ChestUI is removed once its last viewer closes it, with whatever its input slots hold; return those items in `onClose`.
+Pass `{ id: "...", saved: true }` as the second argument to keep it, and its items, until `dispose()`.
 
 ## Commands
 

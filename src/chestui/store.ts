@@ -52,6 +52,7 @@ export function assertUIId(id: string): void {
 
 export const idTag = (id: string): string => ID_PREFIX + id;
 export const viewerTag = (playerName: string): string => VIEWER_PREFIX + playerName;
+export const hasViewers = (entity: Entity): boolean => entity.getTags().some((tag) => tag.startsWith(VIEWER_PREFIX));
 
 export function tagValue(entity: Entity, prefix: string): string | undefined {
   return entity.getTags().find((tag) => tag.startsWith(prefix))?.slice(prefix.length);

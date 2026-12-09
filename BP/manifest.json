@@ -4,27 +4,27 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "3bc1ef04-c8b0-4e72-bf68-96e39f32428e",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "min_engine_version": "1.26.70"
   },
   "modules": [
     {
       "type": "data",
       "uuid": "b79efadd-620c-4a1e-ad98-aa3c7625c1fd",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "type": "script",
       "language": "javascript",
       "uuid": "ba59e75f-30c8-4d6f-819d-75f709365a9f",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "entry": "scripts/main.js"
     }
   ],
   "dependencies": [
     {
       "uuid": "46f90d9d-09eb-4307-bc09-c321c9c320ce",
-      "version": "0.1.0"
+      "version": "0.2.0"
     },
     {
       "module_name": "@minecraft/server",

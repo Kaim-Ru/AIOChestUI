@@ -4,20 +4,20 @@
     "name": "pack.name",
     "description": "pack.description",
     "uuid": "46f90d9d-09eb-4307-bc09-c321c9c320ce",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "min_engine_version": "1.26.70"
   },
   "modules": [
     {
       "type": "resources",
       "uuid": "18656fef-fd61-49c2-915c-6a1ed4bd1276",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ],
   "dependencies": [
     {
       "uuid": "3bc1ef04-c8b0-4e72-bf68-96e39f32428e",
-      "version": "0.1.0"
+      "version": "0.2.0"
     }
   ],
   "metadata": {
