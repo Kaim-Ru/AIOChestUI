@@ -1,4 +1,3 @@
-import "../host/area";
 import { hostBus } from "../host/host";
 import { useBus } from "./connection";
 
