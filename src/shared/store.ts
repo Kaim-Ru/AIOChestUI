@@ -40,9 +40,20 @@ export interface SlotFlags {
 
 let idCount = 0;
 
+// The random part keeps two add-ons that make a UI in the same millisecond apart.
+const RANDOM_ID_CHARS = 8;
+
+function randomIdPart(): string {
+  let part = "";
+  while (part.length < RANDOM_ID_CHARS) {
+    part += Math.floor(Math.random() * 36).toString(36);
+  }
+  return part;
+}
+
 // Chosen IDs start with a letter or digit, so generated ones start with "_".
 export function newUIId(): string {
-  return `_${Date.now().toString(36)}${(idCount++).toString(36)}`;
+  return `_${Date.now().toString(36)}${(idCount++).toString(36)}${randomIdPart()}`;
 }
 
 export function assertUIId(id: string): void {
