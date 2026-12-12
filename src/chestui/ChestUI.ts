@@ -16,7 +16,12 @@ import {
   slotsOf,
 } from "../shared/grid";
 import { playerById } from "../shared/players";
-import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
+import {
+  assertSlotOptions,
+  DisplaySlotOptions,
+  InputSlotOptions,
+  SlotOptions,
+} from "../shared/slotOptions";
 import {
   assertUIId,
   hasViewers,
@@ -83,13 +88,14 @@ type AnyLayoutsSoBareChestUIAcceptsEveryChestUI = any;
 type ClickHandler = (event: ChestUIClickEvent) => void;
 type InputHandler = (event: ChestUIInputEvent) => void;
 type CloseHandler = (event: ChestUICloseEvent) => void;
+type KeyHandlers<H> = Map<string, H | undefined>;
 type Lifecycle = "alive" | "removedAfterClose" | "disposed";
 
 const INPUT_KEY_DEFINITION: KeyDefinition = { options: { input: true } };
 
 function splitOptionsAndHandler(
   optionsOrHandler: SlotOptions | ClickHandler | undefined,
-  handler: ClickHandler | undefined,
+  handler: ClickHandler | InputHandler | undefined,
 ) {
   if (typeof optionsOrHandler === "function")
     return { options: {}, handler: optionsOrHandler };
@@ -140,10 +146,8 @@ export class ChestUI<
   private clickHandler?: ClickHandler;
   private inputHandler?: InputHandler;
   private closeHandler?: CloseHandler;
-  private readonly keyClickHandlers = new Map<
-    string,
-    ClickHandler | undefined
-  >();
+  private readonly keyClickHandlers: KeyHandlers<ClickHandler> = new Map();
+  private readonly keyInputHandlers: KeyHandlers<InputHandler> = new Map();
 
   /** With one layout it is used at once; with named layouts, choose one with {@link ChestUI.layout} before showing. */
   constructor(layouts: L, options: ChestUIOptions = {}) {
@@ -213,37 +217,48 @@ export class ChestUI<
   /**
    * Sets what every slot with `key` is: the item shown in a display slot, or the item an input slot starts with.
    * The slots change at once, so an input slot loses what it held.
-   * `onClick` runs when one of these slots is clicked, before the handler of {@link ChestUI.onClick}.
+   * The handler runs before the one of {@link ChestUI.onClick} or {@link ChestUI.onInput}:
+   * on a click for a display slot, and on a change for an input slot.
    */
   item(key: ChestUIKey<L>, item?: ItemStack, onClick?: ClickHandler): this;
   item(
     key: ChestUIKey<L>,
     item: ItemStack | undefined,
-    options: SlotOptions,
+    options: DisplaySlotOptions,
     onClick?: ClickHandler,
+  ): this;
+  item(
+    key: ChestUIKey<L>,
+    item: ItemStack | undefined,
+    options: InputSlotOptions,
+    onInput?: InputHandler,
   ): this;
   item(
     key: string,
     item?: ItemStack,
     optionsOrHandler?: SlotOptions | ClickHandler,
-    onClick?: ClickHandler,
+    onClickOrInput?: ClickHandler | InputHandler,
   ): this {
     this.assertAlive();
     assertKey(key);
     const { options, handler } = splitOptionsAndHandler(
       optionsOrHandler,
-      onClick,
+      onClickOrInput,
     );
     assertSlotOptions(options);
     if (!options.input && item) {
       assertDisplayLore(item.getLore());
     }
-    if (handler && options.input) {
-      throw new Error("Input slots are not clicked; use onInput instead.");
-    }
 
     this.define(key, { item: item?.clone(), options: { ...options } });
-    this.keyClickHandlers.set(key, handler);
+    if (options.input) {
+      this.keyClickHandlers.delete(key);
+      this.keyInputHandlers.set(key, handler as InputHandler | undefined);
+    } else {
+      this.keyInputHandlers.delete(key);
+      this.keyClickHandlers.set(key, handler as ClickHandler | undefined);
+    }
+
     return this;
   }
 
@@ -475,6 +490,7 @@ export class ChestUI<
       item = inventoryOf(this.uiEntity).getItem(slot);
     }
     const event: ChestUIInputEvent = { ui: this, player, key, slot, item };
+    this.keyInputHandlers.get(key)?.(event);
     this.inputHandler?.(event);
   }
 }
