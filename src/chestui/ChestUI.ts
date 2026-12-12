@@ -1,5 +1,13 @@
 import { Entity, ItemStack, Player } from "@minecraft/server";
-import { callSafely, ChestUICloseReason, ChestUIMessage } from "../shared/bus";
+import {
+  callSafely,
+  ChestUICloseReason,
+  ChestUIMessage,
+  ChestUIClickMessage,
+  ChestUIInputMessage,
+} from "../shared/bus";
+import { inventoryOf, isValid } from "../shared/compat";
+import { assertDisplayLore } from "../shared/displayItemLimits";
 import {
   allSlots,
   assertKey,
@@ -8,15 +16,15 @@ import {
   keyAt,
   slotsOf,
 } from "../shared/grid";
+import { playerById } from "../shared/players";
 import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
 import {
   assertUIId,
-  findUIs,
   hasViewers,
   KeyDefinition,
   newUIId,
   readInputItems,
-  restoreInputItems,
+  replaceEntitiesLeftWithSameId,
   SAVED_TAG,
   SHARED_TAG,
   spawnUIEntity,
@@ -28,9 +36,6 @@ import {
   writeTitle,
 } from "../shared/store";
 import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
-import { inventoryOf, isValid } from "../shared/compat";
-import { assertDisplayLore } from "../shared/displayItemLimits";
-import { playerById } from "../shared/players";
 import { dispatchers, getBus } from "./connection";
 import {
   ChestUIKey,
@@ -75,6 +80,23 @@ export interface ChestUICloseEvent {
 export type ChestUIOptions =
   { id?: undefined; saved?: false } | { id: string; saved?: boolean };
 
+type AnyLayoutsSoBareChestUIAcceptsEveryChestUI = any;
+type ClickHandler = (event: ChestUIClickEvent) => void;
+type InputHandler = (event: ChestUIInputEvent) => void;
+type CloseHandler = (event: ChestUICloseEvent) => void;
+type Lifecycle = "alive" | "removedAfterClose" | "disposed";
+
+const INPUT_KEY_DEFINITION: KeyDefinition = { options: { input: true } };
+
+function splitOptionsAndHandler(
+  optionsOrHandler: SlotOptions | ClickHandler | undefined,
+  handler: ClickHandler | undefined,
+) {
+  if (typeof optionsOrHandler === "function")
+    return { options: {}, handler: optionsOrHandler };
+  return { options: optionsOrHandler ?? {}, handler };
+}
+
 /**
  * A clickable chest screen, written the way ActionFormData is.
  * Every method can also be called while the screen is open; changes in the same tick reopen the screen at most once.
@@ -99,63 +121,53 @@ export type ChestUIOptions =
  *   .onClose(({ player }) => player && ui.returnInputItems(player));
  * ui.show(player);
  */
-// The default lets `ChestUI` alone stand for a ChestUI with any layouts.
-export class ChestUI<const L extends ChestUILayouts = any> {
+export class ChestUI<
+  const L extends ChestUILayouts = AnyLayoutsSoBareChestUIAcceptsEveryChestUI,
+> {
   /** The ID that `/chestui:open` and the `chestui:id:<id>` tag of the UI entity use. */
   readonly id: string;
-  private readonly layouts: L;
+  private readonly layouts: ChestUILayouts;
+  private readonly saved: boolean;
+  private lifecycle: Lifecycle = "alive";
+
   private rows?: readonly string[];
   private currentTitle = "";
   private currentTheme = DEFAULT_THEME;
-  private readonly definitions = new Map<string, KeyDefinition>([
-    [INPUT_KEY, { options: { input: true } }],
-  ]);
+  private readonly definitions = new Map<string, KeyDefinition>();
+
   private uiEntity?: Entity;
-  private readonly pending: ((entity: Entity) => void)[] = [];
-  private clickHandler?: (event: ChestUIClickEvent) => void;
+  private readonly shownPlayerIdsNotYetClosed = new Set<string>();
+
+  private clickHandler?: ClickHandler;
+  private inputHandler?: InputHandler;
+  private closeHandler?: CloseHandler;
   private readonly keyClickHandlers = new Map<
     string,
-    (event: ChestUIClickEvent) => void
+    ClickHandler | undefined
   >();
-  private inputHandler?: (event: ChestUIInputEvent) => void;
-  private closeHandler?: (event: ChestUICloseEvent) => void;
-  // Players this script showed the screen to and has not heard closed.
-  private readonly viewers = new Set<string>();
-  private readonly saved: boolean;
-  private disposed = false;
-  private cleanedUp = false;
 
   /** With one layout it is used at once; with named layouts, choose one with {@link ChestUI.layout} before showing. */
   constructor(layouts: L, options: ChestUIOptions = {}) {
     const { id, saved = false } = options;
     if (id !== undefined) {
       assertUIId(id);
-      if (dispatchers.has(id))
+      if (dispatchers.has(id)) {
         throw new Error(
           `Another ChestUI in this script already uses the ID "${id}".`,
         );
+      }
     }
-    for (const rows of everyLayout(layouts)) assertRows(rows);
+    for (const rows of everyLayout(layouts)) {
+      assertRows(rows);
+    }
+
     this.layouts = layouts;
     this.saved = saved;
     this.id = id ?? newUIId();
+    this.define(INPUT_KEY, INPUT_KEY_DEFINITION);
+
     dispatchers.set(this.id, (message) => this.dispatch(message));
-    spawnUIEntity(this.id, (entity) => {
-      entity.addTag(SHARED_TAG);
-      if (saved) entity.addTag(SAVED_TAG);
-      this.uiEntity = entity;
-      for (const write of this.pending.splice(0)) write(entity);
-      // The script owns its IDs, so an entity left with the same ID is replaced, keeping its input items when saved.
-      // This runs after the calls made in the same tick, so saved items win over starting items.
-      const previous =
-        id === undefined
-          ? []
-          : findUIs(id).filter((old) => old.id !== entity.id);
-      for (const old of previous) {
-        if (saved && old.hasTag(SAVED_TAG)) restoreInputItems(old, entity);
-        old.remove();
-      }
-    });
+    spawnUIEntity(this.id, (entity) => this.adoptSpawnedEntity(entity));
     if (isSingleLayout(layouts)) this.setRows(layouts);
   }
 
@@ -163,8 +175,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   title(text: string): this {
     this.assertAlive();
     assertTitle(text, this.currentTheme);
+
     this.currentTitle = text;
-    return this.write((entity) => writeTitle(entity, text));
+    if (this.uiEntity) writeTitle(this.uiEntity, text);
+    return this;
   }
 
   /**
@@ -175,19 +189,26 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     this.assertAlive();
     assertTheme(name);
     assertTitle(this.currentTitle, name);
+
     this.currentTheme = name;
-    return this.write((entity) => writeTheme(entity, name));
+    if (this.uiEntity) {
+      writeTheme(this.uiEntity, name);
+    }
+    return this;
   }
 
   /** Switches to one of the named layouts; slots that are input slots before and after keep what they hold. */
   layout(name: ChestUILayoutName<L>): this {
     this.assertAlive();
-    if (isSingleLayout(this.layouts))
+    if (isSingleLayout(this.layouts)) {
       throw new Error("This ChestUI has only one layout.");
-    const rows = (this.layouts as Record<string, ChestUIRows>)[name];
-    if (!Object.hasOwn(this.layouts, name) || !rows)
+    }
+    if (!Object.hasOwn(this.layouts, name)) {
       throw new Error(`No layout named "${name}".`);
-    return this.setRows(rows);
+    }
+
+    this.setRows(this.layouts[name]);
+    return this;
   }
 
   /**
@@ -195,58 +216,46 @@ export class ChestUI<const L extends ChestUILayouts = any> {
    * The slots change at once, so an input slot loses what it held.
    * `onClick` runs when one of these slots is clicked, before the handler of {@link ChestUI.onClick}.
    */
-  item(
-    key: ChestUIKey<L>,
-    item?: ItemStack,
-    onClick?: (event: ChestUIClickEvent) => void,
-  ): this;
+  item(key: ChestUIKey<L>, item?: ItemStack, onClick?: ClickHandler): this;
   item(
     key: ChestUIKey<L>,
     item: ItemStack | undefined,
     options: SlotOptions,
-    onClick?: (event: ChestUIClickEvent) => void,
+    onClick?: ClickHandler,
   ): this;
   item(
     key: string,
     item?: ItemStack,
-    optionsOrClick?: SlotOptions | ((event: ChestUIClickEvent) => void),
-    onClick?: (event: ChestUIClickEvent) => void,
+    optionsOrHandler?: SlotOptions | ClickHandler,
+    onClick?: ClickHandler,
   ): this {
     this.assertAlive();
     assertKey(key);
-    const options =
-      typeof optionsOrClick === "function" ? {} : (optionsOrClick ?? {});
-    const handler =
-      typeof optionsOrClick === "function" ? optionsOrClick : onClick;
+    const { options, handler } = splitOptionsAndHandler(
+      optionsOrHandler,
+      onClick,
+    );
     assertSlotOptions(options);
     if (!options.input && item) {
       assertDisplayLore(item.getLore());
     }
-    if (handler && options.input)
+    if (handler && options.input) {
       throw new Error("Input slots are not clicked; use onInput instead.");
-    const definition: KeyDefinition = {
-      item: item?.clone(),
-      options: { ...options },
-    };
-    this.definitions.set(key, definition);
-    if (handler) this.keyClickHandlers.set(key, handler);
-    else this.keyClickHandlers.delete(key);
-    const rows = this.rows;
-    if (rows)
-      this.write((entity) =>
-        writeSlots(entity, slotsOf(rows, key), definition),
-      );
+    }
+
+    this.define(key, { item: item?.clone(), options: { ...options } });
+    this.keyClickHandlers.set(key, handler);
     return this;
   }
 
   /** Sets the one click handler for every key, replacing the previous one; disabled and empty slots never fire it. */
-  onClick(handler: (event: ChestUIClickEvent) => void): this {
+  onClick(handler: ClickHandler): this {
     this.clickHandler = handler;
     return this;
   }
 
   /** Sets the one handler for changes to input slots, replacing the previous one. */
-  onInput(handler: (event: ChestUIInputEvent) => void): this {
+  onInput(handler: InputHandler): this {
     this.inputHandler = handler;
     return this;
   }
@@ -255,7 +264,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
    * Sets the one handler called once per viewer whenever their screen closes or fails to show.
    * Unless saved, the UI is removed with its input slots after its last viewer's handler, so return their items here.
    */
-  onClose(handler: (event: ChestUICloseEvent) => void): this {
+  onClose(handler: CloseHandler): this {
     this.closeHandler = handler;
     return this;
   }
@@ -267,20 +276,20 @@ export class ChestUI<const L extends ChestUILayouts = any> {
       throw new Error(
         "Choose a layout with layout() before showing the ChestUI.",
       );
-    const playerId = player.id;
-    this.viewers.add(playerId);
-    return this.write(() =>
-      getBus().request({ type: "open", ui: this.id, player: playerId }),
-    );
+    this.shownPlayerIdsNotYetClosed.add(player.id);
+    if (this.uiEntity) this.requestOpen(player.id);
+    return this;
   }
 
   /** Closes the screen for `player`, or for every viewer when omitted. */
   close(player?: Player): this {
     this.assertAlive();
-    const playerId = player?.id;
-    return this.write(() =>
-      getBus().request({ type: "close", ui: this.id, player: playerId }),
-    );
+    if (this.uiEntity) {
+      getBus().request({ type: "close", ui: this.id, player: player?.id });
+    } else {
+      this.reportClosedBeforeOpening(player);
+    }
+    return this;
   }
 
   /**
@@ -289,10 +298,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
    */
   click(player: Player, slot: number): this {
     this.assertAlive();
-    const playerId = player.id;
-    return this.write(() =>
-      getBus().request({ type: "click", ui: this.id, player: playerId, slot }),
-    );
+    if (this.uiEntity) {
+      getBus().request({ type: "click", ui: this.id, player: player.id, slot });
+    }
+    return this;
   }
 
   /**
@@ -300,13 +309,13 @@ export class ChestUI<const L extends ChestUILayouts = any> {
    * Only a saved UI needs this; any other is removed once its last viewer closes it.
    */
   dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
+    if (this.lifecycle !== "alive") return;
+    this.lifecycle = "disposed";
     dispatchers.delete(this.id);
-    this.write((entity) => {
+    if (this.uiEntity) {
       getBus().request({ type: "close", ui: this.id });
-      entity.remove();
-    });
+      this.uiEntity.remove();
+    }
   }
 
   /** The chestui:ui entity of this UI once it exists; its inventory holds the slots, and writing to it changes the screen. */
@@ -314,6 +323,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     return this.uiEntity;
   }
 
+  /** Whether `player` has this screen open now. */
   isOpenFor(player: Player): boolean {
     return this.uiEntity?.hasTag(viewerTag(player.name)) ?? false;
   }
@@ -340,31 +350,79 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     return this;
   }
 
-  private assertAlive(): void {
-    if (this.cleanedUp)
-      throw new Error(
-        "This ChestUI was removed after its last viewer closed it; make a new one, or save it to keep it.",
-      );
-    if (this.disposed) throw new Error("This ChestUI has been disposed.");
-  }
+  private adoptSpawnedEntity(entity: Entity): void {
+    entity.addTag(SHARED_TAG);
+    if (this.saved) entity.addTag(SAVED_TAG);
+    this.uiEntity = entity;
+    if (this.lifecycle !== "alive") {
+      replaceEntitiesLeftWithSameId(this.id, entity, this.saved);
+      entity.remove();
+      return;
+    }
 
-  private setRows(rows: ChestUIRows): this {
-    const copy = [...rows];
-    this.rows = copy;
-    return this.write((entity) =>
-      writeLayout(entity, copy, (key) => this.definitions.get(key)),
+    writeTitle(entity, this.currentTitle);
+    writeTheme(entity, this.currentTheme);
+    if (this.rows) {
+      writeLayout(entity, this.rows, (key) => this.definitions.get(key));
+    }
+    // Restores the saved input items, so it comes after the layout that would empty them.
+    replaceEntitiesLeftWithSameId(this.id, entity, this.saved);
+    this.shownPlayerIdsNotYetClosed.forEach((playerId) =>
+      this.requestOpen(playerId),
     );
   }
 
-  // An unsaved UI goes away once nobody has it open, counting screens shown by /chestui:open too.
-  private cleanUpIfUnused(): void {
-    if (this.saved || this.disposed || this.viewers.size > 0) return;
-    if (this.uiEntity && isValid(this.uiEntity) && hasViewers(this.uiEntity))
+  private reportClosedBeforeOpening(player?: Player): void {
+    const playerIds = player
+      ? [player.id].filter((id) => this.shownPlayerIdsNotYetClosed.has(id))
+      : [...this.shownPlayerIdsNotYetClosed];
+    playerIds.forEach((id) => this.handleClose(id, "ServerClosed"));
+  }
+
+  private requestOpen(playerId: string): void {
+    getBus().request({ type: "open", ui: this.id, player: playerId });
+  }
+
+  private assertAlive(): void {
+    switch (this.lifecycle) {
+      case "removedAfterClose":
+        throw new Error(
+          "This ChestUI was removed after its last viewer closed it; make a new one, or save it to keep it.",
+        );
+      case "disposed":
+        throw new Error("This ChestUI has been disposed.");
+    }
+  }
+
+  private define(key: string, definition: KeyDefinition): void {
+    this.definitions.set(key, definition);
+    if (this.uiEntity && this.rows) {
+      writeSlots(this.uiEntity, slotsOf(this.rows, key), definition);
+    }
+  }
+
+  private setRows(rows: ChestUIRows): void {
+    this.rows = [...rows];
+    if (this.uiEntity) {
+      writeLayout(this.uiEntity, this.rows, (key) => this.definitions.get(key));
+    }
+  }
+
+  private isStillViewed(): boolean {
+    if (this.shownPlayerIdsNotYetClosed.size > 0) return true;
+    return (
+      this.uiEntity !== undefined &&
+      isValid(this.uiEntity) &&
+      hasViewers(this.uiEntity)
+    );
+  }
+
+  private removeIfNoLongerViewed(): void {
+    if (this.saved || this.lifecycle !== "alive" || this.isStillViewed())
       return;
-    this.cleanedUp = true;
-    this.disposed = true;
+    this.lifecycle = "removedAfterClose";
     dispatchers.delete(this.id);
-    this.write((entity) => entity.remove());
+    this.uiEntity?.remove();
   }
 
   private slots(key?: string): number[] {
@@ -372,37 +430,49 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     return key === undefined ? allSlots(this.rows) : slotsOf(this.rows, key);
   }
 
-  // Writes wait for the UI entity, so the order of calls is kept.
-  private write(change: (entity: Entity) => void): this {
-    if (this.uiEntity) change(this.uiEntity);
-    else this.pending.push(change);
-    return this;
+  private dispatch(message: ChestUIMessage): void {
+    switch (message.type) {
+      case "close":
+        return this.handleClose(message.player, message.reason);
+      case "click":
+        return this.handleClick(message);
+      case "input":
+        return this.handleInput(message);
+    }
   }
 
-  private dispatch(message: ChestUIMessage): void {
-    const player = playerById(message.player);
-    if (message.type === "close") {
-      this.viewers.delete(message.player);
-      callSafely(this.closeHandler, {
-        ui: this,
-        player,
-        playerId: message.player,
-        reason: message.reason,
-      });
-      return this.cleanUpIfUnused();
-    }
+  private handleClose(playerId: string, reason: ChestUICloseReason): void {
+    this.shownPlayerIdsNotYetClosed.delete(playerId);
+
+    callSafely(this.closeHandler, {
+      ui: this,
+      player: playerById(playerId),
+      playerId,
+      reason,
+    });
+    this.removeIfNoLongerViewed();
+  }
+
+  private handleClick({ player: playerId, slot }: ChestUIClickMessage): void {
+    const player = playerById(playerId);
     if (!player || !this.rows) return;
-    const { slot } = message;
     const key = keyAt(this.rows, slot);
-    if (message.type === "click") {
-      const event = { ui: this, player, key, slot };
-      callSafely(this.keyClickHandlers.get(key), event);
-      return callSafely(this.clickHandler, event);
+
+    const event: ChestUIClickEvent = { ui: this, player, key, slot };
+    callSafely(this.keyClickHandlers.get(key), event);
+    callSafely(this.clickHandler, event);
+  }
+
+  private handleInput({ player: playerId, slot }: ChestUIInputMessage): void {
+    const player = playerById(playerId);
+    if (!player || !this.rows) return;
+    const key = keyAt(this.rows, slot);
+
+    let item: ItemStack | undefined;
+    if (this.uiEntity && isValid(this.uiEntity)) {
+      item = inventoryOf(this.uiEntity).getItem(slot);
     }
-    const item =
-      this.uiEntity && isValid(this.uiEntity)
-        ? inventoryOf(this.uiEntity).getItem(slot)
-        : undefined;
-    callSafely(this.inputHandler, { ui: this, player, key, slot, item });
+    const event: ChestUIInputEvent = { ui: this, player, key, slot, item };
+    callSafely(this.inputHandler, event);
   }
 }

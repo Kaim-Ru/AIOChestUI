@@ -23,9 +23,26 @@ export interface ChestUIRequest {
 }
 
 // What the host reports back; `player` is the player's entity ID.
+export type ChestUIClickMessage = {
+  type: "click";
+  ui: string;
+  player: string;
+  slot: number;
+};
+export type ChestUIInputMessage = {
+  type: "input";
+  ui: string;
+  player: string;
+  slot: number;
+};
+export type ChestUICloseMessage = {
+  type: "close";
+  ui: string;
+  player: string;
+  reason: ChestUICloseReason;
+};
 export type ChestUIMessage =
-  | { type: "click" | "input"; ui: string; player: string; slot: number }
-  | { type: "close"; ui: string; player: string; reason: ChestUICloseReason };
+  ChestUIClickMessage | ChestUIInputMessage | ChestUICloseMessage;
 
 export interface Bus {
   request(request: ChestUIRequest): void;
@@ -43,7 +60,9 @@ export const scriptEventBus: Bus = {
   listen(handler) {
     system.afterEvents.scriptEventReceive.subscribe(
       ({ id, message }) => {
-        if (id === MESSAGE_EVENT) handler(JSON.parse(message));
+        if (id === MESSAGE_EVENT) {
+          handler(JSON.parse(message));
+        }
       },
       { namespaces: ["chestui"] },
     );

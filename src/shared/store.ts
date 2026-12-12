@@ -267,3 +267,16 @@ export function takeInputItems(
   for (const slot of items.keys()) inventory.setItem(slot);
   return [...items.values()];
 }
+
+/** Removes the UI entities left with `id` besides `entity`; a saved one first gives its input items to `entity`. */
+export function replaceEntitiesLeftWithSameId(
+  id: string,
+  entity: Entity,
+  saved: boolean,
+): void {
+  const leftovers = findUIs(id).filter((old) => old.id !== entity.id);
+  for (const old of leftovers) {
+    if (saved && old.hasTag(SAVED_TAG)) restoreInputItems(old, entity);
+    old.remove();
+  }
+}
