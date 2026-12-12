@@ -137,7 +137,14 @@ export class ChestUI<
   private currentTheme?: string;
   private readonly definitions = new Map<string, KeyDefinition>();
 
-  private uiEntity?: Entity;
+  private assignedEntity?: Entity;
+  /** The chestui:ui entity of this UI while it exists; its inventory holds the slots, and writing to it changes the screen. */
+  get entity(): Entity | undefined {
+    return this.assignedEntity && isValid(this.assignedEntity)
+      ? this.assignedEntity
+      : undefined;
+  }
+
   private readonly shownPlayerIdsNotYetClosed = new Set<string>();
 
   private clickHandler?: ClickHandler;
@@ -166,7 +173,7 @@ export class ChestUI<
     this.id = id ?? newUIId();
 
     dispatchers.set(this.id, (message) => this.dispatch(message));
-    claimUIEntity(this.id, (entity) => this.adoptEntity(entity));
+    claimUIEntity(this.id, (entity) => this.assignEntity(entity));
     if (isSingleLayout(layouts)) this.setRows(layouts);
   }
 
@@ -176,7 +183,7 @@ export class ChestUI<
     assertTitle(text, this.currentTheme ?? DEFAULT_THEME);
 
     this.currentTitle = text;
-    if (this.uiEntity) writeTitle(this.uiEntity, text);
+    if (this.entity) writeTitle(this.entity, text);
     return this;
   }
 
@@ -190,9 +197,7 @@ export class ChestUI<
     assertTitle(this.currentTitle ?? "", name);
 
     this.currentTheme = name;
-    if (this.uiEntity) {
-      writeTheme(this.uiEntity, name);
-    }
+    if (this.entity) writeTheme(this.entity, name);
     return this;
   }
 
@@ -292,14 +297,14 @@ export class ChestUI<
         "Choose a layout with layout() before showing the ChestUI.",
       );
     this.shownPlayerIdsNotYetClosed.add(player.id);
-    if (this.uiEntity) this.requestOpen(player.id);
+    if (this.assignedEntity) this.requestOpen(player.id);
     return this;
   }
 
   /** Closes the screen for `player`, or for every viewer when omitted. */
   close(player?: Player): this {
     this.assertAlive();
-    if (this.uiEntity) {
+    if (this.assignedEntity) {
       getBus().request({ type: "close", ui: this.id, player: player?.id });
     } else {
       this.reportClosedBeforeOpening(player);
@@ -313,7 +318,7 @@ export class ChestUI<
    */
   click(player: Player, slot: number): this {
     this.assertAlive();
-    if (this.uiEntity) {
+    if (this.entity) {
       getBus().request({ type: "click", ui: this.id, player: player.id, slot });
     }
     return this;
@@ -327,31 +332,26 @@ export class ChestUI<
     if (this.lifecycle !== "alive") return;
     this.lifecycle = "disposed";
     dispatchers.delete(this.id);
-    if (this.uiEntity) {
+    if (this.entity) {
       getBus().request({ type: "close", ui: this.id });
-      this.validEntity?.remove();
+      this.entity.remove();
     }
-  }
-
-  /** The chestui:ui entity of this UI once it exists; its inventory holds the slots, and writing to it changes the screen. */
-  get entity(): Entity | undefined {
-    return this.uiEntity;
   }
 
   /** Whether `player` has this screen open now. */
   isOpenFor(player: Player): boolean {
-    return this.uiEntity?.hasTag(viewerTag(player.name)) ?? false;
+    return this.entity?.hasTag(viewerTag(player.name)) ?? false;
   }
 
   /** Returns what the input slots hold, by slot; with `key`, only that key's slots. */
   getInputItems(key?: string): Map<number, ItemStack> {
-    const entity = this.validEntity;
+    const { entity } = this;
     return entity ? readInputItems(entity, this.slots(key)) : new Map();
   }
 
   /** Empties the input slots, or only `key`'s, and returns what they held. */
   takeInputItems(key?: string): ItemStack[] {
-    const entity = this.validEntity;
+    const { entity } = this;
     return entity ? takeInputItems(entity, this.slots(key)) : [];
   }
 
@@ -365,13 +365,8 @@ export class ChestUI<
     return this;
   }
 
-  // The entity can be gone before its UI is, such as after /kill.
-  private get validEntity(): Entity | undefined {
-    return this.uiEntity && isValid(this.uiEntity) ? this.uiEntity : undefined;
-  }
-
-  private adoptEntity(entity: Entity): void {
-    this.uiEntity = entity;
+  private assignEntity(entity: Entity): void {
+    this.assignedEntity = entity;
     if (this.lifecycle !== "alive") {
       entity.remove();
       return;
@@ -414,21 +409,19 @@ export class ChestUI<
 
   private define(key: string, definition: KeyDefinition): void {
     this.definitions.set(key, definition);
-    if (this.uiEntity && this.rows) {
-      writeSlots(this.uiEntity, slotsOf(this.rows, key), definition);
+    if (this.entity && this.rows) {
+      writeSlots(this.entity, slotsOf(this.rows, key), definition);
     }
   }
 
   private setRows(rows: ChestUIRows): void {
     this.rows = [...rows];
-    if (this.uiEntity) {
-      writeLayout(this.uiEntity, this.rows, this.definitions);
-    }
+    if (this.entity) writeLayout(this.entity, this.rows, this.definitions);
   }
 
   private isStillViewed(): boolean {
     if (this.shownPlayerIdsNotYetClosed.size > 0) return true;
-    const entity = this.validEntity;
+    const { entity } = this;
     return entity ? hasViewers(entity) : false;
   }
 
@@ -437,7 +430,7 @@ export class ChestUI<
       return;
     this.lifecycle = "removedAfterClose";
     dispatchers.delete(this.id);
-    this.validEntity?.remove();
+    this.entity?.remove();
   }
 
   private slots(key?: string): number[] {
@@ -486,7 +479,7 @@ export class ChestUI<
     if (!player || !this.rows) return;
     const key = keyAt(this.rows, slot);
 
-    const entity = this.validEntity;
+    const { entity } = this;
     const item = entity && inventoryOf(entity).getItem(slot);
     const event: ChestUIInputEvent = { ui: this, player, key, slot, item };
     this.keyInputHandlers.get(key)?.(event);
