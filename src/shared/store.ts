@@ -1,5 +1,5 @@
 import { Entity, ItemStack, system, world } from "@minecraft/server";
-import { BLANK_KEY, COLUMNS, MAX_SLOTS } from "./grid";
+import { BLANK_KEY, COLUMNS, keyAt, MAX_SLOTS } from "./grid";
 import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { DEFAULT_THEME, isTheme } from "./theme";
@@ -17,10 +17,10 @@ const THEME_PREFIX = "chestui:theme:";
 const ROWS_PREFIX = "chestui:rows:";
 const VIEWER_PREFIX = "chestui:viewer:";
 const SLOT_TAG =
-  /^chestui:(\d+):(input|disabled|notooltip|noshadow|offset|label|sound)(?::([\s\S]*))?$/;
+  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
 const DEFAULT_SOUND = "random.click";
 const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_\-.]{0,63}$/;
-const READY_CHECK_TICKS = 10;
+const STORE_CHECK_TICKS = 10;
 
 export interface KeyDefinition {
   readonly item?: ItemStack;
@@ -38,29 +38,30 @@ export interface SlotFlags {
   sound: string;
 }
 
-let idCount = 0;
-
 // The random part keeps two add-ons that make a UI in the same millisecond apart.
 const RANDOM_ID_CHARS = 8;
+const ID_RADIX = 36;
+let idCount = 0;
 
 function randomIdPart(): string {
-  let part = "";
-  while (part.length < RANDOM_ID_CHARS) {
-    part += Math.floor(Math.random() * 36).toString(36);
-  }
-  return part;
+  return Array.from({ length: RANDOM_ID_CHARS }, () =>
+    Math.floor(Math.random() * ID_RADIX).toString(ID_RADIX),
+  ).join("");
 }
 
 // Chosen IDs start with a letter or digit, so generated ones start with "_".
 export function newUIId(): string {
-  return `_${Date.now().toString(36)}${(idCount++).toString(36)}${randomIdPart()}`;
+  const time = Date.now().toString(ID_RADIX);
+  const count = (idCount++).toString(ID_RADIX);
+  return `_${time}${count}${randomIdPart()}`;
 }
 
 export function assertUIId(id: string): void {
-  if (!ID_PATTERN.test(id))
+  if (!ID_PATTERN.test(id)) {
     throw new Error(
       `Invalid ID "${id}": IDs start with a letter or digit and use up to 64 letters, digits, _, - and .`,
     );
+  }
 }
 
 export const idTag = (id: string): string => ID_PREFIX + id;
@@ -83,7 +84,7 @@ export const uiIdOf = (entity: Entity): string | undefined =>
 const storeReady = new Promise<void>((resolve) => {
   const check = (): void => {
     if (isChunkLoaded(STORE_LOCATION)) resolve();
-    else system.runTimeout(check, READY_CHECK_TICKS);
+    else system.runTimeout(check, STORE_CHECK_TICKS);
   };
   system.run(check);
 });
@@ -108,9 +109,14 @@ export function findUIs(id?: string): Entity[] {
   });
 }
 
-function setTagValue(entity: Entity, prefix: string, value: string): void {
-  for (const tag of entity.getTags())
+function removeTags(entity: Entity, prefix: string): void {
+  for (const tag of entity.getTags()) {
     if (tag.startsWith(prefix)) entity.removeTag(tag);
+  }
+}
+
+function setTagValue(entity: Entity, prefix: string, value: string): void {
+  removeTags(entity, prefix);
   entity.addTag(prefix + value);
 }
 
@@ -144,61 +150,84 @@ export function readRows(entity: Entity): number | undefined {
     : undefined;
 }
 
-// Offsets written by hand into a tag are kept within what the RP can read.
-function readOffset(text = ""): [number, number] {
-  const [x, y] = text.split(",").map((part) => Math.round(Number(part)) || 0);
-  const clamp = (value = 0): number =>
-    Math.max(-MAX_LABEL_OFFSET, Math.min(MAX_LABEL_OFFSET, value));
-  return [clamp(x), clamp(y)];
+export function readSlotFlags(entity: Entity): SlotFlags[] {
+  const flags = Array.from({ length: MAX_SLOTS }, defaultSlotFlags);
+  for (const tag of entity.getTags()) {
+    const { slot, name, value } = tag.match(SLOT_TAG)?.groups ?? {};
+    const slotFlags = flags[Number(slot)];
+    if (slotFlags) applySlotTag(slotFlags, name, value);
+  }
+  return flags;
 }
 
-export function readSlotFlags(entity: Entity): SlotFlags[] {
-  const flags = Array.from({ length: MAX_SLOTS }, (): SlotFlags => ({
+function defaultSlotFlags(): SlotFlags {
+  return {
     input: false,
     disabled: false,
     tooltip: true,
     labelShadow: true,
     labelOffset: [0, 0],
     sound: DEFAULT_SOUND,
-  }));
-  for (const tag of entity.getTags()) {
-    const match = SLOT_TAG.exec(tag);
-    const slot = match && flags[Number(match[1])];
-    if (!slot) continue;
-    if (match[2] === "input") slot.input = true;
-    else if (match[2] === "disabled") slot.disabled = true;
-    else if (match[2] === "notooltip") slot.tooltip = false;
-    else if (match[2] === "noshadow") slot.labelShadow = false;
-    else if (match[2] === "offset") slot.labelOffset = readOffset(match[3]);
-    else if (match[2] === "sound") slot.sound = match[3] ?? "";
-    else slot.label = match[3] ?? "";
-  }
-  return flags;
+  };
 }
 
-function writeSlot(
+function applySlotTag(flags: SlotFlags, name: string, value = ""): void {
+  switch (name) {
+    case "input":
+      flags.input = true;
+      break;
+    case "disabled":
+      flags.disabled = true;
+      break;
+    case "notooltip":
+      flags.tooltip = false;
+      break;
+    case "noshadow":
+      flags.labelShadow = false;
+      break;
+    case "offset":
+      flags.labelOffset = parseOffset(value);
+      break;
+    case "label":
+      flags.label = value;
+      break;
+    case "sound":
+      flags.sound = value;
+      break;
+  }
+}
+
+// Offsets written by hand into a tag are kept within what the RP can read.
+function parseOffset(text: string): [number, number] {
+  const [x, y] = text.split(",").map((part) => Math.round(Number(part)) || 0);
+  const clamp = (value = 0): number =>
+    Math.max(-MAX_LABEL_OFFSET, Math.min(MAX_LABEL_OFFSET, value));
+  return [clamp(x), clamp(y)];
+}
+
+/** The tags {@link readSlotFlags} reads `options` back from, without their slot prefix. */
+function slotTagsOf(options: SlotOptions): string[] {
+  if (options.input) return ["input"];
+
+  const { disabled, tooltip, labelShadow, labelOffset, sound, label } = options;
+  const tags: string[] = [];
+  if (disabled) tags.push("disabled");
+  if (tooltip === false) tags.push("notooltip");
+  if (labelShadow === false) tags.push("noshadow");
+  if (labelOffset) tags.push(`offset:${labelOffset.join(",")}`);
+  if (sound !== undefined) tags.push(`sound:${sound || ""}`);
+  if (label !== undefined) tags.push(`label:${label}`);
+  return tags;
+}
+
+function writeSlotTags(
   entity: Entity,
   slot: number,
-  definition: KeyDefinition | undefined,
-  keepItem: boolean,
+  options: SlotOptions,
 ): void {
   const prefix = `chestui:${slot}:`;
-  for (const tag of entity.getTags())
-    if (tag.startsWith(prefix)) entity.removeTag(tag);
-  const options = definition?.options ?? {};
-  if (options.input) entity.addTag(`${prefix}input`);
-  else {
-    if (options.disabled) entity.addTag(`${prefix}disabled`);
-    if (options.tooltip === false) entity.addTag(`${prefix}notooltip`);
-    if (options.labelShadow === false) entity.addTag(`${prefix}noshadow`);
-    if (options.labelOffset)
-      entity.addTag(`${prefix}offset:${options.labelOffset.join(",")}`);
-    if (options.sound !== undefined)
-      entity.addTag(`${prefix}sound:${options.sound || ""}`);
-    if (options.label !== undefined)
-      entity.addTag(`${prefix}label:${options.label}`);
-  }
-  if (!keepItem) inventoryOf(entity).setItem(slot, definition?.item?.clone());
+  removeTags(entity, prefix);
+  for (const tag of slotTagsOf(options)) entity.addTag(prefix + tag);
 }
 
 /** Writes every slot; slots that are input slots before and after keep what they hold. */
@@ -207,39 +236,41 @@ export function writeLayout(
   rows: readonly string[],
   definitionOf: (key: string) => KeyDefinition | undefined,
 ): void {
-  const wasInput = readSlotFlags(entity).map((flags) => flags.input);
-  const keys = rows.join("");
+  const inventory = inventoryOf(entity);
+  const flagsBefore = readSlotFlags(entity);
   setTagValue(entity, ROWS_PREFIX, String(rows.length));
-  for (let slot = 0; slot < MAX_SLOTS; slot++) {
-    const key = keys[slot];
-    const definition =
-      key === undefined || key === BLANK_KEY ? undefined : definitionOf(key);
-    writeSlot(
-      entity,
-      slot,
-      definition,
-      wasInput[slot] && definition?.options.input === true,
-    );
-  }
+
+  flagsBefore.forEach(({ input: wasInput }, slot) => {
+    const key = keyAt(rows, slot);
+    const { item, options = {} }: Partial<KeyDefinition> =
+      (key === BLANK_KEY ? undefined : definitionOf(key)) ?? {};
+    writeSlotTags(entity, slot, options);
+    const keepsItem = wasInput && options.input;
+    if (!keepsItem) inventory.setItem(slot, item?.clone());
+  });
 }
 
 export function writeSlots(
   entity: Entity,
   slots: readonly number[],
-  definition: KeyDefinition,
+  { item, options }: KeyDefinition,
 ): void {
-  for (const slot of slots) writeSlot(entity, slot, definition, false);
+  for (const slot of slots) {
+    writeSlotTags(entity, slot, options);
+    inventoryOf(entity).setItem(slot, item?.clone());
+  }
 }
 
 /** Puts what the input slots of `from` hold into the same slots of `to` where those are input slots too. */
 export function restoreInputItems(from: Entity, to: Entity): void {
-  const wasInput = readSlotFlags(from);
-  const isInput = readSlotFlags(to);
+  const fromFlags = readSlotFlags(from);
+  const toFlags = readSlotFlags(to);
   const source = inventoryOf(from);
   const target = inventoryOf(to);
   for (let slot = 0; slot < MAX_SLOTS; slot++) {
-    if (wasInput[slot].input && isInput[slot].input)
+    if (fromFlags[slot].input && toFlags[slot].input) {
       target.setItem(slot, source.getItem(slot));
+    }
   }
 }
 

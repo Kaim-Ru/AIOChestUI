@@ -12,10 +12,8 @@ import {
 
 /** `isValid` is a method in 1.x and a property from 2.0. */
 export function isValid(entity: Entity): boolean {
-  const isValid: unknown = entity.isValid;
-  return typeof isValid === "function"
-    ? isValid.call(entity)
-    : isValid === true;
+  const member: unknown = entity.isValid;
+  return typeof member === "function" ? member.call(entity) : member === true;
 }
 
 /** `system.sendScriptEvent` exists from 1.18; before that the command does the same. */
@@ -23,9 +21,11 @@ export function sendScriptEvent(id: string, message: string): void {
   const { sendScriptEvent } = system as {
     sendScriptEvent?: (id: string, message: string) => void;
   };
-  if (sendScriptEvent) sendScriptEvent.call(system, id, message);
-  else
+  if (sendScriptEvent) {
+    sendScriptEvent.call(system, id, message);
+  } else {
     world.getDimension("overworld").runCommand(`scriptevent ${id} ${message}`);
+  }
 }
 
 /** 2.x types `spawnEntity` to vanilla IDs unless given a type argument, which 1.x does not take. */

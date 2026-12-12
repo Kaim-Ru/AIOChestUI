@@ -5,14 +5,16 @@ export const MAX_ROWS = 6;
 export const MAX_SLOTS = COLUMNS * MAX_ROWS;
 
 export function assertRows(rows: readonly string[]): void {
-  if (rows.length < 1 || rows.length > MAX_ROWS)
+  if (rows.length < 1 || rows.length > MAX_ROWS) {
     throw new Error(`A layout needs 1-${MAX_ROWS} rows.`);
-  rows.forEach((row, index) => {
-    if (row.length !== COLUMNS)
+  }
+  for (const [index, row] of rows.entries()) {
+    if (row.length !== COLUMNS) {
       throw new Error(
         `Layout row ${index} must be ${COLUMNS} characters long, not ${row.length}.`,
       );
-  });
+    }
+  }
 }
 
 export function assertKey(key: string): void {
