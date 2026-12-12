@@ -1,6 +1,13 @@
 import { Entity, ItemStack, Player } from "@minecraft/server";
 import { Bus, callSafely, ChestUICloseReason, ChestUIMessage } from "./bus";
-import { allSlots, assertKey, assertRows, INPUT_KEY, keyAt, slotsOf } from "./grid";
+import {
+  allSlots,
+  assertKey,
+  assertRows,
+  INPUT_KEY,
+  keyAt,
+  slotsOf,
+} from "./grid";
 import { assertSlotOptions, SlotOptions } from "./slotOptions";
 import {
   assertUIId,
@@ -59,13 +66,15 @@ export interface ChestUICloseEvent {
  * A saved UI is kept after its last viewer closes it, keeps what its input slots hold when the world closes,
  * and gets that back when the script makes it again; only a UI with an ID can be saved.
  */
-export type ChestUIOptions = { id?: undefined; saved?: false } | { id: string; saved?: boolean };
+export type ChestUIOptions =
+  { id?: undefined; saved?: false } | { id: string; saved?: boolean };
 
 /** 1-6 rows of 9 characters; each character is a key, `" "` an empty slot and `"_"` an empty input slot. */
 export type ChestUIRows = readonly string[];
 
 /** One layout, or named layouts that {@link ChestUI.layout} switches between. */
-export type ChestUILayouts = ChestUIRows | { readonly [name: string]: ChestUIRows };
+export type ChestUILayouts =
+  ChestUIRows | { readonly [name: string]: ChestUIRows };
 
 type CharsOf<S extends string> = string extends S
   ? string
@@ -75,10 +84,14 @@ type CharsOf<S extends string> = string extends S
 type RowsOf<L> = L extends ChestUIRows ? L : L[keyof L];
 
 /** The keys the layouts use. */
-export type ChestUIKey<L extends ChestUILayouts> = CharsOf<RowsOf<L>[number] & string>;
+export type ChestUIKey<L extends ChestUILayouts> = CharsOf<
+  RowsOf<L>[number] & string
+>;
 
 /** The names of the layouts; none when there is only one. */
-export type ChestUILayoutName<L extends ChestUILayouts> = L extends ChestUIRows ? never : keyof L & string;
+export type ChestUILayoutName<L extends ChestUILayouts> = L extends ChestUIRows
+  ? never
+  : keyof L & string;
 
 let bus: Bus | undefined;
 const dispatchers = new Map<string, (message: ChestUIMessage) => void>();
@@ -125,11 +138,16 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   private rows?: readonly string[];
   private currentTitle = "";
   private currentTheme = "default";
-  private readonly definitions = new Map<string, KeyDefinition>([[INPUT_KEY, { options: { input: true } }]]);
+  private readonly definitions = new Map<string, KeyDefinition>([
+    [INPUT_KEY, { options: { input: true } }],
+  ]);
   private uiEntity?: Entity;
   private readonly pending: ((entity: Entity) => void)[] = [];
   private clickHandler?: (event: ChestUIClickEvent) => void;
-  private readonly keyClickHandlers = new Map<string, (event: ChestUIClickEvent) => void>();
+  private readonly keyClickHandlers = new Map<
+    string,
+    (event: ChestUIClickEvent) => void
+  >();
   private inputHandler?: (event: ChestUIInputEvent) => void;
   private closeHandler?: (event: ChestUICloseEvent) => void;
   // Players this script showed the screen to and has not heard closed.
@@ -143,7 +161,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     const { id, saved = false } = options;
     if (id !== undefined) {
       assertUIId(id);
-      if (dispatchers.has(id)) throw new Error(`Another ChestUI in this script already uses the ID "${id}".`);
+      if (dispatchers.has(id))
+        throw new Error(
+          `Another ChestUI in this script already uses the ID "${id}".`,
+        );
     }
     if (isRows(layouts)) assertRows(layouts);
     else for (const rows of Object.values(layouts)) assertRows(rows);
@@ -158,7 +179,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
       for (const write of this.pending.splice(0)) write(entity);
       // The script owns its IDs, so an entity left with the same ID is replaced, keeping its input items when saved.
       // This runs after the calls made in the same tick, so saved items win over starting items.
-      const previous = id === undefined ? [] : findUIs(id).filter((old) => old.id !== entity.id);
+      const previous =
+        id === undefined
+          ? []
+          : findUIs(id).filter((old) => old.id !== entity.id);
       for (const old of previous) {
         if (saved && old.hasTag(SAVED_TAG)) restoreInputItems(old, entity);
         old.remove();
@@ -190,9 +214,11 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   /** Switches to one of the named layouts; slots that are input slots before and after keep what they hold. */
   layout(name: ChestUILayoutName<L>): this {
     this.assertAlive();
-    if (isRows(this.layouts)) throw new Error("This ChestUI has only one layout.");
+    if (isRows(this.layouts))
+      throw new Error("This ChestUI has only one layout.");
     const rows = (this.layouts as Record<string, ChestUIRows>)[name];
-    if (!Object.hasOwn(this.layouts, name) || !rows) throw new Error(`No layout named "${name}".`);
+    if (!Object.hasOwn(this.layouts, name) || !rows)
+      throw new Error(`No layout named "${name}".`);
     return this.setRows(rows);
   }
 
@@ -201,8 +227,17 @@ export class ChestUI<const L extends ChestUILayouts = any> {
    * The slots change at once, so an input slot loses what it held.
    * `onClick` runs when one of these slots is clicked, before the handler of {@link ChestUI.onClick}.
    */
-  item(key: ChestUIKey<L>, item?: ItemStack, onClick?: (event: ChestUIClickEvent) => void): this;
-  item(key: ChestUIKey<L>, item: ItemStack | undefined, options: SlotOptions, onClick?: (event: ChestUIClickEvent) => void): this;
+  item(
+    key: ChestUIKey<L>,
+    item?: ItemStack,
+    onClick?: (event: ChestUIClickEvent) => void,
+  ): this;
+  item(
+    key: ChestUIKey<L>,
+    item: ItemStack | undefined,
+    options: SlotOptions,
+    onClick?: (event: ChestUIClickEvent) => void,
+  ): this;
   item(
     key: string,
     item?: ItemStack,
@@ -211,16 +246,25 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   ): this {
     this.assertAlive();
     assertKey(key);
-    const options = typeof optionsOrClick === "function" ? {} : (optionsOrClick ?? {});
-    const handler = typeof optionsOrClick === "function" ? optionsOrClick : onClick;
+    const options =
+      typeof optionsOrClick === "function" ? {} : (optionsOrClick ?? {});
+    const handler =
+      typeof optionsOrClick === "function" ? optionsOrClick : onClick;
     assertSlotOptions(options, item?.getLore());
-    if (handler && options.input) throw new Error("Input slots are not clicked; use onInput instead.");
-    const definition: KeyDefinition = { item: item?.clone(), options: { ...options } };
+    if (handler && options.input)
+      throw new Error("Input slots are not clicked; use onInput instead.");
+    const definition: KeyDefinition = {
+      item: item?.clone(),
+      options: { ...options },
+    };
     this.definitions.set(key, definition);
     if (handler) this.keyClickHandlers.set(key, handler);
     else this.keyClickHandlers.delete(key);
     const rows = this.rows;
-    if (rows) this.write((entity) => writeSlots(entity, slotsOf(rows, key), definition));
+    if (rows)
+      this.write((entity) =>
+        writeSlots(entity, slotsOf(rows, key), definition),
+      );
     return this;
   }
 
@@ -248,17 +292,24 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   /** Shows the screen; the player's current ChestUI screen is reused when the title, theme and rows match. */
   show(player: Player): this {
     this.assertAlive();
-    if (!this.rows) throw new Error("Choose a layout with layout() before showing the ChestUI.");
+    if (!this.rows)
+      throw new Error(
+        "Choose a layout with layout() before showing the ChestUI.",
+      );
     const playerId = player.id;
     this.viewers.add(playerId);
-    return this.write(() => getBus().request({ type: "open", ui: this.id, player: playerId }));
+    return this.write(() =>
+      getBus().request({ type: "open", ui: this.id, player: playerId }),
+    );
   }
 
   /** Closes the screen for `player`, or for every viewer when omitted. */
   close(player?: Player): this {
     this.assertAlive();
     const playerId = player?.id;
-    return this.write(() => getBus().request({ type: "close", ui: this.id, player: playerId }));
+    return this.write(() =>
+      getBus().request({ type: "close", ui: this.id, player: playerId }),
+    );
   }
 
   /**
@@ -268,7 +319,9 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   click(player: Player, slot: number): this {
     this.assertAlive();
     const playerId = player.id;
-    return this.write(() => getBus().request({ type: "click", ui: this.id, player: playerId, slot }));
+    return this.write(() =>
+      getBus().request({ type: "click", ui: this.id, player: playerId, slot }),
+    );
   }
 
   /**
@@ -296,7 +349,9 @@ export class ChestUI<const L extends ChestUILayouts = any> {
 
   /** Returns what the input slots hold, by slot; with `key`, only that key's slots. */
   getInputItems(key?: string): Map<number, ItemStack> {
-    return this.uiEntity ? readInputItems(this.uiEntity, this.slots(key)) : new Map();
+    return this.uiEntity
+      ? readInputItems(this.uiEntity, this.slots(key))
+      : new Map();
   }
 
   /** Empties the input slots, or only `key`'s, and returns what they held. */
@@ -315,20 +370,26 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   }
 
   private assertAlive(): void {
-    if (this.cleanedUp) throw new Error("This ChestUI was removed after its last viewer closed it; make a new one, or save it to keep it.");
+    if (this.cleanedUp)
+      throw new Error(
+        "This ChestUI was removed after its last viewer closed it; make a new one, or save it to keep it.",
+      );
     if (this.disposed) throw new Error("This ChestUI has been disposed.");
   }
 
   private setRows(rows: ChestUIRows): this {
     const copy = [...rows];
     this.rows = copy;
-    return this.write((entity) => writeLayout(entity, copy, (key) => this.definitions.get(key)));
+    return this.write((entity) =>
+      writeLayout(entity, copy, (key) => this.definitions.get(key)),
+    );
   }
 
   // An unsaved UI goes away once nobody has it open, counting screens shown by /chestui:open too.
   private cleanUpIfUnused(): void {
     if (this.saved || this.disposed || this.viewers.size > 0) return;
-    if (this.uiEntity && isValid(this.uiEntity) && hasViewers(this.uiEntity)) return;
+    if (this.uiEntity && isValid(this.uiEntity) && hasViewers(this.uiEntity))
+      return;
     this.cleanedUp = true;
     this.disposed = true;
     dispatchers.delete(this.id);
@@ -351,7 +412,12 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     const player = playerById(message.player);
     if (message.type === "close") {
       this.viewers.delete(message.player);
-      callSafely(this.closeHandler, { ui: this, player, playerId: message.player, reason: message.reason });
+      callSafely(this.closeHandler, {
+        ui: this,
+        player,
+        playerId: message.player,
+        reason: message.reason,
+      });
       return this.cleanUpIfUnused();
     }
     if (!player || !this.rows) return;
@@ -362,7 +428,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
       callSafely(this.keyClickHandlers.get(key), event);
       return callSafely(this.clickHandler, event);
     }
-    const item = this.uiEntity && isValid(this.uiEntity) ? inventoryOf(this.uiEntity).getItem(slot) : undefined;
+    const item =
+      this.uiEntity && isValid(this.uiEntity)
+        ? inventoryOf(this.uiEntity).getItem(slot)
+        : undefined;
     callSafely(this.inputHandler, { ui: this, player, key, slot, item });
   }
 }

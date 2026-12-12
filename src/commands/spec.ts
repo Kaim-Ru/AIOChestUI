@@ -55,20 +55,26 @@ function optionalStr(value: unknown, path: string): string | undefined {
 }
 
 function optionalBool(value: unknown, path: string): boolean | undefined {
-  if (value !== undefined && typeof value !== "boolean") throw new Error(`${path} must be true or false.`);
+  if (value !== undefined && typeof value !== "boolean")
+    throw new Error(`${path} must be true or false.`);
   return value as boolean | undefined;
 }
 
 function strList(value: unknown, path: string): string[] {
   if (value === undefined) return [];
   if (typeof value === "string") return [value];
-  if (!Array.isArray(value)) throw new Error(`${path} must be a string or an array of strings.`);
+  if (!Array.isArray(value))
+    throw new Error(`${path} must be a string or an array of strings.`);
   return value.map((entry, index) => str(entry, `${path}[${index}]`));
 }
 
 function offset(value: unknown, path: string): [number, number] | undefined {
   if (value === undefined) return undefined;
-  if (!Array.isArray(value) || value.length !== 2 || !value.every((part) => typeof part === "number")) {
+  if (
+    !Array.isArray(value) ||
+    value.length !== 2 ||
+    !value.every((part) => typeof part === "number")
+  ) {
     throw new Error(`${path} must be [x, y].`);
   }
   return [value[0], value[1]];
@@ -76,28 +82,37 @@ function offset(value: unknown, path: string): [number, number] | undefined {
 
 function count(value: unknown, path: string): number {
   if (value === undefined) return 1;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) throw new Error(`${path} must be a positive integer.`);
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 1)
+    throw new Error(`${path} must be a positive integer.`);
   return value;
 }
 
 function parseItem(value: unknown, path: string): ItemSpec {
   if (typeof value === "string") value = { item: value };
-  if (!isObject(value)) throw new Error(`${path} must be an item ID or an object.`);
+  if (!isObject(value))
+    throw new Error(`${path} must be an item ID or an object.`);
   const input = optionalBool(value.input, `${path}.input`) ?? false;
-  if (input && (value.commands !== undefined || value.close !== undefined)) throw new Error(`${path}: an input slot has no commands or close.`);
+  if (input && (value.commands !== undefined || value.close !== undefined))
+    throw new Error(`${path}: an input slot has no commands or close.`);
   const display = {
     label: optionalStr(value.label, `${path}.label`),
     disabled: optionalBool(value.disabled, `${path}.disabled`),
     tooltip: optionalBool(value.tooltip, `${path}.tooltip`),
     labelShadow: optionalBool(value.labelShadow, `${path}.labelShadow`),
     labelOffset: offset(value.labelOffset, `${path}.labelOffset`),
-    sound: value.sound === false ? (false as const) : optionalStr(value.sound, `${path}.sound`),
+    sound:
+      value.sound === false
+        ? (false as const)
+        : optionalStr(value.sound, `${path}.sound`),
   };
   if (input && Object.values(display).some((option) => option !== undefined)) {
-    throw new Error(`${path}: label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots.`);
+    throw new Error(
+      `${path}: label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots.`,
+    );
   }
   const options: SlotOptions = input ? { input: true } : display;
-  const lore = value.lore === undefined ? undefined : strList(value.lore, `${path}.lore`);
+  const lore =
+    value.lore === undefined ? undefined : strList(value.lore, `${path}.lore`);
   assertSlotOptions(options, lore);
   return {
     item: str(value.item, `${path}.item`),
@@ -115,9 +130,13 @@ function parseJson(text: string): unknown {
     return JSON.parse(text);
   } catch (error) {
     try {
-      return JSON.parse(text.replace(/\\'|'/g, (quote) => (quote === "'" ? '"' : "'")));
+      return JSON.parse(
+        text.replace(/\\'|'/g, (quote) => (quote === "'" ? '"' : "'")),
+      );
     } catch {
-      throw new Error(`Invalid JSON: ${error instanceof Error ? error.message : error}`);
+      throw new Error(
+        `Invalid JSON: ${error instanceof Error ? error.message : error}`,
+      );
     }
   }
 }
@@ -125,7 +144,8 @@ function parseJson(text: string): unknown {
 export function parseSpec(text: string): ChestUISpec {
   const json = parseJson(text);
   if (!isObject(json)) throw new Error("The definition must be a JSON object.");
-  if (!Array.isArray(json.layout)) throw new Error("layout must be an array of strings.");
+  if (!Array.isArray(json.layout))
+    throw new Error("layout must be an array of strings.");
   const layout = json.layout.map((row, index) => str(row, `layout[${index}]`));
   assertRows(layout);
 
@@ -136,7 +156,8 @@ export function parseSpec(text: string): ChestUISpec {
 
   const items = new Map<string, ItemSpec>();
   if (json.items !== undefined) {
-    if (!isObject(json.items)) throw new Error("items must be an object of key: item.");
+    if (!isObject(json.items))
+      throw new Error("items must be an object of key: item.");
     for (const [key, value] of Object.entries(json.items)) {
       assertKey(key);
       items.set(key, parseItem(value, `items.${key}`));
@@ -156,7 +177,10 @@ export function parseSpec(text: string): ChestUISpec {
 
 export function createItem(spec: ItemSpec): ItemStack {
   const item = new ItemStack(spec.item);
-  if (spec.amount > item.maxAmount) throw new Error(`${spec.item} stacks up to ${item.maxAmount}, not ${spec.amount}.`);
+  if (spec.amount > item.maxAmount)
+    throw new Error(
+      `${spec.item} stacks up to ${item.maxAmount}, not ${spec.amount}.`,
+    );
   item.amount = spec.amount;
   if (spec.name !== undefined) item.nameTag = spec.name;
   if (spec.lore) item.setLore(spec.lore);

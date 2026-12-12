@@ -1,4 +1,10 @@
-import { Entity, EntityComponentTypes, ItemStack, Player, world } from "@minecraft/server";
+import {
+  Entity,
+  EntityComponentTypes,
+  ItemStack,
+  Player,
+  world,
+} from "@minecraft/server";
 import { allSlots, INPUT_KEY, keyAt, MAX_SLOTS } from "../chestui/grid";
 import {
   findUIs,
@@ -32,12 +38,16 @@ const OWNER_PREFIX = "chestui:owner:";
 // UIs opened from JSON keep their JSON here until they close.
 const inlineSpecs = new Map<string, ChestUISpec>();
 
-const copyOf = (entity: Entity): string | undefined => tagValue(entity, COPY_PREFIX);
+const copyOf = (entity: Entity): string | undefined =>
+  tagValue(entity, COPY_PREFIX);
 
 const copiesOf = (id: string, playerName?: string): Entity[] =>
   world.getDimension("overworld").getEntities({
     type: UI_ENTITY,
-    tags: playerName === undefined ? [COPY_PREFIX + id] : [COPY_PREFIX + id, OWNER_PREFIX + playerName],
+    tags:
+      playerName === undefined
+        ? [COPY_PREFIX + id]
+        : [COPY_PREFIX + id, OWNER_PREFIX + playerName],
   });
 
 function savedSpec(id: string): ChestUISpec | undefined {
@@ -52,15 +62,21 @@ function savedSpec(id: string): ChestUISpec | undefined {
 }
 
 // The JSON whose commands a UI runs: its own, or that of the saved UI it is a copy of.
-function specOf(entity: Entity | undefined, id: string): ChestUISpec | undefined {
+function specOf(
+  entity: Entity | undefined,
+  id: string,
+): ChestUISpec | undefined {
   return inlineSpecs.get(id) ?? savedSpec((entity && copyOf(entity)) ?? id);
 }
 
 function writeSpec(entity: Entity, spec: ChestUISpec): void {
   entity.nameTag = spec.title;
   writeTheme(entity, spec.theme);
-  const definitions = new Map<string, KeyDefinition>([[INPUT_KEY, { options: { input: true } }]]);
-  for (const [key, item] of spec.items) definitions.set(key, { item: createItem(item), options: item.options });
+  const definitions = new Map<string, KeyDefinition>([
+    [INPUT_KEY, { options: { input: true } }],
+  ]);
+  for (const [key, item] of spec.items)
+    definitions.set(key, { item: createItem(item), options: item.options });
   writeLayout(entity, spec.layout, (key) => definitions.get(key));
 }
 
@@ -69,17 +85,29 @@ function copyUI(from: Entity, to: Entity): void {
   for (const tag of from.getTags()) if (isLookTag(tag)) to.addTag(tag);
   const source = inventoryOf(from);
   const target = inventoryOf(to);
-  for (let slot = 0; slot < MAX_SLOTS; slot++) target.setItem(slot, source.getItem(slot));
+  for (let slot = 0; slot < MAX_SLOTS; slot++)
+    target.setItem(slot, source.getItem(slot));
 }
 
-function fill(template: string, values: Record<string, string | number>): string {
-  return template.replace(/\{(\w+)\}/g, (match, name: string) => (name in values ? String(values[name]) : match));
+function fill(
+  template: string,
+  values: Record<string, string | number>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
+    name in values ? String(values[name]) : match,
+  );
 }
 
-function runAll(player: Player, commands: string[], values: Record<string, string | number>): void {
+function runAll(
+  player: Player,
+  commands: string[],
+  values: Record<string, string | number>,
+): void {
   for (const command of commands) {
     try {
-      player.runCommand(fill(command, { player: player.name, ...values }).replace(/^\//, ""));
+      player.runCommand(
+        fill(command, { player: player.name, ...values }).replace(/^\//, ""),
+      );
     } catch (error) {
       player.sendMessage(`§cCommand failed: ${command} (${error})`);
     }
@@ -87,7 +115,9 @@ function runAll(player: Player, commands: string[], values: Record<string, strin
 }
 
 function giveItems(player: Player, items: ItemStack[]): void {
-  const inventory = player.getComponent(EntityComponentTypes.Inventory)?.container;
+  const inventory = player.getComponent(
+    EntityComponentTypes.Inventory,
+  )?.container;
   for (const item of items) {
     const rest = inventory ? inventory.addItem(item) : item;
     if (rest) player.dimension.spawnItem(rest, player.location);
@@ -105,7 +135,12 @@ export function openJson(players: Player[], spec: ChestUISpec): void {
   }
 }
 
-function openCopy(player: Player, from: Entity, id: string, saved: boolean): void {
+function openCopy(
+  player: Player,
+  from: Entity,
+  id: string,
+  saved: boolean,
+): void {
   spawnUIEntity(newUIId(), (copy) => {
     copyUI(from, copy);
     copy.addTag(COPY_PREFIX + id);
@@ -134,7 +169,13 @@ export function openId(players: Player[], id: string): void {
   }
 }
 
-export function saveUI(id: string, json: string, spec: ChestUISpec, saved: boolean, shared: boolean): void {
+export function saveUI(
+  id: string,
+  json: string,
+  spec: ChestUISpec,
+  saved: boolean,
+  shared: boolean,
+): void {
   spawnUIEntity(id, (entity) => {
     writeSpec(entity, spec);
     // The definition is always kept; KEEP_COPIES_TAG keeps each player's copy too.
@@ -145,7 +186,8 @@ export function saveUI(id: string, json: string, spec: ChestUISpec, saved: boole
   });
 }
 
-const savedUIs = (id: string): Entity[] => findUIs(id).filter((entity) => entity.hasTag(SAVED_TAG));
+const savedUIs = (id: string): Entity[] =>
+  findUIs(id).filter((entity) => entity.hasTag(SAVED_TAG));
 
 export const isSaved = (id: string): boolean => savedUIs(id).length > 0;
 
@@ -157,7 +199,9 @@ export function removeSaved(id: string): void {
 
 export function savedIds(): string[] {
   return findUIs()
-    .filter((entity) => entity.hasTag(SAVED_TAG) && copyOf(entity) === undefined)
+    .filter(
+      (entity) => entity.hasTag(SAVED_TAG) && copyOf(entity) === undefined,
+    )
     .map(uiIdOf)
     .filter((id) => id !== undefined)
     .sort();
@@ -172,8 +216,12 @@ hostBus.listen((message) => {
 
   if (message.type === "close") {
     // Unsaved command UIs belong to one player and go away when they close.
-    const done = entity !== undefined && !entity.hasTag(SAVED_TAG) && viewersOf(ui).length === 0;
-    if (done && spec.returnInputs && player) giveItems(player, takeInputItems(entity, allSlots(spec.layout)));
+    const done =
+      entity !== undefined &&
+      !entity.hasTag(SAVED_TAG) &&
+      viewersOf(ui).length === 0;
+    if (done && spec.returnInputs && player)
+      giveItems(player, takeInputItems(entity, allSlots(spec.layout)));
     if (player) runAll(player, spec.onClose, { reason: message.reason });
     if (done) {
       entity.remove();
@@ -193,5 +241,10 @@ hostBus.listen((message) => {
     return;
   }
   const item = entity ? inventoryOf(entity).getItem(slot) : undefined;
-  runAll(player, spec.onInput, { key, slot, item: item?.typeId ?? "", amount: item?.amount ?? 0 });
+  runAll(player, spec.onInput, {
+    key,
+    slot,
+    item: item?.typeId ?? "",
+    amount: item?.amount ?? 0,
+  });
 });

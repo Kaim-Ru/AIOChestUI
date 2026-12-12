@@ -17,4 +17,8 @@ export type {
   ChestUIRows,
 } from "./chestui/ChestUI";
 export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "./chestui/slotOptions";
-export type { DisplaySlotOptions, InputSlotOptions, SlotOptions } from "./chestui/slotOptions";
+export type {
+  DisplaySlotOptions,
+  InputSlotOptions,
+  SlotOptions,
+} from "./chestui/slotOptions";

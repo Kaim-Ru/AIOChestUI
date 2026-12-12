@@ -10,10 +10,28 @@ import {
   VirtualContainerOpenError,
   world,
 } from "@minecraft/server";
-import { Bus, callSafely, ChestUICloseReason, ChestUIMessage, ChestUIRequest, MESSAGE_EVENT, REQUEST_EVENT } from "../chestui/bus";
+import {
+  Bus,
+  callSafely,
+  ChestUICloseReason,
+  ChestUIMessage,
+  ChestUIRequest,
+  MESSAGE_EVENT,
+  REQUEST_EVENT,
+} from "../chestui/bus";
 import { COLUMNS } from "../chestui/grid";
 import { utf8Length } from "../chestui/slotOptions";
-import { findUIs, inventoryOf, playerById, readRows, readSlotFlags, readTheme, SlotFlags, uiIdOf, viewerTag } from "../chestui/store";
+import {
+  findUIs,
+  inventoryOf,
+  playerById,
+  readRows,
+  readSlotFlags,
+  readTheme,
+  SlotFlags,
+  uiIdOf,
+  viewerTag,
+} from "../chestui/store";
 import { MAX_TITLE_BYTES, themeToken } from "../chestui/theme";
 import { createDisplayItem, isDisplayItem, sameItem } from "./displayItem";
 
@@ -86,14 +104,23 @@ function readState(entity: Entity): State {
     theme: readTheme(entity),
     rows,
     flags: readSlotFlags(entity),
-    items: Array.from({ length: (rows ?? 0) * COLUMNS }, (_, slot) => inventory.getItem(slot)),
+    items: Array.from({ length: (rows ?? 0) * COLUMNS }, (_, slot) =>
+      inventory.getItem(slot),
+    ),
   };
 }
 
-const shapeOf = (state: State): string => `${state.rows}|${state.theme}|${state.title}`;
+const shapeOf = (state: State): string =>
+  `${state.rows}|${state.theme}|${state.title}`;
 
 const sameFlags = (a: SlotFlags, b: SlotFlags): boolean =>
-  a.input === b.input && a.disabled === b.disabled && a.tooltip === b.tooltip && a.labelShadow === b.labelShadow && a.labelOffset.join() === b.labelOffset.join() && a.label === b.label && a.sound === b.sound;
+  a.input === b.input &&
+  a.disabled === b.disabled &&
+  a.tooltip === b.tooltip &&
+  a.labelShadow === b.labelShadow &&
+  a.labelOffset.join() === b.labelOffset.join() &&
+  a.label === b.label &&
+  a.sound === b.sound;
 
 // Titles set by commands can be too long, so they are cut instead of failing.
 function containerTitle(state: State): string {
@@ -107,10 +134,17 @@ function render(screen: Screen, state: State, all: boolean): void {
   state.items.forEach((item, slot) => {
     const flags = state.flags[slot];
     const before = screen.rendered[slot];
-    if (!all && before && sameFlags(before.flags, flags) && sameItem(before.item, item)) return;
+    if (
+      !all &&
+      before &&
+      sameFlags(before.flags, flags) &&
+      sameItem(before.item, item)
+    )
+      return;
     const shown = flags.input ? item : createDisplayItem(item, flags);
     const container = screen.container!;
-    if (!shown && isDisplayItem(container.getItem(slot))) clearDisplay(screen, container, slot);
+    if (!shown && isDisplayItem(container.getItem(slot)))
+      clearDisplay(screen, container, slot);
     else container.setItem(slot, shown);
     screen.rendered[slot] = { item, flags, shown };
   });
@@ -121,16 +155,25 @@ function render(screen: Screen, state: State, all: boolean): void {
 const UNMARK_TICKS = 2;
 const UNMARK_ITEM_ID = "chestui:dummyitem";
 
-function clearDisplay(screen: Screen, container: VirtualContainer, slot: number): void {
+function clearDisplay(
+  screen: Screen,
+  container: VirtualContainer,
+  slot: number,
+): void {
   const unmark = new ItemStack(UNMARK_ITEM_ID);
   unmark.nameTag = "§r";
   container.setItem(slot, unmark);
   system.runTimeout(() => {
-    if (screen.container === container && !screen.rendered[slot]?.shown) container.setItem(slot, undefined);
+    if (screen.container === container && !screen.rendered[slot]?.shown)
+      container.setItem(slot, undefined);
   }, UNMARK_TICKS);
 }
 
-function adopt(screen: Screen, container: VirtualContainer, state: State): void {
+function adopt(
+  screen: Screen,
+  container: VirtualContainer,
+  state: State,
+): void {
   owners.set(container, screen);
   screen.container = container;
   screen.shape = shapeOf(state);
@@ -140,7 +183,14 @@ function adopt(screen: Screen, container: VirtualContainer, state: State): void 
 
 // A container cannot change its title or size, so viewers reopen a new one.
 function rebuild(screen: Screen, state: State): void {
-  adopt(screen, world.virtualContainerManager.create({ size: state.rows! * COLUMNS, title: containerTitle(state) }), state);
+  adopt(
+    screen,
+    world.virtualContainerManager.create({
+      size: state.rows! * COLUMNS,
+      title: containerTitle(state),
+    }),
+    state,
+  );
   for (const viewer of viewersOf(screen.id)) {
     if (!viewer.shown || viewer.shown === screen.container) continue;
     viewer.next = () => show(screen, viewer.player, viewer);
@@ -158,7 +208,12 @@ const CAMERA_RELEASE_TICKS = 10;
 function lockCamera(player: Player): void {
   if (heldCameras.has(player.id) || !player.isValid) return;
   const permissions = player.inputPermissions;
-  heldCameras.set(player.id, { player, wasEnabled: permissions.isPermissionCategoryEnabled(InputPermissionCategory.Camera) });
+  heldCameras.set(player.id, {
+    player,
+    wasEnabled: permissions.isPermissionCategoryEnabled(
+      InputPermissionCategory.Camera,
+    ),
+  });
   permissions.setPermissionCategory(InputPermissionCategory.Camera, false);
 }
 
@@ -166,7 +221,11 @@ function releaseCamera(playerId: string): void {
   const held = heldCameras.get(playerId);
   if (!held) return;
   heldCameras.delete(playerId);
-  if (held.player.isValid) held.player.inputPermissions.setPermissionCategory(InputPermissionCategory.Camera, held.wasEnabled);
+  if (held.player.isValid)
+    held.player.inputPermissions.setPermissionCategory(
+      InputPermissionCategory.Camera,
+      held.wasEnabled,
+    );
 }
 
 function attach(viewer: Viewer, container: VirtualContainer): void {
@@ -176,7 +235,12 @@ function attach(viewer: Viewer, container: VirtualContainer): void {
   if (!heldCameras.has(viewer.playerId)) return;
   system.runTimeout(() => {
     // Another reopen may have started meanwhile, and it still needs the camera held.
-    if (viewers.get(viewer.playerId) === viewer && viewer.shown === container && !viewer.next) releaseCamera(viewer.playerId);
+    if (
+      viewers.get(viewer.playerId) === viewer &&
+      viewer.shown === container &&
+      !viewer.next
+    )
+      releaseCamera(viewer.playerId);
   }, CAMERA_RELEASE_TICKS);
 }
 
@@ -184,12 +248,18 @@ function show(screen: Screen, player: Player, viewer?: Viewer): void {
   const fail = (): void => {
     if (viewer) return finish(viewer, "OpenFailed");
     releaseCamera(player.id);
-    emit({ type: "close", ui: screen.id, player: player.id, reason: "OpenFailed" });
+    emit({
+      type: "close",
+      ui: screen.id,
+      player: player.id,
+      reason: "OpenFailed",
+    });
   };
   if (!player.isValid || !screen.entity.isValid) return fail();
   const state = readState(screen.entity);
   if (state.rows === undefined) return fail();
-  if (!screen.container || screen.shape !== shapeOf(state)) rebuild(screen, state);
+  if (!screen.container || screen.shape !== shapeOf(state))
+    rebuild(screen, state);
   else render(screen, state, false);
 
   const container = screen.container!;
@@ -199,7 +269,10 @@ function show(screen: Screen, player: Player, viewer?: Viewer): void {
     if (!(error instanceof VirtualContainerOpenError)) throw error;
     return fail();
   }
-  attach(viewer ?? { player, playerId: player.id, playerName: player.name, screen }, container);
+  attach(
+    viewer ?? { player, playerId: player.id, playerName: player.name, screen },
+    container,
+  );
 }
 
 function closeShown(viewer: Viewer): void {
@@ -217,19 +290,35 @@ function afterClose(viewer: Viewer, reason: ChestUICloseReason): void {
 }
 
 // `keepCamera` is for a screen that another one replaces at once.
-function finish(viewer: Viewer, reason: ChestUICloseReason, keepCamera = false): void {
+function finish(
+  viewer: Viewer,
+  reason: ChestUICloseReason,
+  keepCamera = false,
+): void {
   if (viewers.get(viewer.playerId) !== viewer) return;
   viewers.delete(viewer.playerId);
   if (!keepCamera) releaseCamera(viewer.playerId);
-  if (viewer.screen.entity.isValid) viewer.screen.entity.removeTag(viewerTag(viewer.playerName));
-  emit({ type: "close", ui: viewer.screen.id, player: viewer.playerId, reason });
+  if (viewer.screen.entity.isValid)
+    viewer.screen.entity.removeTag(viewerTag(viewer.playerName));
+  emit({
+    type: "close",
+    ui: viewer.screen.id,
+    player: viewer.playerId,
+    reason,
+  });
 }
 
 // The player keeps the open container when nobody else uses it and the title, theme and rows match.
 function takeOver(current: Viewer, screen: Screen): boolean {
   const from = current.screen;
-  if (!current.shown || current.next || from.container !== current.shown) return false;
-  if (viewersOf(from.id).length !== 1 || viewersOf(screen.id).length > 0 || !screen.entity.isValid) return false;
+  if (!current.shown || current.next || from.container !== current.shown)
+    return false;
+  if (
+    viewersOf(from.id).length !== 1 ||
+    viewersOf(screen.id).length > 0 ||
+    !screen.entity.isValid
+  )
+    return false;
   const state = readState(screen.entity);
   if (state.rows === undefined || shapeOf(state) !== from.shape) return false;
 
@@ -237,7 +326,15 @@ function takeOver(current: Viewer, screen: Screen): boolean {
   from.container = undefined;
   adopt(screen, container, state);
   finish(current, "Replaced");
-  attach({ player: current.player, playerId: current.playerId, playerName: current.playerName, screen }, container);
+  attach(
+    {
+      player: current.player,
+      playerId: current.playerId,
+      playerName: current.playerName,
+      screen,
+    },
+    container,
+  );
   return true;
 }
 
@@ -276,7 +373,13 @@ const PRESS_TICKS = 2;
 
 function press(screen: Screen, player: Player, slot: number): void {
   const before = screen.rendered[slot];
-  if (!before?.item || before.flags.input || before.flags.disabled || viewers.get(player.id)?.screen !== screen) return;
+  if (
+    !before?.item ||
+    before.flags.input ||
+    before.flags.disabled ||
+    viewers.get(player.id)?.screen !== screen
+  )
+    return;
   if (before.flags.sound) player.playSound(before.flags.sound);
   emit({ type: "click", ui: screen.id, player: player.id, slot });
 }
@@ -286,27 +389,42 @@ function scriptClick(viewer: Viewer, slot: number): void {
   const { screen, player } = viewer;
   const container = screen.container;
   const before = screen.rendered[slot];
-  if (!container || !before?.item || before.flags.input || before.flags.disabled) return;
+  if (
+    !container ||
+    !before?.item ||
+    before.flags.input ||
+    before.flags.disabled
+  )
+    return;
   const mark = `${screen.id}|${slot}`;
   if (!pressing.has(mark)) {
     pressing.add(mark);
     container.setItem(slot, undefined);
     system.runTimeout(() => {
       pressing.delete(mark);
-      if (screen.container === container) container.setItem(slot, screen.rendered[slot]?.shown);
+      if (screen.container === container)
+        container.setItem(slot, screen.rendered[slot]?.shown);
     }, PRESS_TICKS);
   }
   press(screen, player, slot);
 }
 
-function handleRequest({ type, ui, player: playerId, slot }: ChestUIRequest): void {
+function handleRequest({
+  type,
+  ui,
+  player: playerId,
+  slot,
+}: ChestUIRequest): void {
   if (type === "close") {
-    for (const viewer of viewersOf(ui)) if (playerId === undefined || viewer.playerId === playerId) closeViewer(viewer);
+    for (const viewer of viewersOf(ui))
+      if (playerId === undefined || viewer.playerId === playerId)
+        closeViewer(viewer);
     return;
   }
   if (type === "click") {
     const viewer = playerId === undefined ? undefined : viewers.get(playerId);
-    if (viewer?.screen.id === ui && Number.isInteger(slot)) scriptClick(viewer, slot!);
+    if (viewer?.screen.id === ui && Number.isInteger(slot))
+      scriptClick(viewer, slot!);
     return;
   }
   const player = playerId === undefined ? undefined : playerById(playerId);
@@ -336,33 +454,50 @@ function sync(screen: Screen): void {
 
 // Entities have no change events, so open screens compare their entity every tick.
 system.runInterval(() => {
-  for (const screen of new Set([...viewers.values()].map((viewer) => viewer.screen))) sync(screen);
+  for (const screen of new Set(
+    [...viewers.values()].map((viewer) => viewer.screen),
+  ))
+    sync(screen);
 });
 
 // The RP turns every click on a display slot into a drop, so any change there is a click.
-world.afterEvents.virtualContainerItemChange.subscribe(({ container, player, slot, itemStack }) => {
-  const screen = owners.get(container);
-  const before = screen?.rendered[slot];
-  if (!screen || screen.container !== container || !before || !screen.entity.isValid) return;
+world.afterEvents.virtualContainerItemChange.subscribe(
+  ({ container, player, slot, itemStack }) => {
+    const screen = owners.get(container);
+    const before = screen?.rendered[slot];
+    if (
+      !screen ||
+      screen.container !== container ||
+      !before ||
+      !screen.entity.isValid
+    )
+      return;
 
-  if (before.flags.input) {
-    if (sameItem(itemStack, before.item)) return;
-    inventoryOf(screen.entity).setItem(slot, itemStack);
-    screen.rendered[slot] = { ...before, item: itemStack, shown: itemStack };
-    return emit({ type: "input", ui: screen.id, player: player.id, slot });
-  }
+    if (before.flags.input) {
+      if (sameItem(itemStack, before.item)) return;
+      inventoryOf(screen.entity).setItem(slot, itemStack);
+      screen.rendered[slot] = { ...before, item: itemStack, shown: itemStack };
+      return emit({ type: "input", ui: screen.id, player: player.id, slot });
+    }
 
-  if (sameItem(itemStack, before.shown) || pressing.has(`${screen.id}|${slot}`)) return;
-  container.setItem(slot, before.shown);
-  press(screen, player, slot);
-});
+    if (
+      sameItem(itemStack, before.shown) ||
+      pressing.has(`${screen.id}|${slot}`)
+    )
+      return;
+    container.setItem(slot, before.shown);
+    press(screen, player, slot);
+  },
+);
 
-world.afterEvents.virtualContainerClose.subscribe(({ container, player, reason }) => {
-  const viewer = viewers.get(player.id);
-  if (!viewer || viewer.shown !== container) return;
-  viewer.shown = undefined;
-  afterClose(viewer, reason as ChestUICloseReason);
-});
+world.afterEvents.virtualContainerClose.subscribe(
+  ({ container, player, reason }) => {
+    const viewer = viewers.get(player.id);
+    if (!viewer || viewer.shown !== container) return;
+    viewer.shown = undefined;
+    afterClose(viewer, reason as ChestUICloseReason);
+  },
+);
 
 world.afterEvents.playerLeave.subscribe(({ playerId }) => {
   const viewer = viewers.get(playerId);
@@ -371,15 +506,22 @@ world.afterEvents.playerLeave.subscribe(({ playerId }) => {
 
 // A click drops the display item, so remove the dropped entity as soon as it appears.
 world.afterEvents.entitySpawn.subscribe(({ entity }) => {
-  if (entity.typeId === "minecraft:item" && isDisplayItem(entity.getComponent(EntityComponentTypes.Item)?.itemStack)) entity.remove();
+  if (
+    entity.typeId === "minecraft:item" &&
+    isDisplayItem(entity.getComponent(EntityComponentTypes.Item)?.itemStack)
+  )
+    entity.remove();
 });
 
 // A display item that still reaches a player's inventory is removed from it.
-world.afterEvents.playerInventoryItemChange.subscribe(({ player, slot, itemStack }) => {
-  if (!isDisplayItem(itemStack)) return;
-  const inventory = inventoryOf(player);
-  if (isDisplayItem(inventory.getItem(slot))) inventory.setItem(slot, undefined);
-});
+world.afterEvents.playerInventoryItemChange.subscribe(
+  ({ player, slot, itemStack }) => {
+    if (!isDisplayItem(itemStack)) return;
+    const inventory = inventoryOf(player);
+    if (isDisplayItem(inventory.getItem(slot)))
+      inventory.setItem(slot, undefined);
+  },
+);
 
 system.afterEvents.scriptEventReceive.subscribe(
   ({ id, message }) => {

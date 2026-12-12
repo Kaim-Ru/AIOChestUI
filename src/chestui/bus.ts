@@ -51,7 +51,10 @@ export const scriptEventBus: Bus = {
 };
 
 // Handlers belong to the add-on using ChestUI, so their errors are logged instead of breaking the caller.
-export function callSafely<T>(handler: ((event: T) => void) | undefined, event: T): void {
+export function callSafely<T>(
+  handler: ((event: T) => void) | undefined,
+  event: T,
+): void {
   try {
     handler?.(event);
   } catch (error) {

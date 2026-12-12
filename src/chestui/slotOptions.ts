@@ -51,18 +51,38 @@ export function utf8Length(text: string): number {
   return length;
 }
 
-export function assertSlotOptions(options: SlotOptions, lore: readonly string[] = []): void {
-  const { label, disabled, tooltip, sound, labelShadow, labelOffset } = options as DisplaySlotOptions;
+export function assertSlotOptions(
+  options: SlotOptions,
+  lore: readonly string[] = [],
+): void {
+  const { label, disabled, tooltip, sound, labelShadow, labelOffset } =
+    options as DisplaySlotOptions;
   if (options.input) {
-    if ([label, disabled, tooltip, sound, labelShadow, labelOffset].some((option) => option !== undefined)) {
-      throw new Error("label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots, not to input slots.");
+    if (
+      [label, disabled, tooltip, sound, labelShadow, labelOffset].some(
+        (option) => option !== undefined,
+      )
+    ) {
+      throw new Error(
+        "label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots, not to input slots.",
+      );
     }
     return;
   }
-  if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES) throw new Error(`label must be at most ${MAX_LABEL_BYTES} UTF-8 bytes.`);
-  const inRange = (value: number): boolean => Number.isInteger(value) && Math.abs(value) <= MAX_LABEL_OFFSET;
-  if (labelOffset !== undefined && !(labelOffset.length === 2 && labelOffset.every(inRange))) {
-    throw new Error(`labelOffset must be two whole numbers from -${MAX_LABEL_OFFSET} to ${MAX_LABEL_OFFSET}.`);
+  if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES)
+    throw new Error(`label must be at most ${MAX_LABEL_BYTES} UTF-8 bytes.`);
+  const inRange = (value: number): boolean =>
+    Number.isInteger(value) && Math.abs(value) <= MAX_LABEL_OFFSET;
+  if (
+    labelOffset !== undefined &&
+    !(labelOffset.length === 2 && labelOffset.every(inRange))
+  ) {
+    throw new Error(
+      `labelOffset must be two whole numbers from -${MAX_LABEL_OFFSET} to ${MAX_LABEL_OFFSET}.`,
+    );
   }
-  if (lore.length > MAX_LORE_LINES) throw new Error(`Display items can have at most ${MAX_LORE_LINES} lore lines.`);
+  if (lore.length > MAX_LORE_LINES)
+    throw new Error(
+      `Display items can have at most ${MAX_LORE_LINES} lore lines.`,
+    );
 }
