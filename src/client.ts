@@ -1,6 +1,6 @@
 // The ChestUI API for other add-ons; it needs the All-in-One ChestUI add-on in the world.
-import { scriptEventBus } from "./chestui/bus";
-import { useBus } from "./chestui/ChestUI";
+import { scriptEventBus } from "./shared/bus";
+import { useBus } from "./chestui/connection";
 
 useBus(scriptEventBus);
 
@@ -10,15 +10,17 @@ export type {
   ChestUICloseEvent,
   ChestUICloseReason,
   ChestUIInputEvent,
+  ChestUIOptions,
+} from "./chestui/ChestUI";
+export type {
   ChestUIKey,
   ChestUILayoutName,
   ChestUILayouts,
-  ChestUIOptions,
   ChestUIRows,
-} from "./chestui/ChestUI";
-export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "./chestui/slotOptions";
+} from "./chestui/layouts";
+export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "./shared/slotOptions";
 export type {
   DisplaySlotOptions,
   InputSlotOptions,
   SlotOptions,
-} from "./chestui/slotOptions";
+} from "./shared/slotOptions";

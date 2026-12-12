@@ -1,5 +1,5 @@
 import { EntityInitializationCause, world } from "@minecraft/server";
-import { SAVED_TAG, STORE_LOCATION, UI_ENTITY } from "../chestui/store";
+import { SAVED_TAG, STORE_LOCATION, UI_ENTITY } from "../shared/store";
 
 const AREA_ID = "chestui:store";
 

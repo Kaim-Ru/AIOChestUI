@@ -5,14 +5,12 @@ import {
   Player,
   world,
 } from "@minecraft/server";
-import { allSlots, INPUT_KEY, keyAt, MAX_SLOTS } from "../chestui/grid";
+import { allSlots, INPUT_KEY, keyAt, MAX_SLOTS } from "../shared/grid";
 import {
   findUIs,
-  inventoryOf,
   isLookTag,
   KeyDefinition,
   newUIId,
-  playerById,
   SAVED_TAG,
   SHARED_TAG,
   spawnUIEntity,
@@ -22,7 +20,9 @@ import {
   uiIdOf,
   writeLayout,
   writeTheme,
-} from "../chestui/store";
+} from "../shared/store";
+import { inventoryOf } from "../shared/compat";
+import { playerById } from "../shared/players";
 import { closeFor, hostBus, open, viewersOf } from "../host/host";
 import { ChestUISpec, createItem, parseSpec } from "./spec";
 

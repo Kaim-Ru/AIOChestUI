@@ -1,5 +1,5 @@
 import { Entity, ItemStack, Player } from "@minecraft/server";
-import { Bus, callSafely, ChestUICloseReason, ChestUIMessage } from "./bus";
+import { callSafely, ChestUICloseReason, ChestUIMessage } from "../shared/bus";
 import {
   allSlots,
   assertKey,
@@ -7,16 +7,14 @@ import {
   INPUT_KEY,
   keyAt,
   slotsOf,
-} from "./grid";
-import { assertSlotOptions, SlotOptions } from "./slotOptions";
+} from "../shared/grid";
+import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
 import {
   assertUIId,
   findUIs,
   hasViewers,
-  inventoryOf,
   KeyDefinition,
   newUIId,
-  playerById,
   readInputItems,
   restoreInputItems,
   SAVED_TAG,
@@ -27,13 +25,19 @@ import {
   writeLayout,
   writeSlots,
   writeTheme,
-} from "./store";
-import { assertTheme, assertTitle } from "./theme";
-import { isValid } from "./compat";
-
-function isRows(layouts: ChestUILayouts): layouts is ChestUIRows {
-  return Array.isArray(layouts);
-}
+} from "../shared/store";
+import { assertTheme, assertTitle } from "../shared/theme";
+import { inventoryOf, isValid } from "../shared/compat";
+import { playerById } from "../shared/players";
+import { dispatchers, getBus } from "./connection";
+import {
+  ChestUIKey,
+  ChestUILayoutName,
+  ChestUILayouts,
+  ChestUIRows,
+  everyLayout,
+  isSingleLayout,
+} from "./layouts";
 
 export type { ChestUICloseReason };
 
@@ -68,43 +72,6 @@ export interface ChestUICloseEvent {
  */
 export type ChestUIOptions =
   { id?: undefined; saved?: false } | { id: string; saved?: boolean };
-
-/** 1-6 rows of 9 characters; each character is a key, `" "` an empty slot and `"_"` an empty input slot. */
-export type ChestUIRows = readonly string[];
-
-/** One layout, or named layouts that {@link ChestUI.layout} switches between. */
-export type ChestUILayouts =
-  ChestUIRows | { readonly [name: string]: ChestUIRows };
-
-type CharsOf<S extends string> = string extends S
-  ? string
-  : S extends `${infer Head}${infer Rest}`
-    ? (Head extends " " ? never : Head) | CharsOf<Rest>
-    : never;
-type RowsOf<L> = L extends ChestUIRows ? L : L[keyof L];
-
-/** The keys the layouts use. */
-export type ChestUIKey<L extends ChestUILayouts> = CharsOf<
-  RowsOf<L>[number] & string
->;
-
-/** The names of the layouts; none when there is only one. */
-export type ChestUILayoutName<L extends ChestUILayouts> = L extends ChestUIRows
-  ? never
-  : keyof L & string;
-
-let bus: Bus | undefined;
-const dispatchers = new Map<string, (message: ChestUIMessage) => void>();
-
-export function useBus(next: Bus): void {
-  bus = next;
-  bus.listen((message) => dispatchers.get(message.ui)?.(message));
-}
-
-function getBus(): Bus {
-  if (!bus) throw new Error("ChestUI is not connected to the host.");
-  return bus;
-}
 
 /**
  * A clickable chest screen, written the way ActionFormData is.
@@ -166,8 +133,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
           `Another ChestUI in this script already uses the ID "${id}".`,
         );
     }
-    if (isRows(layouts)) assertRows(layouts);
-    else for (const rows of Object.values(layouts)) assertRows(rows);
+    for (const rows of everyLayout(layouts)) assertRows(rows);
     this.layouts = layouts;
     this.saved = saved;
     this.id = id ?? newUIId();
@@ -188,7 +154,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
         old.remove();
       }
     });
-    if (isRows(layouts)) this.setRows(layouts);
+    if (isSingleLayout(layouts)) this.setRows(layouts);
   }
 
   /** The heading; write a translation key as `%key`, such as `"%container.inventory"`, to show it translated. */
@@ -214,7 +180,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   /** Switches to one of the named layouts; slots that are input slots before and after keep what they hold. */
   layout(name: ChestUILayoutName<L>): this {
     this.assertAlive();
-    if (isRows(this.layouts))
+    if (isSingleLayout(this.layouts))
       throw new Error("This ChestUI has only one layout.");
     const rows = (this.layouts as Record<string, ChestUIRows>)[name];
     if (!Object.hasOwn(this.layouts, name) || !rows)

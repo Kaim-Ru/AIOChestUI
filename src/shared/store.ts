@@ -1,10 +1,8 @@
-import { Entity, ItemStack, Player, system, world } from "@minecraft/server";
+import { Entity, ItemStack, system, world } from "@minecraft/server";
 import { BLANK_KEY, COLUMNS, MAX_SLOTS } from "./grid";
 import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { isTheme } from "./theme";
-
-export { inventoryOf };
 
 // Every ChestUI is a chestui:ui entity: its name is the title, its inventory holds the slots and its tags the rest.
 export const UI_ENTITY = "chestui:ui";
@@ -97,11 +95,6 @@ export function findUIs(id?: string): Entity[] {
     type: UI_ENTITY,
     tags: id === undefined ? undefined : [idTag(id)],
   });
-}
-
-export function playerById(id: string): Player | undefined {
-  const entity = world.getEntity(id);
-  return entity instanceof Player ? entity : undefined;
 }
 
 function setTagValue(entity: Entity, prefix: string, value: string): void {

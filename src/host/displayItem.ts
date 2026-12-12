@@ -1,10 +1,7 @@
 import { ItemStack } from "@minecraft/server";
-import {
-  labelText,
-  MAX_LABEL_OFFSET,
-  utf8Length,
-} from "../chestui/slotOptions";
-import { SlotFlags } from "../chestui/store";
+import { labelText, MAX_LABEL_OFFSET } from "../shared/slotOptions";
+import { SlotFlags } from "../shared/store";
+import { utf8Length } from "../shared/text";
 
 // Markers must match the RP (ui/virtual_container_screen.json), which reads them from the tooltip text.
 const MARKER = "§r§c§h§u§i";

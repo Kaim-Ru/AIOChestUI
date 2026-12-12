@@ -1,6 +1,6 @@
 {
   /*
-    Turns VirtualContainer display slots into buttons (scripts: BP virtual_chestui_input_bp src/chestui/displayItem.ts).
+    Turns VirtualContainer display slots into buttons (scripts: BP src/host/displayItem.ts).
     A display item ends its lore with a marker line, "§r§c§h§u§i" followed by §r (display), §t§r (labeled) or §b§r (blank),
     then optionally §n§r (disabled), §q§r (no tooltip) and §s§r (label without shadow).
     A label sits at the start of the name after the two codes the game adds and six format codes: its byte length, then its x and y offsets plus 50.

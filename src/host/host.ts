@@ -18,21 +18,21 @@ import {
   ChestUIRequest,
   MESSAGE_EVENT,
   REQUEST_EVENT,
-} from "../chestui/bus";
-import { COLUMNS } from "../chestui/grid";
-import { utf8Length } from "../chestui/slotOptions";
+} from "../shared/bus";
+import { COLUMNS } from "../shared/grid";
+import { utf8Length } from "../shared/text";
 import {
   findUIs,
-  inventoryOf,
-  playerById,
   readRows,
   readSlotFlags,
   readTheme,
   SlotFlags,
   uiIdOf,
   viewerTag,
-} from "../chestui/store";
-import { MAX_TITLE_BYTES, themeToken } from "../chestui/theme";
+} from "../shared/store";
+import { inventoryOf } from "../shared/compat";
+import { playerById } from "../shared/players";
+import { MAX_TITLE_BYTES, themeToken } from "../shared/theme";
 import { createDisplayItem, isDisplayItem, sameItem } from "./displayItem";
 
 interface State {

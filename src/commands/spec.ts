@@ -1,7 +1,7 @@
 import { ItemStack } from "@minecraft/server";
-import { assertKey, assertRows } from "../chestui/grid";
-import { assertSlotOptions, SlotOptions } from "../chestui/slotOptions";
-import { assertTheme, assertTitle } from "../chestui/theme";
+import { assertKey, assertRows } from "../shared/grid";
+import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
+import { assertTheme, assertTitle } from "../shared/theme";
 
 export interface ItemSpec {
   item: string;

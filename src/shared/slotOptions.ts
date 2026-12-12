@@ -1,3 +1,5 @@
+import { utf8Length } from "./text";
+
 // The game reads any JSON UI result that starts with a digit as a number, so a label always starts with "§r".
 const LABEL_PREFIX = "§r";
 // The RP slices the label out of the name with a two-digit byte length.
@@ -41,15 +43,6 @@ export interface InputSlotOptions {
 }
 
 export type SlotOptions = DisplaySlotOptions | InputSlotOptions;
-
-export function utf8Length(text: string): number {
-  let length = 0;
-  for (const ch of text) {
-    const code = ch.codePointAt(0)!;
-    length += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
-  }
-  return length;
-}
 
 export function assertSlotOptions(
   options: SlotOptions,

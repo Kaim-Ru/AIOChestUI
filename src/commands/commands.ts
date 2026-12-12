@@ -6,7 +6,7 @@ import {
   Player,
   system,
 } from "@minecraft/server";
-import { assertUIId, findUIs } from "../chestui/store";
+import { assertUIId, findUIs } from "../shared/store";
 import { closeFor } from "../host/host";
 import {
   isSaved,

@@ -1,4 +1,4 @@
-import { utf8Length } from "./slotOptions";
+import { utf8Length } from "./text";
 
 export const MAX_TITLE_BYTES = 256;
 const THEME_NAME = /^[a-z0-9]{1,16}$/;

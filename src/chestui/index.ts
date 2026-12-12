@@ -1,6 +1,6 @@
 import "../host/area";
 import { hostBus } from "../host/host";
-import { useBus } from "./ChestUI";
+import { useBus } from "./connection";
 
 useBus(hostBus);
 
@@ -10,15 +10,17 @@ export type {
   ChestUICloseEvent,
   ChestUICloseReason,
   ChestUIInputEvent,
+  ChestUIOptions,
+} from "./ChestUI";
+export type {
   ChestUIKey,
   ChestUILayoutName,
   ChestUILayouts,
-  ChestUIOptions,
   ChestUIRows,
-} from "./ChestUI";
-export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "./slotOptions";
+} from "./layouts";
+export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "../shared/slotOptions";
 export type {
   DisplaySlotOptions,
   InputSlotOptions,
   SlotOptions,
-} from "./slotOptions";
+} from "../shared/slotOptions";
