@@ -1,8 +1,22 @@
 import { ItemStack } from "@minecraft/server";
-import { assertKey, assertRows } from "../shared/grid";
-import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
 import { assertDisplayLore } from "../shared/displayItemLimits";
+import { assertKey, assertRows } from "../shared/grid";
+import {
+  assertSlotOptions,
+  DisplaySlotOptions,
+  SlotOptions,
+} from "../shared/slotOptions";
 import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
+import {
+  errorMessage,
+  isObject,
+  readCount,
+  readOffset,
+  readOptionalBoolean,
+  readOptionalString,
+  readString,
+  readStrings,
+} from "./jsonValues";
 
 export interface ItemSpec {
   item: string;
@@ -42,97 +56,40 @@ export interface ChestUISpec {
   returnInputs: boolean;
 }
 
-function isObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+export function parseSpec(text: string): ChestUISpec {
+  const json = parseJson(text);
+  if (!isObject(json)) throw new Error("The definition must be a JSON object.");
+
+  const layout = parseLayout(json.layout);
+  const theme = readOptionalString(json.theme, "theme") ?? DEFAULT_THEME;
+  assertTheme(theme);
+  const title = readOptionalString(json.title, "title") ?? "";
+  assertTitle(title, theme);
+
+  return {
+    title,
+    theme,
+    layout,
+    items: parseItems(json.items),
+    onInput: readStrings(json.onInput, "onInput"),
+    onClose: readStrings(json.onClose, "onClose"),
+    returnInputs:
+      readOptionalBoolean(json.returnInputs, "returnInputs") ?? true,
+  };
 }
 
-function str(value: unknown, path: string): string {
-  if (typeof value !== "string") throw new Error(`${path} must be a string.`);
-  return value;
-}
-
-function optionalStr(value: unknown, path: string): string | undefined {
-  return value === undefined ? undefined : str(value, path);
-}
-
-function optionalBool(value: unknown, path: string): boolean | undefined {
-  if (value !== undefined && typeof value !== "boolean")
-    throw new Error(`${path} must be true or false.`);
-  return value as boolean | undefined;
-}
-
-function strList(value: unknown, path: string): string[] {
-  if (value === undefined) return [];
-  if (typeof value === "string") return [value];
-  if (!Array.isArray(value))
-    throw new Error(`${path} must be a string or an array of strings.`);
-  return value.map((entry, index) => str(entry, `${path}[${index}]`));
-}
-
-function offset(value: unknown, path: string): [number, number] | undefined {
-  if (value === undefined) return undefined;
-  if (
-    !Array.isArray(value) ||
-    value.length !== 2 ||
-    !value.every((part) => typeof part === "number")
-  ) {
-    throw new Error(`${path} must be [x, y].`);
-  }
-  return [value[0], value[1]];
-}
-
-function count(value: unknown, path: string): number {
-  if (value === undefined) return 1;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 1)
-    throw new Error(`${path} must be a positive integer.`);
-  return value;
-}
-
-function withPath(path: string, assert: () => void): void {
-  try {
-    assert();
-  } catch (error) {
+export function createItem(spec: ItemSpec): ItemStack {
+  const item = new ItemStack(spec.item);
+  if (spec.amount > item.maxAmount) {
     throw new Error(
-      `${path}: ${error instanceof Error ? error.message : error}`,
+      `${spec.item} stacks up to ${item.maxAmount}, not ${spec.amount}.`,
     );
   }
-}
 
-function parseItem(value: unknown, path: string): ItemSpec {
-  if (typeof value === "string") value = { item: value };
-  if (!isObject(value))
-    throw new Error(`${path} must be an item ID or an object.`);
-  const input = optionalBool(value.input, `${path}.input`) ?? false;
-  if (input && (value.commands !== undefined || value.close !== undefined))
-    throw new Error(`${path}: an input slot has no commands or close.`);
-  const display = {
-    label: optionalStr(value.label, `${path}.label`),
-    disabled: optionalBool(value.disabled, `${path}.disabled`),
-    tooltip: optionalBool(value.tooltip, `${path}.tooltip`),
-    labelShadow: optionalBool(value.labelShadow, `${path}.labelShadow`),
-    labelOffset: offset(value.labelOffset, `${path}.labelOffset`),
-    sound:
-      value.sound === false
-        ? (false as const)
-        : optionalStr(value.sound, `${path}.sound`),
-  };
-  const options: SlotOptions = input ? { input: true } : display;
-  const lore =
-    value.lore === undefined ? undefined : strList(value.lore, `${path}.lore`);
-  withPath(path, () => {
-    // An input slot is checked along with the display options, so any given ones are rejected.
-    assertSlotOptions(input ? { input: true, ...display } : display);
-    if (!input && lore) assertDisplayLore(lore);
-  });
-  return {
-    item: str(value.item, `${path}.item`),
-    amount: count(value.amount, `${path}.amount`),
-    name: optionalStr(value.name, `${path}.name`),
-    lore,
-    options,
-    commands: strList(value.commands, `${path}.commands`),
-    close: optionalBool(value.close, `${path}.close`) ?? false,
-  };
+  item.amount = spec.amount;
+  if (spec.name !== undefined) item.nameTag = spec.name;
+  if (spec.lore) item.setLore(spec.lore);
+  return item;
 }
 
 function parseJson(text: string): unknown {
@@ -140,59 +97,99 @@ function parseJson(text: string): unknown {
     return JSON.parse(text);
   } catch (error) {
     try {
-      return JSON.parse(
-        text.replace(/\\'|'/g, (quote) => (quote === "'" ? '"' : "'")),
-      );
+      return JSON.parse(swapQuotes(text));
     } catch {
-      throw new Error(
-        `Invalid JSON: ${error instanceof Error ? error.message : error}`,
-      );
+      // The first error fits the text as it was written.
+      throw new Error(`Invalid JSON: ${errorMessage(error)}`);
     }
   }
 }
 
-export function parseSpec(text: string): ChestUISpec {
-  const json = parseJson(text);
-  if (!isObject(json)) throw new Error("The definition must be a JSON object.");
-  if (!Array.isArray(json.layout))
+// Command arguments are wrapped in `"`, so `'` is easier to write there.
+function swapQuotes(text: string): string {
+  return text.replace(/\\'|'/g, (quote) => (quote === "'" ? '"' : "'"));
+}
+
+function parseLayout(value: unknown): string[] {
+  if (!Array.isArray(value)) {
     throw new Error("layout must be an array of strings.");
-  const layout = json.layout.map((row, index) => str(row, `layout[${index}]`));
-  assertRows(layout);
+  }
+  const rows = value.map((row, index) => readString(row, `layout[${index}]`));
+  assertRows(rows);
+  return rows;
+}
 
-  const theme = optionalStr(json.theme, "theme") ?? DEFAULT_THEME;
-  assertTheme(theme);
-  const title = optionalStr(json.title, "title") ?? "";
-  assertTitle(title, theme);
-
-  const items = new Map<string, ItemSpec>();
-  if (json.items !== undefined) {
-    if (!isObject(json.items))
-      throw new Error("items must be an object of key: item.");
-    for (const [key, value] of Object.entries(json.items)) {
+function parseItems(value: unknown): Map<string, ItemSpec> {
+  if (value === undefined) return new Map();
+  if (!isObject(value)) {
+    throw new Error("items must be an object of key: item.");
+  }
+  return new Map(
+    Object.entries(value).map(([key, item]) => {
       assertKey(key);
-      items.set(key, parseItem(value, `items.${key}`));
-    }
+      return [key, parseItem(item, `items.${key}`)];
+    }),
+  );
+}
+
+function parseItem(value: unknown, path: string): ItemSpec {
+  const json = typeof value === "string" ? { item: value } : value;
+  if (!isObject(json)) {
+    throw new Error(`${path} must be an item ID or an object.`);
   }
 
+  const { options, lore } = parseLook(json, path);
   return {
-    title,
-    theme,
-    layout,
-    items,
-    onInput: strList(json.onInput, "onInput"),
-    onClose: strList(json.onClose, "onClose"),
-    returnInputs: optionalBool(json.returnInputs, "returnInputs") ?? true,
+    item: readString(json.item, `${path}.item`),
+    amount: readCount(json.amount, `${path}.amount`),
+    name: readOptionalString(json.name, `${path}.name`),
+    lore,
+    options,
+    commands: readStrings(json.commands, `${path}.commands`),
+    close: readOptionalBoolean(json.close, `${path}.close`) ?? false,
   };
 }
 
-export function createItem(spec: ItemSpec): ItemStack {
-  const item = new ItemStack(spec.item);
-  if (spec.amount > item.maxAmount)
-    throw new Error(
-      `${spec.item} stacks up to ${item.maxAmount}, not ${spec.amount}.`,
-    );
-  item.amount = spec.amount;
-  if (spec.name !== undefined) item.nameTag = spec.name;
-  if (spec.lore) item.setLore(spec.lore);
-  return item;
+function parseLook(
+  json: Record<string, unknown>,
+  path: string,
+): Pick<ItemSpec, "options" | "lore"> {
+  const input = readOptionalBoolean(json.input, `${path}.input`) ?? false;
+  if (input && (json.commands !== undefined || json.close !== undefined)) {
+    throw new Error(`${path}: an input slot has no commands or close.`);
+  }
+
+  const display = parseDisplayOptions(json, path);
+  const lore =
+    json.lore === undefined
+      ? undefined
+      : readStrings(json.lore, `${path}.lore`);
+  withPath(path, () => {
+    // An input slot is checked along with the display options, so any given ones are rejected.
+    assertSlotOptions(input ? { input: true, ...display } : display);
+    if (!input && lore) assertDisplayLore(lore);
+  });
+  return { options: input ? { input: true } : display, lore };
+}
+
+function parseDisplayOptions(json: Record<string, unknown>, path: string) {
+  return {
+    label: readOptionalString(json.label, `${path}.label`),
+    disabled: readOptionalBoolean(json.disabled, `${path}.disabled`),
+    tooltip: readOptionalBoolean(json.tooltip, `${path}.tooltip`),
+    labelShadow: readOptionalBoolean(json.labelShadow, `${path}.labelShadow`),
+    labelOffset: readOffset(json.labelOffset, `${path}.labelOffset`),
+    sound:
+      json.sound === false
+        ? false
+        : readOptionalString(json.sound, `${path}.sound`),
+  } satisfies DisplaySlotOptions;
+}
+
+function withPath(path: string, assert: () => void): void {
+  try {
+    assert();
+  } catch (error) {
+    throw new Error(`${path}: ${errorMessage(error)}`);
+  }
 }

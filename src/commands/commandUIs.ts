@@ -25,8 +25,10 @@ import {
 } from "../shared/store";
 import { inventoryOf } from "../shared/compat";
 import { playerById } from "../shared/players";
+import { ChestUICloseMessage, ChestUIMessage } from "../shared/bus";
 import { hostBus } from "../host/host";
 import { closeFor, openFor, viewersOf } from "../host/viewers";
+import { runCommandsAs } from "./playerCommands";
 import { ChestUISpec, createItem, parseSpec } from "./spec";
 
 // UIs made from command JSON: the JSON gives their commands, and the UI entity holds the slots.
@@ -78,42 +80,20 @@ function writeSpec(entity: Entity, spec: ChestUISpec): void {
   const definitions = new Map<string, KeyDefinition>([
     [INPUT_KEY, { options: { input: true } }],
   ]);
-  for (const [key, item] of spec.items)
+  for (const [key, item] of spec.items) {
     definitions.set(key, { item: createItem(item), options: item.options });
+  }
   writeLayout(entity, spec.layout, (key) => definitions.get(key));
 }
 
 function copyUI(from: Entity, to: Entity): void {
   writeTitle(to, readTitle(from));
-  for (const tag of from.getTags()) if (isLookTag(tag)) to.addTag(tag);
+  for (const tag of from.getTags().filter(isLookTag)) to.addTag(tag);
+
   const source = inventoryOf(from);
   const target = inventoryOf(to);
-  for (let slot = 0; slot < MAX_SLOTS; slot++)
+  for (let slot = 0; slot < MAX_SLOTS; slot++) {
     target.setItem(slot, source.getItem(slot));
-}
-
-function fill(
-  template: string,
-  values: Record<string, string | number>,
-): string {
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in values ? String(values[name]) : match,
-  );
-}
-
-function runAll(
-  player: Player,
-  commands: string[],
-  values: Record<string, string | number>,
-): void {
-  for (const command of commands) {
-    try {
-      player.runCommand(
-        fill(command, { player: player.name, ...values }).replace(/^\//, ""),
-      );
-    } catch (error) {
-      player.sendMessage(`§cCommand failed: ${command} (${error})`);
-    }
   }
 }
 
@@ -138,10 +118,28 @@ export function openJson(players: Player[], spec: ChestUISpec): void {
   }
 }
 
-function openCopy(
-  player: Player,
+export function openId(players: Player[], id: string): void {
+  const entity = findUIs(id)[0];
+  if (!entity) throw new Error(`No ChestUI with ID "${id}".`);
+
+  for (const player of players) {
+    if (!player.isValid) continue;
+    if (entity.hasTag(SHARED_TAG)) openFor(entity, player);
+    else openOwnCopy(entity, id, player);
+  }
+}
+
+function openOwnCopy(from: Entity, id: string, player: Player): void {
+  const keepsCopies = from.hasTag(KEEP_COPIES_TAG);
+  const kept = keepsCopies ? copiesOf(id, player.name)[0] : undefined;
+  if (kept) openFor(kept, player);
+  else openNewCopy(from, id, player, keepsCopies);
+}
+
+function openNewCopy(
   from: Entity,
   id: string,
+  player: Player,
   saved: boolean,
 ): void {
   spawnUIEntity(newUIId(), (copy) => {
@@ -153,23 +151,6 @@ function openCopy(
     }
     if (player.isValid) openFor(copy, player);
   });
-}
-
-export function openId(players: Player[], id: string): void {
-  const entity = findUIs(id)[0];
-  if (!entity) throw new Error(`No ChestUI with ID "${id}".`);
-  const shared = entity.hasTag(SHARED_TAG);
-  const keepsCopies = entity.hasTag(KEEP_COPIES_TAG);
-  for (const player of players) {
-    if (!player.isValid) continue;
-    if (shared) {
-      openFor(entity, player);
-      continue;
-    }
-    const kept = keepsCopies ? copiesOf(id, player.name)[0] : undefined;
-    if (kept) openFor(kept, player);
-    else openCopy(player, entity, id, keepsCopies);
-  }
 }
 
 export function saveUI(
@@ -211,43 +192,61 @@ export function savedIds(): string[] {
 }
 
 hostBus.listen((message) => {
-  const { ui } = message;
-  const entity = findUIs(ui)[0];
-  const spec = specOf(entity, ui);
+  const entity = findUIs(message.ui)[0];
+  const spec = specOf(entity, message.ui);
   if (!spec) return;
   const player = playerById(message.player);
 
-  if (message.type === "close") {
-    // Unsaved command UIs belong to one player and go away when they close.
-    const done =
-      entity !== undefined &&
-      !entity.hasTag(SAVED_TAG) &&
-      viewersOf(ui).length === 0;
-    if (done && spec.returnInputs && player)
-      giveItems(player, takeInputItems(entity, allSlots(spec.layout)));
-    if (player) runAll(player, spec.onClose, { reason: message.reason });
-    if (done) {
-      entity.remove();
-      inlineSpecs.delete(ui);
-    }
-    return;
-  }
-
-  if (!player) return;
-  const { slot } = message;
-  const key = keyAt(spec.layout, slot);
-  if (message.type === "click") {
-    const item = spec.items.get(key);
-    if (!item) return;
-    runAll(player, item.commands, { key, slot });
-    if (item.close) closeFor(player);
-    return;
-  }
-  const item = entity ? inventoryOf(entity).getItem(slot) : undefined;
-  runAll(player, spec.onInput, {
-    key,
-    slot,
-    item: item?.typeId ?? "",
-    amount: item?.amount ?? 0,
-  });
+  if (message.type === "close") handleClose(message, spec, entity, player);
+  else if (player) handleSlotUsed(message, spec, entity, player);
 });
+
+function handleClose(
+  { ui, reason }: ChestUICloseMessage,
+  spec: ChestUISpec,
+  entity: Entity | undefined,
+  player: Player | undefined,
+): void {
+  // Unsaved command UIs belong to one player and go away when they close.
+  const isDone =
+    entity !== undefined &&
+    !entity.hasTag(SAVED_TAG) &&
+    viewersOf(ui).length === 0;
+
+  if (isDone && spec.returnInputs && player) {
+    giveItems(player, takeInputItems(entity, allSlots(spec.layout)));
+  }
+  if (player) runCommandsAs(player, spec.onClose, { reason });
+  if (isDone) {
+    entity.remove();
+    inlineSpecs.delete(ui);
+  }
+}
+
+function handleSlotUsed(
+  { type, slot }: Exclude<ChestUIMessage, ChestUICloseMessage>,
+  spec: ChestUISpec,
+  entity: Entity | undefined,
+  player: Player,
+): void {
+  const key = keyAt(spec.layout, slot);
+  switch (type) {
+    case "click": {
+      const item = spec.items.get(key);
+      if (!item) return;
+      runCommandsAs(player, item.commands, { key, slot });
+      if (item.close) closeFor(player);
+      return;
+    }
+    case "input": {
+      const held = entity && inventoryOf(entity).getItem(slot);
+      runCommandsAs(player, spec.onInput, {
+        key,
+        slot,
+        item: held?.typeId ?? "",
+        amount: held?.amount ?? 0,
+      });
+      return;
+    }
+  }
+}
