@@ -1,6 +1,5 @@
 import { Entity, ItemStack, Player } from "@minecraft/server";
 import {
-  callSafely,
   ChestUICloseReason,
   ChestUIMessage,
   ChestUIClickMessage,
@@ -444,13 +443,16 @@ export class ChestUI<
   private handleClose(playerId: string, reason: ChestUICloseReason): void {
     this.shownPlayerIdsNotYetClosed.delete(playerId);
 
-    callSafely(this.closeHandler, {
-      ui: this,
-      player: playerById(playerId),
-      playerId,
-      reason,
-    });
-    this.removeIfNoLongerViewed();
+    try {
+      this.closeHandler?.({
+        ui: this,
+        player: playerById(playerId),
+        playerId,
+        reason,
+      });
+    } finally {
+      this.removeIfNoLongerViewed();
+    }
   }
 
   private handleClick({ player: playerId, slot }: ChestUIClickMessage): void {
@@ -459,8 +461,8 @@ export class ChestUI<
     const key = keyAt(this.rows, slot);
 
     const event: ChestUIClickEvent = { ui: this, player, key, slot };
-    callSafely(this.keyClickHandlers.get(key), event);
-    callSafely(this.clickHandler, event);
+    this.keyClickHandlers.get(key)?.(event);
+    this.clickHandler?.(event);
   }
 
   private handleInput({ player: playerId, slot }: ChestUIInputMessage): void {
@@ -473,6 +475,6 @@ export class ChestUI<
       item = inventoryOf(this.uiEntity).getItem(slot);
     }
     const event: ChestUIInputEvent = { ui: this, player, key, slot, item };
-    callSafely(this.inputHandler, event);
+    this.inputHandler?.(event);
   }
 }

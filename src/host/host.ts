@@ -12,7 +12,6 @@ import {
 } from "@minecraft/server";
 import {
   Bus,
-  callSafely,
   ChestUICloseReason,
   ChestUIMessage,
   ChestUIRequest,
@@ -77,8 +76,17 @@ const owners = new WeakMap<VirtualContainer, Screen>();
 const viewers = new Map<string, Viewer>();
 const listeners: ((message: ChestUIMessage) => void)[] = [];
 
+// Listeners run the add-on's handlers in the middle of host work, so their errors must not stop it.
 function emit(message: ChestUIMessage): void {
-  for (const listener of listeners) callSafely(listener, message);
+  for (const listener of listeners) {
+    try {
+      listener(message);
+    } catch (error) {
+      console.error(
+        `[ChestUI] ${error instanceof Error ? error.stack : error}`,
+      );
+    }
+  }
   system.sendScriptEvent(MESSAGE_EVENT, JSON.stringify(message));
 }
 
