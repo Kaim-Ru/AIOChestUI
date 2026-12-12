@@ -2,7 +2,7 @@ import { Entity, ItemStack, system, world } from "@minecraft/server";
 import { BLANK_KEY, COLUMNS, MAX_SLOTS } from "./grid";
 import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
-import { isTheme } from "./theme";
+import { DEFAULT_THEME, isTheme } from "./theme";
 
 // Every ChestUI is a chestui:ui entity: its name is the title, its inventory holds the slots and its tags the rest.
 export const UI_ENTITY = "chestui:ui";
@@ -120,13 +120,21 @@ export const isLookTag = (tag: string): boolean =>
   tag.startsWith(ROWS_PREFIX) ||
   SLOT_TAG.test(tag);
 
+export function writeTitle(entity: Entity, title: string): void {
+  entity.nameTag = title;
+}
+
+export function readTitle(entity: Entity): string {
+  return entity.nameTag;
+}
+
 export function writeTheme(entity: Entity, theme: string): void {
   setTagValue(entity, THEME_PREFIX, theme);
 }
 
 export function readTheme(entity: Entity): string {
   const theme = tagValue(entity, THEME_PREFIX);
-  return theme !== undefined && isTheme(theme) ? theme : "default";
+  return theme && isTheme(theme) ? theme : DEFAULT_THEME;
 }
 
 export function readRows(entity: Entity): number | undefined {

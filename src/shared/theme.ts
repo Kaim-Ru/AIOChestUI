@@ -1,6 +1,7 @@
 import { utf8Length } from "./text";
 
 export const MAX_TITLE_BYTES = 256;
+export const DEFAULT_THEME = "default";
 const THEME_NAME = /^[a-z0-9]{1,16}$/;
 const tokens = new Map<string, string>();
 

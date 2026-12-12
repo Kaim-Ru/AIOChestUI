@@ -25,8 +25,9 @@ import {
   writeLayout,
   writeSlots,
   writeTheme,
+  writeTitle,
 } from "../shared/store";
-import { assertTheme, assertTitle } from "../shared/theme";
+import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
 import { inventoryOf, isValid } from "../shared/compat";
 import { assertDisplayLore } from "../shared/displayItemLimits";
 import { playerById } from "../shared/players";
@@ -105,7 +106,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
   private readonly layouts: L;
   private rows?: readonly string[];
   private currentTitle = "";
-  private currentTheme = "default";
+  private currentTheme = DEFAULT_THEME;
   private readonly definitions = new Map<string, KeyDefinition>([
     [INPUT_KEY, { options: { input: true } }],
   ]);
@@ -163,7 +164,7 @@ export class ChestUI<const L extends ChestUILayouts = any> {
     this.assertAlive();
     assertTitle(text, this.currentTheme);
     this.currentTitle = text;
-    return this.write((entity) => (entity.nameTag = text));
+    return this.write((entity) => writeTitle(entity, text));
   }
 
   /**

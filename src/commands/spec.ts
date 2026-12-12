@@ -2,7 +2,7 @@ import { ItemStack } from "@minecraft/server";
 import { assertKey, assertRows } from "../shared/grid";
 import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
 import { assertDisplayLore } from "../shared/displayItemLimits";
-import { assertTheme, assertTitle } from "../shared/theme";
+import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
 
 export interface ItemSpec {
   item: string;
@@ -159,7 +159,7 @@ export function parseSpec(text: string): ChestUISpec {
   const layout = json.layout.map((row, index) => str(row, `layout[${index}]`));
   assertRows(layout);
 
-  const theme = optionalStr(json.theme, "theme") ?? "default";
+  const theme = optionalStr(json.theme, "theme") ?? DEFAULT_THEME;
   assertTheme(theme);
   const title = optionalStr(json.title, "title") ?? "";
   assertTitle(title, theme);

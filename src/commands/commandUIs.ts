@@ -11,6 +11,7 @@ import {
   isLookTag,
   KeyDefinition,
   newUIId,
+  readTitle,
   SAVED_TAG,
   SHARED_TAG,
   spawnUIEntity,
@@ -20,6 +21,7 @@ import {
   uiIdOf,
   writeLayout,
   writeTheme,
+  writeTitle,
 } from "../shared/store";
 import { inventoryOf } from "../shared/compat";
 import { playerById } from "../shared/players";
@@ -70,7 +72,7 @@ function specOf(
 }
 
 function writeSpec(entity: Entity, spec: ChestUISpec): void {
-  entity.nameTag = spec.title;
+  writeTitle(entity, spec.title);
   writeTheme(entity, spec.theme);
   const definitions = new Map<string, KeyDefinition>([
     [INPUT_KEY, { options: { input: true } }],
@@ -81,7 +83,7 @@ function writeSpec(entity: Entity, spec: ChestUISpec): void {
 }
 
 function copyUI(from: Entity, to: Entity): void {
-  to.nameTag = from.nameTag;
+  writeTitle(to, readTitle(from));
   for (const tag of from.getTags()) if (isLookTag(tag)) to.addTag(tag);
   const source = inventoryOf(from);
   const target = inventoryOf(to);

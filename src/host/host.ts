@@ -26,6 +26,7 @@ import {
   readRows,
   readSlotFlags,
   readTheme,
+  readTitle,
   SlotFlags,
   uiIdOf,
   viewerTag,
@@ -100,7 +101,7 @@ function readState(entity: Entity): State {
   const rows = readRows(entity);
   const inventory = inventoryOf(entity);
   return {
-    title: entity.nameTag,
+    title: readTitle(entity),
     theme: readTheme(entity),
     rows,
     flags: readSlotFlags(entity),
