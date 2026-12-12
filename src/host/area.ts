@@ -21,10 +21,7 @@ world.afterEvents.worldLoad.subscribe(() => {
 
 // Scripts make their ChestUIs again on every load, so only saved UI entities outlive the session.
 world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
-  if (
-    cause === EntityInitializationCause.Loaded &&
-    entity.typeId === UI_ENTITY &&
-    !entity.hasTag(SAVED_TAG)
-  )
-    entity.remove();
+  if (cause !== EntityInitializationCause.Loaded) return;
+  if (entity.typeId !== UI_ENTITY || entity.hasTag(SAVED_TAG)) return;
+  entity.remove();
 });

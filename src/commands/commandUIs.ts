@@ -25,7 +25,8 @@ import {
 } from "../shared/store";
 import { inventoryOf } from "../shared/compat";
 import { playerById } from "../shared/players";
-import { closeFor, hostBus, open, viewersOf } from "../host/host";
+import { hostBus } from "../host/host";
+import { closeFor, openFor, viewersOf } from "../host/viewers";
 import { ChestUISpec, createItem, parseSpec } from "./spec";
 
 // UIs made from command JSON: the JSON gives their commands, and the UI entity holds the slots.
@@ -132,7 +133,7 @@ export function openJson(players: Player[], spec: ChestUISpec): void {
     spawnUIEntity(id, (entity) => {
       writeSpec(entity, spec);
       inlineSpecs.set(id, spec);
-      if (player.isValid) open(entity, player);
+      if (player.isValid) openFor(entity, player);
     });
   }
 }
@@ -150,7 +151,7 @@ function openCopy(
       copy.addTag(SAVED_TAG);
       copy.addTag(OWNER_PREFIX + player.name);
     }
-    if (player.isValid) open(copy, player);
+    if (player.isValid) openFor(copy, player);
   });
 }
 
@@ -162,11 +163,11 @@ export function openId(players: Player[], id: string): void {
   for (const player of players) {
     if (!player.isValid) continue;
     if (shared) {
-      open(entity, player);
+      openFor(entity, player);
       continue;
     }
     const kept = keepsCopies ? copiesOf(id, player.name)[0] : undefined;
-    if (kept) open(kept, player);
+    if (kept) openFor(kept, player);
     else openCopy(player, entity, id, keepsCopies);
   }
 }

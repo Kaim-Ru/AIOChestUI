@@ -13,6 +13,9 @@ const NO_TOOLTIP = `${MARKER}§q§r`;
 const NO_SHADOW = `${MARKER}§s§r`;
 const BLANK_ITEM_ID = "chestui:dummyitem";
 
+// Added to each label offset, so the RP never reads a negative number.
+const OFFSET_BASE = MAX_LABEL_OFFSET + 1;
+
 export function createDisplayItem(
   source: ItemStack | undefined,
   flags: SlotFlags,
@@ -21,33 +24,29 @@ export function createDisplayItem(
     (flags.disabled ? DISABLED : "") +
     (flags.tooltip ? "" : NO_TOOLTIP) +
     (flags.labelShadow ? "" : NO_SHADOW);
-  if (!source)
+  if (!source) {
     return withMarkerLine(new ItemStack(BLANK_ITEM_ID), BLANK + marks);
+  }
 
   const item = source.clone();
   if (flags.label === undefined) return withMarkerLine(item, DISPLAY + marks);
 
-  // In front of the label go three two-digit numbers as format codes, which the RP cuts out by byte position:
-  // the label's byte length, then its x and y offsets plus MAX_LABEL_OFFSET + 1, so neither is negative.
-  const label = labelText(flags.label);
-  const digits = (value: number): string =>
-    [...String(value).padStart(2, "0")].map((digit) => `§${digit}`).join("");
-  const [x, y] = flags.labelOffset;
-  const head =
-    digits(utf8Length(label)) +
-    digits(x + MAX_LABEL_OFFSET + 1) +
-    digits(y + MAX_LABEL_OFFSET + 1);
-  // A name is required to carry the label, and "%" makes the game translate the key mid-text.
-  const name = item.nameTag ?? `%${item.localizationKey}`;
-  item.nameTag = `${head}${label}${name}`;
+  item.nameTag = labeledName(item, flags.label, flags.labelOffset);
   return withMarkerLine(item, LABELED + marks);
 }
 
+/** A clear item without a marker, which makes the RP forget that the slot was a display slot. */
+export function createUnmarkedItem(): ItemStack {
+  const item = new ItemStack(BLANK_ITEM_ID);
+  item.nameTag = "§r";
+  return item;
+}
+
 export function isDisplayItem(item: ItemStack | undefined): boolean {
+  if (!item) return false;
   return (
-    !!item &&
-    (item.typeId === BLANK_ITEM_ID ||
-      item.getLore().some((line) => line.startsWith(MARKER)))
+    item.typeId === BLANK_ITEM_ID ||
+    item.getLore().some((line) => line.startsWith(MARKER))
   );
 }
 
@@ -70,4 +69,25 @@ export function sameItem(
 function withMarkerLine(item: ItemStack, marker: string): ItemStack {
   item.setLore([...item.getLore(), marker]);
   return item;
+}
+
+// In front of the label go three two-digit numbers, which the RP cuts out by byte position:
+// the label's byte length, then its x and y offsets.
+function labeledName(
+  item: ItemStack,
+  label: string,
+  [x, y]: SlotFlags["labelOffset"],
+): string {
+  const text = labelText(label);
+  const head = [utf8Length(text), x + OFFSET_BASE, y + OFFSET_BASE]
+    .map(twoDigitCodes)
+    .join("");
+  // A name is required to carry the label, and "%" makes the game translate the key mid-text.
+  const name = item.nameTag ?? `%${item.localizationKey}`;
+  return `${head}${text}${name}`;
+}
+
+function twoDigitCodes(value: number): string {
+  const digits = String(value).padStart(2, "0");
+  return [...digits].map((digit) => `§${digit}`).join("");
 }

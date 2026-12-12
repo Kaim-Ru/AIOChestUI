@@ -7,7 +7,7 @@ import {
   system,
 } from "@minecraft/server";
 import { assertUIId, findUIs } from "../shared/store";
-import { closeFor } from "../host/host";
+import { closeFor } from "../host/viewers";
 import {
   isSaved,
   openId,
