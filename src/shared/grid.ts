@@ -16,10 +16,11 @@ export function assertRows(rows: readonly string[]): void {
 }
 
 export function assertKey(key: string): void {
-  if (key.length !== 1 || key === BLANK_KEY)
+  if (key.length !== 1 || key === BLANK_KEY) {
     throw new Error(
       `Invalid key "${key}": use one character other than a space.`,
     );
+  }
 }
 
 export function keyAt(rows: readonly string[], slot: number): string {

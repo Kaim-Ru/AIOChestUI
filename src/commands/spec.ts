@@ -1,6 +1,7 @@
 import { ItemStack } from "@minecraft/server";
 import { assertKey, assertRows } from "../shared/grid";
 import { assertSlotOptions, SlotOptions } from "../shared/slotOptions";
+import { assertDisplayLore } from "../shared/displayItemLimits";
 import { assertTheme, assertTitle } from "../shared/theme";
 
 export interface ItemSpec {
@@ -87,6 +88,16 @@ function count(value: unknown, path: string): number {
   return value;
 }
 
+function withPath(path: string, assert: () => void): void {
+  try {
+    assert();
+  } catch (error) {
+    throw new Error(
+      `${path}: ${error instanceof Error ? error.message : error}`,
+    );
+  }
+}
+
 function parseItem(value: unknown, path: string): ItemSpec {
   if (typeof value === "string") value = { item: value };
   if (!isObject(value))
@@ -105,15 +116,14 @@ function parseItem(value: unknown, path: string): ItemSpec {
         ? (false as const)
         : optionalStr(value.sound, `${path}.sound`),
   };
-  if (input && Object.values(display).some((option) => option !== undefined)) {
-    throw new Error(
-      `${path}: label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots.`,
-    );
-  }
   const options: SlotOptions = input ? { input: true } : display;
   const lore =
     value.lore === undefined ? undefined : strList(value.lore, `${path}.lore`);
-  assertSlotOptions(options, lore);
+  withPath(path, () => {
+    // An input slot is checked along with the display options, so any given ones are rejected.
+    assertSlotOptions(input ? { input: true, ...display } : display);
+    if (!input && lore) assertDisplayLore(lore);
+  });
   return {
     item: str(value.item, `${path}.item`),
     amount: count(value.amount, `${path}.amount`),

@@ -14,9 +14,6 @@ export const labelText = (label: string): string => LABEL_PREFIX + label;
 /** The farthest `labelOffset` moves a label, in pixels; the RP reads each offset plus this as two digits. */
 export const MAX_LABEL_OFFSET = 49;
 
-// The RP marker takes one lore line of the 20 an item can show.
-const MAX_LORE_LINES = 19;
-
 /** Options for a display slot, which shows an item that players cannot take. */
 export interface DisplaySlotOptions {
   input?: false;
@@ -44,38 +41,36 @@ export interface InputSlotOptions {
 
 export type SlotOptions = DisplaySlotOptions | InputSlotOptions;
 
-export function assertSlotOptions(
-  options: SlotOptions,
-  lore: readonly string[] = [],
-): void {
-  const { label, disabled, tooltip, sound, labelShadow, labelOffset } =
-    options as DisplaySlotOptions;
-  if (options.input) {
-    if (
-      [label, disabled, tooltip, sound, labelShadow, labelOffset].some(
-        (option) => option !== undefined,
-      )
-    ) {
-      throw new Error(
-        "label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots, not to input slots.",
-      );
-    }
-    return;
+export function assertSlotOptions(options: SlotOptions): void {
+  if (options.input) assertInputSlotOptions(options);
+  else assertDisplaySlotOptions(options);
+}
+
+function assertInputSlotOptions(options: InputSlotOptions): void {
+  const hasDisplayOption = Object.entries(options).some(
+    ([name, value]) => name !== "input" && value !== undefined,
+  );
+  if (hasDisplayOption) {
+    throw new Error(
+      "label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots, not to input slots.",
+    );
   }
-  if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES)
+}
+
+function assertDisplaySlotOptions(options: DisplaySlotOptions): void {
+  const { label, labelOffset } = options;
+  if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES) {
     throw new Error(`label must be at most ${MAX_LABEL_BYTES} UTF-8 bytes.`);
-  const inRange = (value: number): boolean =>
+  }
+
+  const isOffsetInRange = (value: number): boolean =>
     Number.isInteger(value) && Math.abs(value) <= MAX_LABEL_OFFSET;
   if (
     labelOffset !== undefined &&
-    !(labelOffset.length === 2 && labelOffset.every(inRange))
+    !(labelOffset.length === 2 && labelOffset.every(isOffsetInRange))
   ) {
     throw new Error(
       `labelOffset must be two whole numbers from -${MAX_LABEL_OFFSET} to ${MAX_LABEL_OFFSET}.`,
     );
   }
-  if (lore.length > MAX_LORE_LINES)
-    throw new Error(
-      `Display items can have at most ${MAX_LORE_LINES} lore lines.`,
-    );
 }

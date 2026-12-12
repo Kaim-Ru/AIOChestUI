@@ -28,6 +28,7 @@ import {
 } from "../shared/store";
 import { assertTheme, assertTitle } from "../shared/theme";
 import { inventoryOf, isValid } from "../shared/compat";
+import { assertDisplayLore } from "../shared/displayItemLimits";
 import { playerById } from "../shared/players";
 import { dispatchers, getBus } from "./connection";
 import {
@@ -216,7 +217,10 @@ export class ChestUI<const L extends ChestUILayouts = any> {
       typeof optionsOrClick === "function" ? {} : (optionsOrClick ?? {});
     const handler =
       typeof optionsOrClick === "function" ? optionsOrClick : onClick;
-    assertSlotOptions(options, item?.getLore());
+    assertSlotOptions(options);
+    if (!options.input && item) {
+      assertDisplayLore(item.getLore());
+    }
     if (handler && options.input)
       throw new Error("Input slots are not clicked; use onInput instead.");
     const definition: KeyDefinition = {
