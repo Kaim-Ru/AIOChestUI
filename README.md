@@ -47,6 +47,7 @@ Keys and layout names are checked by type: `item("z")` and `layout("mroe")` are 
 
 A ChestUI is removed once its last viewer closes it, with whatever its input slots hold; return those items in `onClose`.
 Pass `{ id: "...", saved: true }` as the second argument to keep it, and its items, until `dispose()`.
+After a restart, a ChestUI with the same ID takes the kept one over: its input slots keep their items, and whatever your script does not set stays as it was.
 
 ## Commands
 

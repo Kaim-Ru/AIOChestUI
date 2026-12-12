@@ -1,5 +1,5 @@
 import { Entity, ItemStack, system, world } from "@minecraft/server";
-import { BLANK_KEY, COLUMNS, keyAt, MAX_SLOTS } from "./grid";
+import { COLUMNS, INPUT_KEY, keyAt, MAX_SLOTS } from "./grid";
 import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { DEFAULT_THEME, isTheme } from "./theme";
@@ -10,16 +10,16 @@ export const UI_ENTITY = "chestui:ui";
 export const STORE_LOCATION = { x: 8, y: 310, z: 8 };
 // Kept when the world closes; the other UI entities are removed when they load again.
 export const SAVED_TAG = "chestui:saved";
-// Opened as is by ID, instead of as a copy for each player.
-export const SHARED_TAG = "chestui:shared";
 const ID_PREFIX = "chestui:id:";
 const THEME_PREFIX = "chestui:theme:";
 const ROWS_PREFIX = "chestui:rows:";
+// The keys of every slot, to tell whether a UI left from before still has the same layout.
+const LAYOUT_PREFIX = "chestui:layout:";
 const VIEWER_PREFIX = "chestui:viewer:";
 const SLOT_TAG =
   /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
 const DEFAULT_SOUND = "random.click";
-const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_\-.]{0,63}$/;
+const ID_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_\-.]{0,63}$/;
 const STORE_CHECK_TICKS = 10;
 
 export interface KeyDefinition {
@@ -49,7 +49,6 @@ function randomIdPart(): string {
   ).join("");
 }
 
-// Chosen IDs start with a letter or digit, so generated ones start with "_".
 export function newUIId(): string {
   const time = Date.now().toString(ID_RADIX);
   const count = (idCount++).toString(ID_RADIX);
@@ -59,7 +58,7 @@ export function newUIId(): string {
 export function assertUIId(id: string): void {
   if (!ID_PATTERN.test(id)) {
     throw new Error(
-      `Invalid ID "${id}": IDs start with a letter or digit and use up to 64 letters, digits, _, - and .`,
+      `Invalid ID "${id}": IDs start with a letter, digit or _ and use up to 64 letters, digits, _, - and .`,
     );
   }
 }
@@ -67,6 +66,8 @@ export function assertUIId(id: string): void {
 export const idTag = (id: string): string => ID_PREFIX + id;
 export const viewerTag = (playerName: string): string =>
   VIEWER_PREFIX + playerName;
+export const clearViewers = (entity: Entity): void =>
+  removeTags(entity, VIEWER_PREFIX);
 export const hasViewers = (entity: Entity): boolean =>
   entity.getTags().some((tag) => tag.startsWith(VIEWER_PREFIX));
 
@@ -89,17 +90,29 @@ const storeReady = new Promise<void>((resolve) => {
   system.run(check);
 });
 
+function whenStoreReady(run: () => void): void {
+  void storeReady.then(() => system.run(run));
+}
+
+function createUIEntity(id: string): Entity {
+  const entity = spawnEntity(UI_ENTITY, STORE_LOCATION);
+  entity.addTag(idTag(id));
+  return entity;
+}
+
 export function spawnUIEntity(
   id: string,
   spawned: (entity: Entity) => void,
 ): void {
-  void storeReady.then(() =>
-    system.run(() => {
-      const entity = spawnEntity(UI_ENTITY, STORE_LOCATION);
-      entity.addTag(idTag(id));
-      spawned(entity);
-    }),
-  );
+  whenStoreReady(() => spawned(createUIEntity(id)));
+}
+
+/** Hands over the UI entity with `id`, which is made only when there is none yet. */
+export function claimUIEntity(
+  id: string,
+  claimed: (entity: Entity) => void,
+): void {
+  whenStoreReady(() => claimed(findUIs(id)[0] ?? createUIEntity(id)));
 }
 
 export function findUIs(id?: string): Entity[] {
@@ -120,10 +133,11 @@ function setTagValue(entity: Entity, prefix: string, value: string): void {
   entity.addTag(prefix + value);
 }
 
-/** Whether `tag` describes the look of the UI: its theme, rows or a slot. */
+/** Whether `tag` describes the look of the UI: its theme, layout or a slot. */
 export const isLookTag = (tag: string): boolean =>
   tag.startsWith(THEME_PREFIX) ||
   tag.startsWith(ROWS_PREFIX) ||
+  tag.startsWith(LAYOUT_PREFIX) ||
   SLOT_TAG.test(tag);
 
 export function writeTitle(entity: Entity, title: string): void {
@@ -230,20 +244,34 @@ function writeSlotTags(
   for (const tag of slotTagsOf(options)) entity.addTag(prefix + tag);
 }
 
-/** Writes every slot; slots that are input slots before and after keep what they hold. */
+/** What a slot is until its key is defined. */
+const undefinedSlot = (key: string): KeyDefinition => ({
+  options: key === INPUT_KEY ? { input: true } : {},
+});
+
+/**
+ * Writes the slots; those that are input slots before and after keep what they hold.
+ * When `entity` already has this layout, slots whose key is not defined stay as they are.
+ */
 export function writeLayout(
   entity: Entity,
   rows: readonly string[],
-  definitionOf: (key: string) => KeyDefinition | undefined,
+  definitions: ReadonlyMap<string, KeyDefinition>,
 ): void {
-  const inventory = inventoryOf(entity);
-  const flagsBefore = readSlotFlags(entity);
-  setTagValue(entity, ROWS_PREFIX, String(rows.length));
+  const layout = rows.join("");
+  const hadThisLayout = tagValue(entity, LAYOUT_PREFIX) === layout;
+  if (!hadThisLayout) {
+    setTagValue(entity, LAYOUT_PREFIX, layout);
+    setTagValue(entity, ROWS_PREFIX, String(rows.length));
+  }
 
-  flagsBefore.forEach(({ input: wasInput }, slot) => {
+  const inventory = inventoryOf(entity);
+  readSlotFlags(entity).forEach(({ input: wasInput }, slot) => {
     const key = keyAt(rows, slot);
-    const { item, options = {} }: Partial<KeyDefinition> =
-      (key === BLANK_KEY ? undefined : definitionOf(key)) ?? {};
+    const definition = definitions.get(key);
+    if (!definition && hadThisLayout) return;
+
+    const { item, options } = definition ?? undefinedSlot(key);
     writeSlotTags(entity, slot, options);
     const keepsItem = wasInput && options.input;
     if (!keepsItem) inventory.setItem(slot, item?.clone());
@@ -258,19 +286,6 @@ export function writeSlots(
   for (const slot of slots) {
     writeSlotTags(entity, slot, options);
     inventoryOf(entity).setItem(slot, item?.clone());
-  }
-}
-
-/** Puts what the input slots of `from` hold into the same slots of `to` where those are input slots too. */
-export function restoreInputItems(from: Entity, to: Entity): void {
-  const fromFlags = readSlotFlags(from);
-  const toFlags = readSlotFlags(to);
-  const source = inventoryOf(from);
-  const target = inventoryOf(to);
-  for (let slot = 0; slot < MAX_SLOTS; slot++) {
-    if (fromFlags[slot].input && toFlags[slot].input) {
-      target.setItem(slot, source.getItem(slot));
-    }
   }
 }
 
@@ -297,17 +312,4 @@ export function takeInputItems(
   const inventory = inventoryOf(entity);
   for (const slot of items.keys()) inventory.setItem(slot);
   return [...items.values()];
-}
-
-/** Removes the UI entities left with `id` besides `entity`; a saved one first gives its input items to `entity`. */
-export function replaceEntitiesLeftWithSameId(
-  id: string,
-  entity: Entity,
-  saved: boolean,
-): void {
-  const leftovers = findUIs(id).filter((old) => old.id !== entity.id);
-  for (const old of leftovers) {
-    if (saved && old.hasTag(SAVED_TAG)) restoreInputItems(old, entity);
-    old.remove();
-  }
 }
