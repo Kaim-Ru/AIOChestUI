@@ -26,14 +26,14 @@ export const hostBus: Bus = { request: handleRequest, listen: addListener };
 
 function handleRequest(request: ChestUIRequest): void {
   switch (request.type) {
-    default:
-      request.type satisfies never;
     case "open":
       return openRequested(request);
     case "close":
       return closeRequested(request);
     case "click":
       return clickRequested(request);
+    default:
+      throw new Error(`Unknown request type "${request.type}".`);
   }
 }
 
@@ -60,8 +60,7 @@ function closeRequested({ ui, player: playerId }: ChestUIRequest): void {
 }
 
 function clickRequested({ ui, player: playerId, slot }: ChestUIRequest): void {
-  if (!playerId || slot === undefined) return;
-  if (!Number.isInteger(slot)) return;
+  if (!playerId || slot === undefined || !Number.isInteger(slot)) return;
 
   const viewer = viewerOf(playerId);
   if (viewer?.screen.id !== ui) return;
