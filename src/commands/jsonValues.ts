@@ -53,7 +53,3 @@ export function readCount(value: unknown, path: string): number {
   }
   return value;
 }
-
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}

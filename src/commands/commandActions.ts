@@ -1,14 +1,12 @@
 import { Entity, ItemStack, Player } from "@minecraft/server";
-import { ChestUI, ChestUIClickEvent, ChestUIInputEvent } from "../chestui";
-import { openFor } from "../host/viewers";
+import { ChestUI } from "../chestui";
+import { closeFor, openFor } from "../host/viewers";
 import {
   copyLook,
   findAllUIEntities,
   findCopies,
   findOrSpawnUIEntity,
   findSavedCopy,
-  findSavedUIEntity,
-  findUIEntity,
   isCopy,
   markAsCopy,
   readKeepsCopies,
@@ -20,8 +18,8 @@ import {
   writeShared,
 } from "../shared/uiEntityOperations";
 import { newUIId } from "../shared/uiId";
-import { runCommandsAs } from "./playerCommands";
 import { ItemDefinition, UIDefinition } from "./parseUIDefinition";
+import { runCommandsAs } from "./playerCommands";
 import {
   deleteDefinition,
   readDefinition,
@@ -32,9 +30,6 @@ import {
 // so what commands change on a saved entity stays.
 
 const commandUIs = new Map<string, ChestUI>();
-
-export const isSaved = (id: string): boolean =>
-  findSavedUIEntity(id) !== undefined;
 
 export function savedIds(): string[] {
   return findAllUIEntities()
@@ -50,36 +45,51 @@ export function openJson(players: Player[], definition: UIDefinition): void {
     if (!player.isValid) continue;
     const ui = new ChestUI(definition.layout);
     draw(ui, definition, items);
-    runCommandsOf(ui, definition, false);
+    setEventHandlers(ui, definition, false);
     ui.show(player);
   }
 }
 
-export function openId(players: Player[], id: string): void {
-  const entity = findUIEntity(id);
-  if (!entity) throw new Error(`No ChestUI with ID "${id}".`);
+export function openId(players: Player[], id: string, entity: Entity): void {
+  if (!entity.isValid) return;
   const definition = readDefinition(id);
 
   for (const player of players) {
     if (!player.isValid) continue;
-    // Without JSON the UI belongs to a script, which handles what happens in it.
-    if (!definition) openFor(entity, player);
-    else if (readShared(entity)) uiOf(entity, id, definition).show(player);
-    else openOwnCopy(entity, id, definition, player);
+    if (!definition) {
+      openScriptUI(entity, player);
+    } else if (readShared(entity)) {
+      openSharedUI(entity, definition, player);
+    } else {
+      openOwnCopy(entity, id, definition, player);
+    }
   }
 }
 
+function openScriptUI(entity: Entity, player: Player): void {
+  openFor(entity, player);
+}
+
+function openSharedUI(
+  entity: Entity,
+  definition: UIDefinition,
+  player: Player,
+): void {
+  getOrCreateChestUI(entity, definition).show(player);
+}
+
 function openOwnCopy(
-  from: Entity,
+  entity: Entity,
   id: string,
   definition: UIDefinition,
   player: Player,
 ): void {
-  const keepsCopies = readKeepsCopies(from);
-  const kept = keepsCopies ? findSavedCopy(id, player.name) : undefined;
-  const keptId = kept && uiIdOf(kept);
-  if (kept && keptId) uiOf(kept, keptId, definition).show(player);
-  else openNewCopy(from, id, definition, player, keepsCopies);
+  const savedCopyEntity = findSavedCopy(id, player.name);
+  if (savedCopyEntity) {
+    getOrCreateChestUI(savedCopyEntity, definition).show(player);
+  } else {
+    openNewCopy(entity, id, definition, player);
+  }
 }
 
 function openNewCopy(
@@ -87,27 +97,32 @@ function openNewCopy(
   id: string,
   definition: UIDefinition,
   player: Player,
-  saved: boolean,
 ): void {
-  const copyId = newUIId();
-  findOrSpawnUIEntity(copyId, (copy) => {
+  findOrSpawnUIEntity(newUIId(), (copy) => {
     if (!player.isValid || !from.isValid) {
       copy.remove();
       return;
     }
 
     copyLook(from, copy);
+    const saved = readKeepsCopies(from);
     markAsCopy(copy, id, saved ? player.name : undefined);
     writeSaved(copy, saved);
-    uiOf(copy, copyId, definition).show(player);
+    getOrCreateChestUI(copy, definition).show(player);
   });
 }
 
-export function saveUI(
+export function closeUIs(players: Player[]): void {
+  for (const player of players) {
+    if (player.isValid) closeFor(player);
+  }
+}
+
+export function addUI(
   id: string,
   json: string,
   definition: UIDefinition,
-  saved: boolean,
+  keepsItems: boolean,
   shared: boolean,
 ): void {
   const items = createItems(definition);
@@ -116,19 +131,19 @@ export function saveUI(
   commandUIs.delete(id);
 
   findOrSpawnUIEntity(id, (entity) => {
-    // The definition is always kept; `saved` is about what players put in.
+    // Players get copies of this entity unless it is shared, so it stays even when their items do not.
     writeSaved(entity, true);
     writeShared(entity, shared);
-    writeKeepsCopies(entity, saved && !shared);
-    draw(uiOf(entity, id, definition), definition, items);
+    writeKeepsCopies(entity, keepsItems && !shared);
+    draw(getOrCreateChestUI(entity, definition), definition, items);
     writeDefinition(id, json);
   });
 }
 
 /** Removes a saved UI with the copies players have of it. */
-export function removeSaved(id: string): void {
-  const entity = findSavedUIEntity(id);
-  if (entity) removeUI(entity);
+export function removeSaved(id: string, entity: Entity): void {
+  // Another command may have removed it since it was found.
+  if (entity.isValid) removeUI(entity);
   for (const copy of findCopies(id)) removeUI(copy);
   deleteDefinition(id);
 }
@@ -146,15 +161,20 @@ function removeUI(entity: Entity): void {
 }
 
 /** The ChestUI of `entity`, which keeps how it looks and only gets the commands of `definition`. */
-function uiOf(entity: Entity, id: string, definition: UIDefinition): ChestUI {
-  const known = commandUIs.get(id);
-  if (known) return known;
+function getOrCreateChestUI(entity: Entity, definition: UIDefinition): ChestUI {
+  const id = uiIdOf(entity);
+  if (!id) throw new Error("This UI entity has no ID tag.");
 
-  const saved = readSaved(entity);
-  const ui = new ChestUI(definition.layout, { id, saved });
-  runCommandsOf(ui, definition, saved);
-  commandUIs.set(id, ui);
-  return ui;
+  const known = commandUIs.get(id);
+  if (known) {
+    return known;
+  } else {
+    const saved = readSaved(entity);
+    const ui = new ChestUI(definition.layout, { id, saved });
+    setEventHandlers(ui, definition, saved);
+    commandUIs.set(id, ui);
+    return ui;
+  }
 }
 
 function createItems(definition: UIDefinition): Map<string, ItemStack> {
@@ -184,39 +204,36 @@ function draw(
   }
 }
 
-function runCommandsOf(
+function setEventHandlers(
   ui: ChestUI,
   definition: UIDefinition,
   saved: boolean,
 ): void {
-  ui.onClick((event) => handleClick(event, definition))
-    .onInput((event) => handleInput(event, definition))
-    .onClose(({ player, reason }) => {
-      if (!saved) commandUIs.delete(ui.id);
-      if (!player) return;
-      if (!saved && definition.returnInputs) ui.returnInputItems(player);
-      runCommandsAs(player, definition.onClose, { reason });
+  ui.onClick(({ player, key, slot }) => {
+    const item = definition.items.get(key);
+    if (!item) return;
+    runCommandsAs(player, item.commands, { key, slot });
+    if (item.close) ui.close(player);
+  });
+
+  ui.onInput(({ player, key, slot, item }) => {
+    runCommandsAs(player, definition.onInput, {
+      key,
+      slot,
+      item: item?.typeId ?? "",
+      amount: item?.amount ?? 0,
     });
-}
+  });
 
-function handleClick(
-  { ui, player, key, slot }: ChestUIClickEvent,
-  definition: UIDefinition,
-): void {
-  const item = definition.items.get(key);
-  if (!item) return;
-  runCommandsAs(player, item.commands, { key, slot });
-  if (item.close) ui.close(player);
-}
-
-function handleInput(
-  { player, key, slot, item }: ChestUIInputEvent,
-  definition: UIDefinition,
-): void {
-  runCommandsAs(player, definition.onInput, {
-    key,
-    slot,
-    item: item?.typeId ?? "",
-    amount: item?.amount ?? 0,
+  ui.onClose(({ player, reason }) => {
+    if (!saved) {
+      commandUIs.delete(ui.id);
+      if (player && definition.returnInputs) {
+        ui.returnInputItems(player);
+      }
+    }
+    if (player) {
+      runCommandsAs(player, definition.onClose, { reason });
+    }
   });
 }

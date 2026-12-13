@@ -7,8 +7,8 @@ import {
   SlotOptions,
 } from "../shared/slotOptions";
 import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
+import { errorMessage } from "./errorMessage";
 import {
-  errorMessage,
   isObject,
   readCount,
   readOffset,

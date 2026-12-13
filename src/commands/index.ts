@@ -7,18 +7,17 @@ import {
   Player,
   system,
 } from "@minecraft/server";
-import { closeFor } from "../host/viewers";
-import { findUIEntity } from "../shared/uiEntityOperations";
+import { findSavedUIEntity, findUIEntity } from "../shared/uiEntityOperations";
 import { assertUIId } from "../shared/uiId";
 import {
-  isSaved,
+  addUI,
+  closeUIs,
   openId,
   openJson,
   removeSaved,
   savedIds,
-  saveUI,
 } from "./commandActions";
-import { errorMessage } from "./jsonValues";
+import { errorMessage } from "./errorMessage";
 import {
   assertItems,
   parseUIDefinition,
@@ -44,7 +43,7 @@ function registerAdd(registry: CustomCommandRegistry): void {
     {
       name: "chestui:add",
       description:
-        "Saves a ChestUI from JSON under an ID; saved keeps what the slots hold, shared makes one UI for everyone",
+        "Adds a ChestUI from JSON under an ID; saved keeps what the slots hold, shared makes one UI for everyone",
       permissionLevel: PERMISSION_LEVEL,
       mandatoryParameters: [
         { name: "id", type: CustomCommandParamType.String },
@@ -75,8 +74,8 @@ function registerAdd(registry: CustomCommandRegistry): void {
         );
       }
 
-      system.run(() => saveUI(id, json, definition, saved, shared));
-      return success(`Saved "${id}".`);
+      system.run(() => addUI(id, json, definition, saved, shared));
+      return success(`Added "${id}".`);
     },
   );
 }
@@ -92,9 +91,10 @@ function registerRemove(registry: CustomCommandRegistry): void {
       ],
     },
     (_origin, id: string) => {
-      if (!isSaved(id)) return failure(`No saved ChestUI "${id}".`);
+      const entity = findSavedUIEntity(id);
+      if (!entity) return failure(`No saved ChestUI "${id}".`);
 
-      system.run(() => removeSaved(id));
+      system.run(() => removeSaved(id, entity));
       return success(`Deleted "${id}".`);
     },
   );
@@ -114,9 +114,11 @@ function registerOpen(registry: CustomCommandRegistry): void {
     (_origin, players: Player[], jsonOrId: string) => {
       if (players.length === 0) return failure("No target players.");
       const source = jsonOrId.trim();
-      return source.startsWith("{")
-        ? openFromJson(players, source)
-        : openById(players, source);
+      if (source.startsWith("{")) {
+        return openFromJson(players, source);
+      } else {
+        return openById(players, source);
+      }
     },
   );
 }
@@ -135,9 +137,10 @@ function openFromJson(players: Player[], json: string): CustomCommandResult {
 }
 
 function openById(players: Player[], id: string): CustomCommandResult {
-  if (!findUIEntity(id)) return failure(`No ChestUI with ID "${id}".`);
+  const entity = findUIEntity(id);
+  if (!entity) return failure(`No ChestUI with ID "${id}".`);
 
-  system.run(() => openId(players, id));
+  system.run(() => openId(players, id, entity));
   return success(`Opened "${id}" for ${players.length} player(s).`);
 }
 
@@ -152,11 +155,7 @@ function registerClose(registry: CustomCommandRegistry): void {
       ],
     },
     (_origin, players: Player[]) => {
-      system.run(() => {
-        for (const player of players) {
-          if (player.isValid) closeFor(player);
-        }
-      });
+      system.run(() => closeUIs(players));
       return success(`Closed the ChestUI of ${players.length} player(s).`);
     },
   );
