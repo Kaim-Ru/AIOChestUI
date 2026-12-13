@@ -59,7 +59,7 @@ After a restart, a ChestUI with the same ID takes the kept one over: its input s
 | `/chestui:close <players>` | Closes the UI of the players |
 | `/chestui:ids` | Lists the IDs of the saved UIs |
 
-Write the JSON between `"`, with `'` inside it. Paste the examples below into the chat one line at a time.
+Write the JSON between `"`, with `'` inside it. Each block below is one command to paste into the chat.
 
 ### Menu
 
@@ -84,7 +84,13 @@ With the same title, theme and number of rows on every page, the screen changes 
 
 ```
 /chestui:add page1 "{'title':'Pages','layout':['a       >'],'items':{'a':'minecraft:diamond','>':{'item':'minecraft:arrow','name':'Next','commands':['chestui:open @s page2']}}}"
+```
+
+```
 /chestui:add page2 "{'title':'Pages','layout':['<       b'],'items':{'b':'minecraft:emerald','<':{'item':'minecraft:arrow','name':'Back','commands':['chestui:open @s page1']}}}"
+```
+
+```
 /chestui:open @s page1
 ```
 
@@ -94,6 +100,9 @@ With the same title, theme and number of rows on every page, the screen changes 
 
 ```
 /chestui:add backpack "{'title':'Backpack','layout':['_________','_________','_________']}" true
+```
+
+```
 /chestui:open @s backpack
 ```
 
@@ -101,6 +110,9 @@ With `shared` too, everyone looks into the same chest.
 
 ```
 /chestui:add teamchest "{'title':'Team Chest','theme':'blue','layout':['_________','_________','_________']}" true true
+```
+
+```
 /chestui:open @a teamchest
 ```
 
