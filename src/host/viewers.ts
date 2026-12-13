@@ -39,6 +39,8 @@ interface Viewer {
   closeReason?: ChestUICloseReason;
   /** Runs instead of finishing once the shown container has closed. */
   afterClosing?: () => void;
+  /** The other screen that `afterClosing` opens. */
+  next?: Screen;
 }
 
 // The reopened screen appears a little after it is opened.
@@ -61,9 +63,11 @@ export function openFor(entity: Entity, player: Player): void {
 
   const current = viewers.get(player.id);
   if (!current) return show(screen, player);
-  if (current.screen === screen) return;
+  if (current.screen === screen || current.next === screen) return;
   if (takeOver(current, screen)) return;
 
+  const dropped = current.next;
+  current.next = screen;
   current.closeReason = "Replaced";
   current.afterClosing = () => {
     finish(current, "Replaced", { keepCamera: true });
@@ -71,6 +75,7 @@ export function openFor(entity: Entity, player: Player): void {
   };
   holdCamera(player);
   closeShown(current);
+  if (dropped) reportNotOpened(dropped, player.id, "Replaced");
 }
 
 /** Closes the ChestUI screen `player` has open, if any. */
@@ -82,7 +87,23 @@ export function closeFor(player: Player): void {
 export function closeViewer(viewer: Viewer): void {
   viewer.closeReason ??= VirtualContainerCloseReason.ServerClosed;
   viewer.afterClosing = undefined;
+  dropNext(viewer, VirtualContainerCloseReason.ServerClosed);
   closeShown(viewer);
+}
+
+function dropNext(viewer: Viewer, reason: ChestUICloseReason): void {
+  const { next } = viewer;
+  viewer.next = undefined;
+  if (next) reportNotOpened(next, viewer.playerId, reason);
+}
+
+/** A ChestUI waits for this after show(), also when its screen never opens. */
+function reportNotOpened(
+  screen: Screen,
+  playerId: string,
+  reason: ChestUICloseReason,
+): void {
+  emit({ type: "close", ui: screen.id, player: playerId, reason });
 }
 
 /** Call when the game reports that `player` closed `container`. */
@@ -98,7 +119,9 @@ export function handleContainerClosed(
 
 export function handlePlayerLeft(playerId: string): void {
   const viewer = viewers.get(playerId);
-  if (viewer) finish(viewer, VirtualContainerCloseReason.PlayerLeft);
+  if (!viewer) return;
+  finish(viewer, VirtualContainerCloseReason.PlayerLeft);
+  dropNext(viewer, VirtualContainerCloseReason.PlayerLeft);
 }
 
 /** Brings every open screen in line with its entity. */
@@ -240,6 +263,7 @@ function afterShownClosed(viewer: Viewer, reason: ChestUICloseReason): void {
   viewer.shown = undefined;
   viewer.isClosing = false;
   viewer.afterClosing = undefined;
+  viewer.next = undefined;
   if (afterClosing) afterClosing();
   else finish(viewer, viewer.closeReason ?? reason);
 }

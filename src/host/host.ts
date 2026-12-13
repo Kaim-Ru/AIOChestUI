@@ -40,7 +40,10 @@ function handleRequest(request: ChestUIRequest): void {
 function openRequested({ ui, player: playerId }: ChestUIRequest): void {
   if (!playerId) return;
   const player = playerById(playerId);
-  if (!player) return;
+  if (!player) {
+    emit({ type: "close", ui, player: playerId, reason: "PlayerLeft" });
+    return;
+  }
 
   const entity = findUIEntity(ui);
   if (!entity) {
