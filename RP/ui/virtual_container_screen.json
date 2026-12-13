@@ -1164,230 +1164,304 @@
       }
     ],
     "controls": [
-      // Holds the variant flags while the tooltip is empty, such as while the mouse button is down or a click has dropped the item.
-      // Keeping the role keeps the button under the mouse, so the next click works without moving it; the BP resets it with an unmarked item.
       {
-        "chestui_role_source": {
+        // An anchored offset counts in the size of the parent, so a parent of 1px makes it count in pixels.
+        "origin": {
           "type": "panel",
-          "size": [0, 0],
-          "property_bag": {
-            "#chestui_unmarked_prev": true,
-            "#chestui_unlabeled_prev": true,
-            "#chestui_enabled_prev": true
-          },
-          "bindings": [
-            {
-              "binding_type": "collection",
-              "binding_collection_name": "virtual_container_items",
-              "binding_name": "#hover_text",
-              "binding_name_override": "#chestui_any_hover_text"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_memory",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_unmarked_prev",
-              "target_property_name": "#chestui_unmarked_prev"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_memory",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_unlabeled_prev",
-              "target_property_name": "#chestui_unlabeled_prev"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_memory",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_enabled_prev",
-              "target_property_name": "#chestui_enabled_prev"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#chestui_any_hover_text = '')",
-              "target_property_name": "#chestui_empty"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#chestui_empty and #chestui_unmarked_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text)))",
-              "target_property_name": "#chestui_unmarked"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#chestui_empty and #chestui_unlabeled_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text)))",
-              "target_property_name": "#chestui_unlabeled"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#chestui_empty and #chestui_enabled_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text)))",
-              "target_property_name": "#chestui_enabled"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(((not #chestui_unmarked) and #chestui_unlabeled) and #chestui_enabled)",
-              "target_property_name": "#chestui_show_display"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(((not #chestui_unmarked) and (not #chestui_enabled)) and #chestui_unlabeled)",
-              "target_property_name": "#chestui_show_display_disabled"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(((not #chestui_unmarked) and (not #chestui_unlabeled)) and #chestui_enabled)",
-              "target_property_name": "#chestui_show_label"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(((not #chestui_unmarked) and (not #chestui_unlabeled)) and (not #chestui_enabled))",
-              "target_property_name": "#chestui_show_label_disabled"
-            }
-          ]
-        }
-      },
-      {
-        "chestui_role_memory": {
-          "type": "panel",
-          "size": [0, 0],
-          "property_bag": {
-            "#chestui_unmarked_prev": true,
-            "#chestui_unlabeled_prev": true,
-            "#chestui_enabled_prev": true
-          },
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_unmarked",
-              "target_property_name": "#chestui_unmarked_prev"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_unlabeled",
-              "target_property_name": "#chestui_unlabeled_prev"
-            },
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_enabled",
-              "target_property_name": "#chestui_enabled_prev"
-            }
-          ]
-        }
-      },
-      {
-        "normal": {
-          "type": "panel",
-          "size": [18, 18],
+          "size": [1, 1],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
           "controls": [
             {
-              "slot@common.container_item": {
-                "$item_renderer": "virtual_container.chestui_item_renderer",
-                "$item_collection_name": "virtual_container_items",
-                "$background_images": "$background_images"
+              // Moves the slot by what the shown theme says for it (chestui_slot_places in chestui_theme.json).
+              "moved": {
+                "type": "panel",
+                "size": [18, 18],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "use_anchored_offset": true,
+                "property_bag": {
+                  "#chestui_places": "",
+                  "#chestui_x_from": 0,
+                  "#chestui_x_to": 0,
+                  "#chestui_y_from": 0,
+                  "#chestui_y_to": 0,
+                  "#anchored_offset_value_x": 0.0,
+                  "#anchored_offset_value_y": 0.0
+                },
+                "bindings": [
+                  {
+                    "binding_type": "collection_details",
+                    "binding_collection_name": "virtual_container_items"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#collection_index * 14) + 4)",
+                    "target_property_name": "#chestui_x_from"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#collection_index * 14) + 8)",
+                    "target_property_name": "#chestui_x_to"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#collection_index * 14) + 9)",
+                    "target_property_name": "#chestui_y_from"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#collection_index * 14) + 13)",
+                    "target_property_name": "#chestui_y_to"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_slot_places",
+                    "source_property_name": "#chestui_places",
+                    "target_property_name": "#chestui_places"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((('%.0' + #chestui_x_to + 's') * #chestui_places) - (('%.0' + #chestui_x_from + 's') * #chestui_places)) - 2000)",
+                    "target_property_name": "#anchored_offset_value_x"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((('%.0' + #chestui_y_to + 's') * #chestui_places) - (('%.0' + #chestui_y_from + 's') * #chestui_places)) - 2000)",
+                    "target_property_name": "#anchored_offset_value_y"
+                  }
+                ],
+                "controls": [
+                  // Holds the variant flags while the tooltip is empty, such as while the mouse button is down or a click has dropped the item.
+                  // Keeping the role keeps the button under the mouse, so the next click works without moving it; the BP resets it with an unmarked item.
+                  {
+                    "chestui_role_source": {
+                      "type": "panel",
+                      "size": [0, 0],
+                      "property_bag": {
+                        "#chestui_unmarked_prev": true,
+                        "#chestui_unlabeled_prev": true,
+                        "#chestui_enabled_prev": true
+                      },
+                      "bindings": [
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "virtual_container_items",
+                          "binding_name": "#hover_text",
+                          "binding_name_override": "#chestui_any_hover_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_memory",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_unmarked_prev",
+                          "target_property_name": "#chestui_unmarked_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_memory",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_unlabeled_prev",
+                          "target_property_name": "#chestui_unlabeled_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_memory",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_enabled_prev",
+                          "target_property_name": "#chestui_enabled_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#chestui_any_hover_text = '')",
+                          "target_property_name": "#chestui_empty"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((#chestui_empty and #chestui_unmarked_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text)))",
+                          "target_property_name": "#chestui_unmarked"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((#chestui_empty and #chestui_unlabeled_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text)))",
+                          "target_property_name": "#chestui_unlabeled"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((#chestui_empty and #chestui_enabled_prev) or ((not #chestui_empty) and ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text)))",
+                          "target_property_name": "#chestui_enabled"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((not #chestui_unmarked) and #chestui_unlabeled) and #chestui_enabled)",
+                          "target_property_name": "#chestui_show_display"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((not #chestui_unmarked) and (not #chestui_enabled)) and #chestui_unlabeled)",
+                          "target_property_name": "#chestui_show_display_disabled"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((not #chestui_unmarked) and (not #chestui_unlabeled)) and #chestui_enabled)",
+                          "target_property_name": "#chestui_show_label"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((not #chestui_unmarked) and (not #chestui_unlabeled)) and (not #chestui_enabled))",
+                          "target_property_name": "#chestui_show_label_disabled"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "chestui_role_memory": {
+                      "type": "panel",
+                      "size": [0, 0],
+                      "property_bag": {
+                        "#chestui_unmarked_prev": true,
+                        "#chestui_unlabeled_prev": true,
+                        "#chestui_enabled_prev": true
+                      },
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_unmarked",
+                          "target_property_name": "#chestui_unmarked_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_unlabeled",
+                          "target_property_name": "#chestui_unlabeled_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_enabled",
+                          "target_property_name": "#chestui_enabled_prev"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "normal": {
+                      "type": "panel",
+                      "size": [18, 18],
+                      "controls": [
+                        {
+                          "slot@common.container_item": {
+                            "$item_renderer": "virtual_container.chestui_item_renderer",
+                            "$item_collection_name": "virtual_container_items",
+                            "$background_images": "$background_images"
+                          }
+                        }
+                      ],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_unmarked",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "display": {
+                      "type": "panel",
+                      "size": [18, 18],
+                      "visible": false,
+                      "controls": [{ "slot@virtual_container.chestui_display_slot": {} }],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_show_display",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "display_disabled": {
+                      "type": "panel",
+                      "size": [18, 18],
+                      "visible": false,
+                      "controls": [
+                        {
+                          "slot@virtual_container.chestui_display_slot": {
+                            "$chestui_disabled": true,
+                            "$chestui_focus_enabled": false,
+                            "$chestui_sound_volume": 0.0,
+                            "$chestui_drop_mappings": "$chestui_noop_mappings"
+                          }
+                        }
+                      ],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_show_display_disabled",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "display_label": {
+                      "type": "panel",
+                      "size": [18, 18],
+                      "visible": false,
+                      "controls": [
+                        { "slot@virtual_container.chestui_display_label_slot": {} }
+                      ],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_show_label",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "display_label_disabled": {
+                      "type": "panel",
+                      "size": [18, 18],
+                      "visible": false,
+                      "controls": [
+                        {
+                          "slot@virtual_container.chestui_display_label_slot": {
+                            "$chestui_disabled": true,
+                            "$chestui_focus_enabled": false,
+                            "$chestui_sound_volume": 0.0,
+                            "$chestui_drop_mappings": "$chestui_noop_mappings"
+                          }
+                        }
+                      ],
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_role_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_show_label_disabled",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  }
+                ]
               }
-            }
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_unmarked",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "display": {
-          "type": "panel",
-          "size": [18, 18],
-          "visible": false,
-          "controls": [{ "slot@virtual_container.chestui_display_slot": {} }],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_show_display",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "display_disabled": {
-          "type": "panel",
-          "size": [18, 18],
-          "visible": false,
-          "controls": [
-            {
-              "slot@virtual_container.chestui_display_slot": {
-                "$chestui_disabled": true,
-                "$chestui_focus_enabled": false,
-                "$chestui_sound_volume": 0.0,
-                "$chestui_drop_mappings": "$chestui_noop_mappings"
-              }
-            }
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_show_display_disabled",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "display_label": {
-          "type": "panel",
-          "size": [18, 18],
-          "visible": false,
-          "controls": [
-            { "slot@virtual_container.chestui_display_label_slot": {} }
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_show_label",
-              "target_property_name": "#visible"
-            }
-          ]
-        }
-      },
-      {
-        "display_label_disabled": {
-          "type": "panel",
-          "size": [18, 18],
-          "visible": false,
-          "controls": [
-            {
-              "slot@virtual_container.chestui_display_label_slot": {
-                "$chestui_disabled": true,
-                "$chestui_focus_enabled": false,
-                "$chestui_sound_volume": 0.0,
-                "$chestui_drop_mappings": "$chestui_noop_mappings"
-              }
-            }
-          ],
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_control_name": "chestui_role_source",
-              "resolve_sibling_scope": true,
-              "source_property_name": "#chestui_show_label_disabled",
-              "target_property_name": "#visible"
             }
           ]
         }
