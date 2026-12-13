@@ -16,7 +16,7 @@ import {
   removeSaved,
   savedIds,
   saveUI,
-} from "./commandUIs";
+} from "./commandActions";
 import { errorMessage } from "./jsonValues";
 import { ChestUISpec, parseSpec } from "./spec";
 

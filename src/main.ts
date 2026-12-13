@@ -1,5 +1,5 @@
 import "./host/area";
-import { registerChestUICommands } from "./commands/commands";
+import { registerChestUICommands } from "./commands";
 
 registerChestUICommands();
 
