@@ -32,7 +32,7 @@ export function keyAt(rows: readonly string[], slot: number): string {
 }
 
 export function slotsOf(rows: readonly string[], key: string): number[] {
-  return [...rows.join("")].flatMap((ch, slot) => (ch === key ? [slot] : []));
+  return allSlots(rows).filter((slot) => keyAt(rows, slot) === key);
 }
 
 export function allSlots(rows: readonly string[]): number[] {
