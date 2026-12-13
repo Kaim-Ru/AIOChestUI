@@ -8,7 +8,8 @@ import {
   system,
 } from "@minecraft/server";
 import { closeFor } from "../host/viewers";
-import { assertUIId, findUIs } from "../shared/store";
+import { findUIs } from "../shared/store";
+import { assertUIId } from "../shared/uiId";
 import {
   isSaved,
   openId,

@@ -8,7 +8,6 @@ import {
   findUIs,
   isCopy,
   markAsCopy,
-  newUIId,
   readKeepsCopies,
   readSaved,
   readShared,
@@ -17,6 +16,7 @@ import {
   writeSaved,
   writeShared,
 } from "../shared/store";
+import { newUIId } from "../shared/uiId";
 import { runCommandsAs } from "./playerCommands";
 import { ChestUISpec, createItem, parseSpec } from "./spec";
 

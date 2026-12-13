@@ -1,6 +1,6 @@
 import { ItemStack } from "@minecraft/server";
 import { labelText, MAX_LABEL_OFFSET } from "../shared/slotOptions";
-import { SlotFlags } from "../shared/store";
+import { SlotFlags } from "../shared/slotTags";
 import { utf8Length } from "../shared/text";
 
 // Markers must match the RP (ui/virtual_container_screen.json), which reads them from the tooltip text.

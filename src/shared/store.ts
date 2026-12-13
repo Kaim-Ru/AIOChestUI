@@ -1,6 +1,13 @@
 import { Entity, ItemStack, system, world } from "@minecraft/server";
 import { COLUMNS, INPUT_KEY, keyAt, MAX_SLOTS } from "./grid";
-import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
+import { SlotOptions } from "./slotOptions";
+import {
+  isSlotTag,
+  parseSlotTags,
+  SlotFlags,
+  slotTagPrefix,
+  slotTagsOf,
+} from "./slotTags";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { DEFAULT_THEME, isTheme } from "./theme";
 
@@ -23,51 +30,11 @@ const ROWS_PREFIX = "chestui:rows:";
 // The keys of every slot, to tell whether a UI left from before still has the same layout.
 const LAYOUT_PREFIX = "chestui:layout:";
 const VIEWER_PREFIX = "chestui:viewer:";
-const SLOT_TAG =
-  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
-const DEFAULT_SOUND = "random.click";
-const ID_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_\-.]{0,63}$/;
 const STORE_CHECK_TICKS = 10;
 
 export interface KeyDefinition {
   readonly item?: ItemStack;
   readonly options: SlotOptions;
-}
-
-export interface SlotFlags {
-  input: boolean;
-  disabled: boolean;
-  tooltip: boolean;
-  labelShadow: boolean;
-  labelOffset: readonly [number, number];
-  label?: string;
-  // Empty plays nothing.
-  sound: string;
-}
-
-// The random part keeps two add-ons that make a UI in the same millisecond apart.
-const RANDOM_ID_CHARS = 8;
-const ID_RADIX = 36;
-let idCount = 0;
-
-function randomIdPart(): string {
-  return Array.from({ length: RANDOM_ID_CHARS }, () =>
-    Math.floor(Math.random() * ID_RADIX).toString(ID_RADIX),
-  ).join("");
-}
-
-export function newUIId(): string {
-  const time = Date.now().toString(ID_RADIX);
-  const count = (idCount++).toString(ID_RADIX);
-  return `_${time}${count}${randomIdPart()}`;
-}
-
-export function assertUIId(id: string): void {
-  if (!ID_PATTERN.test(id)) {
-    throw new Error(
-      `Invalid ID "${id}": IDs start with a letter, digit or _ and use up to 64 letters, digits, _, - and .`,
-    );
-  }
 }
 
 export const isUIEntity = (entity: Entity): boolean =>
@@ -207,19 +174,28 @@ export function hasViewers(entity: Entity): boolean {
 /** Copies the title, theme, layout and slots of `from`. */
 export function copyLook(from: Entity, to: Entity): void {
   writeTitle(to, readTitle(from));
-  for (const tag of from.getTags().filter(isLookTag)) to.addTag(tag);
+  copyLookTags(from, to);
+  copySlotItems(from, to);
+}
 
-  const inventory = inventoryOf(to);
-  readSlotItems(from, MAX_SLOTS).forEach((item, slot) =>
-    inventory.setItem(slot, item),
+const LOOK_TAG_PREFIXES = [THEME_PREFIX, ROWS_PREFIX, LAYOUT_PREFIX];
+
+function copyLookTags(from: Entity, to: Entity): void {
+  for (const tag of from.getTags()) {
+    if (isLookTag(tag)) to.addTag(tag);
+  }
+}
+
+function isLookTag(tag: string): boolean {
+  return (
+    isSlotTag(tag) || LOOK_TAG_PREFIXES.some((prefix) => tag.startsWith(prefix))
   );
 }
 
-const isLookTag = (tag: string): boolean =>
-  tag.startsWith(THEME_PREFIX) ||
-  tag.startsWith(ROWS_PREFIX) ||
-  tag.startsWith(LAYOUT_PREFIX) ||
-  SLOT_TAG.test(tag);
+function copySlotItems(from: Entity, to: Entity): void {
+  const items = readSlotItems(from, MAX_SLOTS);
+  items.forEach((item, slot) => writeSlotItem(to, slot, item));
+}
 
 export function writeTitle(entity: Entity, title: string): void {
   entity.nameTag = title;
@@ -246,73 +222,7 @@ export function readRows(entity: Entity): number | undefined {
 }
 
 export function readSlotFlags(entity: Entity): SlotFlags[] {
-  const flags = Array.from({ length: MAX_SLOTS }, defaultSlotFlags);
-  for (const tag of entity.getTags()) {
-    const { slot, name, value } = tag.match(SLOT_TAG)?.groups ?? {};
-    const slotFlags = flags[Number(slot)];
-    if (slotFlags) applySlotTag(slotFlags, name, value);
-  }
-  return flags;
-}
-
-function defaultSlotFlags(): SlotFlags {
-  return {
-    input: false,
-    disabled: false,
-    tooltip: true,
-    labelShadow: true,
-    labelOffset: [0, 0],
-    sound: DEFAULT_SOUND,
-  };
-}
-
-function applySlotTag(flags: SlotFlags, name: string, value = ""): void {
-  switch (name) {
-    case "input":
-      flags.input = true;
-      break;
-    case "disabled":
-      flags.disabled = true;
-      break;
-    case "notooltip":
-      flags.tooltip = false;
-      break;
-    case "noshadow":
-      flags.labelShadow = false;
-      break;
-    case "offset":
-      flags.labelOffset = parseOffset(value);
-      break;
-    case "label":
-      flags.label = value;
-      break;
-    case "sound":
-      flags.sound = value;
-      break;
-  }
-}
-
-// Offsets written by hand into a tag are kept within what the RP can read.
-function parseOffset(text: string): [number, number] {
-  const [x, y] = text.split(",").map((part) => Math.round(Number(part)) || 0);
-  const clamp = (value = 0): number =>
-    Math.max(-MAX_LABEL_OFFSET, Math.min(MAX_LABEL_OFFSET, value));
-  return [clamp(x), clamp(y)];
-}
-
-/** The tags {@link readSlotFlags} reads `options` back from, without their slot prefix. */
-function slotTagsOf(options: SlotOptions): string[] {
-  if (options.input) return ["input"];
-
-  const { disabled, tooltip, labelShadow, labelOffset, sound, label } = options;
-  const tags: string[] = [];
-  if (disabled) tags.push("disabled");
-  if (tooltip === false) tags.push("notooltip");
-  if (labelShadow === false) tags.push("noshadow");
-  if (labelOffset) tags.push(`offset:${labelOffset.join(",")}`);
-  if (sound !== undefined) tags.push(`sound:${sound || ""}`);
-  if (label !== undefined) tags.push(`label:${label}`);
-  return tags;
+  return parseSlotTags(entity.getTags());
 }
 
 function writeSlotTags(
@@ -320,9 +230,8 @@ function writeSlotTags(
   slot: number,
   options: SlotOptions,
 ): void {
-  const prefix = `chestui:${slot}:`;
-  removeTags(entity, prefix);
-  for (const tag of slotTagsOf(options)) entity.addTag(prefix + tag);
+  removeTags(entity, slotTagPrefix(slot));
+  for (const tag of slotTagsOf(slot, options)) entity.addTag(tag);
 }
 
 /** What a slot is until its key is defined. */

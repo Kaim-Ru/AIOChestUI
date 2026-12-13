@@ -22,13 +22,11 @@ import {
   SlotOptions,
 } from "../shared/slotOptions";
 import {
-  assertUIId,
   clearViewers,
   findOrCreateUI,
   hasViewers,
   isViewer,
   KeyDefinition,
-  newUIId,
   readInputItems,
   readSlotItem,
   takeInputItems,
@@ -39,6 +37,7 @@ import {
   writeTitle,
 } from "../shared/store";
 import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
+import { assertUIId, newUIId } from "../shared/uiId";
 import { dispatchers, getBus } from "./connection";
 import {
   ChestUIKey,

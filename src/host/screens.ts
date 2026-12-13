@@ -1,12 +1,12 @@
 import { Entity, ItemStack, system, VirtualContainer } from "@minecraft/server";
 import { COLUMNS } from "../shared/grid";
+import { SlotFlags } from "../shared/slotTags";
 import {
   readRows,
   readSlotFlags,
   readSlotItems,
   readTheme,
   readTitle,
-  SlotFlags,
   uiIdOf,
 } from "../shared/store";
 import { utf8Length } from "../shared/text";
