@@ -6,9 +6,9 @@ import {
   REQUEST_EVENT,
 } from "../shared/bus";
 import { inventoryOf } from "../shared/compat";
+import { isDisplayItem } from "../shared/displayItem";
 import { playerById } from "../shared/players";
 import { findUIEntity } from "../shared/uiEntityOperations";
-import { isDisplayItem } from "./displayItem";
 import { addListener, emit } from "./messages";
 import { clickByScript, handleSlotChanged } from "./slotChanges";
 import {

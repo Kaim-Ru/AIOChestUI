@@ -1,4 +1,10 @@
 import { Entity, ItemStack, system, VirtualContainer } from "@minecraft/server";
+import {
+  createDisplayItem,
+  createUnmarkedItem,
+  isDisplayItem,
+  sameItem,
+} from "../shared/displayItem";
 import { COLUMNS } from "../shared/grid";
 import { SlotFlags } from "../shared/slotTags";
 import { utf8Length } from "../shared/text";
@@ -11,12 +17,6 @@ import {
   readTitle,
   uiIdOf,
 } from "../shared/uiEntityOperations";
-import {
-  createDisplayItem,
-  createUnmarkedItem,
-  isDisplayItem,
-  sameItem,
-} from "./displayItem";
 
 /** What a UI entity says its screen looks like. */
 export interface ScreenState {

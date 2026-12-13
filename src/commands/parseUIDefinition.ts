@@ -1,5 +1,5 @@
 import { ItemStack } from "@minecraft/server";
-import { assertDisplayLore } from "../shared/displayItemLimits";
+import { assertDisplayLore } from "../shared/displayItem";
 import { assertKey, assertRows } from "../shared/grid";
 import {
   assertSlotOptions,

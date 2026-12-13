@@ -1,7 +1,7 @@
 import { ItemStack } from "@minecraft/server";
-import { labelText, MAX_LABEL_OFFSET } from "../shared/slotOptions";
-import { SlotFlags } from "../shared/slotTags";
-import { utf8Length } from "../shared/text";
+import { labelText, MAX_LABEL_OFFSET } from "./slotOptions";
+import { SlotFlags } from "./slotTags";
+import { utf8Length } from "./text";
 
 // Markers must match the RP (ui/virtual_container_screen.json), which reads them from the tooltip text.
 const MARKER = "§r§c§h§u§i";
@@ -13,8 +13,19 @@ const NO_TOOLTIP = `${MARKER}§q§r`;
 const NO_SHADOW = `${MARKER}§s§r`;
 const BLANK_ITEM_ID = "chestui:dummyitem";
 
+// An item can show 20 lines of lore, and the marker takes one.
+const MAX_LORE_LINES = 19;
+
 // Added to each label offset, so the RP never reads a negative number.
 const OFFSET_BASE = MAX_LABEL_OFFSET + 1;
+
+export function assertDisplayLore(lore: readonly string[]): void {
+  if (lore.length > MAX_LORE_LINES) {
+    throw new Error(
+      `Display items can have at most ${MAX_LORE_LINES} lore lines.`,
+    );
+  }
+}
 
 export function createDisplayItem(
   source: ItemStack | undefined,

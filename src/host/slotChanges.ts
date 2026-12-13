@@ -1,6 +1,6 @@
 import { ItemStack, Player, system, VirtualContainer } from "@minecraft/server";
+import { sameItem } from "../shared/displayItem";
 import { writeSlotItem } from "../shared/uiEntityOperations";
-import { sameItem } from "./displayItem";
 import { emit } from "./messages";
 import { ownerOf, RenderedSlot, Screen } from "./screens";
 import { viewerOf } from "./viewers";

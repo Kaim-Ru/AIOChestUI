@@ -6,7 +6,7 @@ import {
   ChestUIInputMessage,
 } from "../shared/bus";
 import { inventoryOf, isValid } from "../shared/compat";
-import { assertDisplayLore } from "../shared/displayItemLimits";
+import { assertDisplayLore } from "../shared/displayItem";
 import {
   allSlots,
   assertKey,
