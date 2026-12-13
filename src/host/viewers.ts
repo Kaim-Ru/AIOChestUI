@@ -33,6 +33,8 @@ interface Viewer {
   readonly screen: Screen;
   /** The container the player has open, until its close event arrives. */
   shown?: VirtualContainer;
+  /** Whether the shown container was told to close; another one can only open after its close event. */
+  isClosing?: boolean;
   /** Reported instead of the reason of the close event. */
   closeReason?: ChestUICloseReason;
   /** Runs instead of finishing once the shown container has closed. */
@@ -137,6 +139,8 @@ function replaceContainer(screen: Screen, state: ScreenState): void {
 
   for (const viewer of viewersOf(screen.id)) {
     if (!viewer.shown || viewer.shown === screen.container) continue;
+    const isLeaving = viewer.closeReason !== undefined;
+    if (isLeaving) continue;
     viewer.afterClosing = () => show(screen, viewer.player, viewer);
     holdCamera(viewer.player);
     closeShown(viewer);
@@ -183,9 +187,10 @@ function openContainer(
 }
 
 // The player keeps the open container when nobody else uses it and the title, theme and rows match.
+// One that is already closing cannot be kept.
 function takeOver(current: Viewer, screen: Screen): boolean {
   const { player, playerId, playerName, screen: from, shown } = current;
-  if (!shown || current.afterClosing || from.container !== shown) return false;
+  if (!shown || current.isClosing || from.container !== shown) return false;
   if (viewersOf(from.id).length !== 1) return false;
   if (viewersOf(screen.id).length > 0 || !screen.entity.isValid) return false;
   const state = readState(screen.entity);
@@ -220,15 +225,20 @@ function releaseCameraOnceShown(
 }
 
 function closeShown(viewer: Viewer): void {
+  if (viewer.isClosing) return;
+
   const { shown, player } = viewer;
-  const willReportClose = shown && player.isValid && shown.close(player) > 0;
-  if (willReportClose) return;
-  afterShownClosed(viewer, VirtualContainerCloseReason.ServerClosed);
+  if (shown && player.isValid && shown.close(player) > 0) {
+    viewer.isClosing = true;
+  } else {
+    afterShownClosed(viewer, VirtualContainerCloseReason.ServerClosed);
+  }
 }
 
 function afterShownClosed(viewer: Viewer, reason: ChestUICloseReason): void {
   const { afterClosing } = viewer;
   viewer.shown = undefined;
+  viewer.isClosing = false;
   viewer.afterClosing = undefined;
   if (afterClosing) afterClosing();
   else finish(viewer, viewer.closeReason ?? reason);
