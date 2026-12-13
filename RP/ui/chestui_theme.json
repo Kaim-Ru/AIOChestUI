@@ -221,18 +221,79 @@
     "$chestui_theme_tex_4|default": "textures/ui/chestui/default_4",
     "$chestui_theme_tex_5|default": "textures/ui/chestui/default_5",
     "$chestui_theme_tex_6|default": "textures/ui/chestui/default_6",
-    "property_bag": {
-      "#chestui_title": "$container_title",
-      "#chestui_name": "$chestui_theme_name"
-    },
-    "bindings": [
-      // The "_" in front keeps a title that starts with a digit from being read as a number.
+    "controls": [
       {
-        "binding_type": "view",
-        "source_property_name": "(((((('_' + #chestui_title) - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((('_' + #chestui_title) - '§') + '_'))",
-        "target_property_name": "#visible"
+        // Makes the theme only when the title names it, so themes that are not shown cost next to nothing. The second binding
+        // builds the name of one of the two properties below, and the game then takes that property's value.
+        "maker": {
+          "type": "stack_panel",
+          "size": ["100%", "100%"],
+          "collection_name": "chestui_shown_theme",
+          "factory": {
+            "name": "chestui_shown_theme_factory",
+            "control_ids": { "shown": "@chestui_theme.shown_theme" },
+            // What the factory makes sees no other variables from here.
+            "factory_variables": [
+              "$chestui_theme_title_color",
+              "$chestui_theme_inventory_color",
+              "$chestui_theme_close_color",
+              "$chestui_theme_show_title",
+              "$chestui_theme_show_inventory",
+              "$chestui_theme_tex_1",
+              "$chestui_theme_tex_2",
+              "$chestui_theme_tex_3",
+              "$chestui_theme_tex_4",
+              "$chestui_theme_tex_5",
+              "$chestui_theme_tex_6",
+              "$chestui_slot_0_x", "$chestui_slot_0_y", "$chestui_slot_1_x", "$chestui_slot_1_y", "$chestui_slot_2_x", "$chestui_slot_2_y",
+              "$chestui_slot_3_x", "$chestui_slot_3_y", "$chestui_slot_4_x", "$chestui_slot_4_y", "$chestui_slot_5_x", "$chestui_slot_5_y",
+              "$chestui_slot_6_x", "$chestui_slot_6_y", "$chestui_slot_7_x", "$chestui_slot_7_y", "$chestui_slot_8_x", "$chestui_slot_8_y",
+              "$chestui_slot_9_x", "$chestui_slot_9_y", "$chestui_slot_10_x", "$chestui_slot_10_y", "$chestui_slot_11_x", "$chestui_slot_11_y",
+              "$chestui_slot_12_x", "$chestui_slot_12_y", "$chestui_slot_13_x", "$chestui_slot_13_y", "$chestui_slot_14_x", "$chestui_slot_14_y",
+              "$chestui_slot_15_x", "$chestui_slot_15_y", "$chestui_slot_16_x", "$chestui_slot_16_y", "$chestui_slot_17_x", "$chestui_slot_17_y",
+              "$chestui_slot_18_x", "$chestui_slot_18_y", "$chestui_slot_19_x", "$chestui_slot_19_y", "$chestui_slot_20_x", "$chestui_slot_20_y",
+              "$chestui_slot_21_x", "$chestui_slot_21_y", "$chestui_slot_22_x", "$chestui_slot_22_y", "$chestui_slot_23_x", "$chestui_slot_23_y",
+              "$chestui_slot_24_x", "$chestui_slot_24_y", "$chestui_slot_25_x", "$chestui_slot_25_y", "$chestui_slot_26_x", "$chestui_slot_26_y",
+              "$chestui_slot_27_x", "$chestui_slot_27_y", "$chestui_slot_28_x", "$chestui_slot_28_y", "$chestui_slot_29_x", "$chestui_slot_29_y",
+              "$chestui_slot_30_x", "$chestui_slot_30_y", "$chestui_slot_31_x", "$chestui_slot_31_y", "$chestui_slot_32_x", "$chestui_slot_32_y",
+              "$chestui_slot_33_x", "$chestui_slot_33_y", "$chestui_slot_34_x", "$chestui_slot_34_y", "$chestui_slot_35_x", "$chestui_slot_35_y",
+              "$chestui_slot_36_x", "$chestui_slot_36_y", "$chestui_slot_37_x", "$chestui_slot_37_y", "$chestui_slot_38_x", "$chestui_slot_38_y",
+              "$chestui_slot_39_x", "$chestui_slot_39_y", "$chestui_slot_40_x", "$chestui_slot_40_y", "$chestui_slot_41_x", "$chestui_slot_41_y",
+              "$chestui_slot_42_x", "$chestui_slot_42_y", "$chestui_slot_43_x", "$chestui_slot_43_y", "$chestui_slot_44_x", "$chestui_slot_44_y",
+              "$chestui_slot_45_x", "$chestui_slot_45_y", "$chestui_slot_46_x", "$chestui_slot_46_y", "$chestui_slot_47_x", "$chestui_slot_47_y",
+              "$chestui_slot_48_x", "$chestui_slot_48_y", "$chestui_slot_49_x", "$chestui_slot_49_y", "$chestui_slot_50_x", "$chestui_slot_50_y",
+              "$chestui_slot_51_x", "$chestui_slot_51_y", "$chestui_slot_52_x", "$chestui_slot_52_y", "$chestui_slot_53_x", "$chestui_slot_53_y"
+            ]
+          },
+          "property_bag": {
+            "#chestui_title": "$container_title",
+            "#chestui_name": "$chestui_theme_name",
+            "#chestui_shown": false,
+            "#chestui_theme_true": ["shown"],
+            "#chestui_theme_false": [],
+            "#collection_length": 0
+          },
+          "bindings": [
+            // The "_" in front keeps a title that starts with a digit from being read as a number.
+            {
+              "binding_type": "view",
+              "source_property_name": "(((((('_' + #chestui_title) - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((('_' + #chestui_title) - '§') + '_'))",
+              "target_property_name": "#chestui_shown"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "('#chestui_theme_' + #chestui_shown)",
+              "target_property_name": "#collection_length"
+            }
+          ]
+        }
       }
-    ],
+    ]
+  },
+  // What a theme draws, made by the theme's maker.
+  "shown_theme": {
+    "type": "panel",
+    "size": ["100%", "100%"],
     "controls": [
       {
         "rows_1": {
@@ -309,33 +370,8 @@
           "$chestui_show_inventory": "$chestui_theme_show_inventory"
         }
       },
-      // Only the shown theme makes its slot places, so the slots, which are made later, find those and no other theme's.
-      {
-        "slot_places_maker": {
-          "type": "stack_panel",
-          "size": [0, 0],
-          "collection_name": "chestui_slot_places",
-          "factory": { "name": "chestui_slot_places_factory", "control_name": "chestui_theme.chestui_slot_places" },
-          "property_bag": {
-            "#chestui_title": "$container_title",
-            "#chestui_name": "$chestui_theme_name",
-            "#chestui_shown": false,
-            "#collection_length": 0
-          },
-          "bindings": [
-            {
-              "binding_type": "view",
-              "source_property_name": "(((((('_' + #chestui_title) - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((('_' + #chestui_title) - '§') + '_'))",
-              "target_property_name": "#chestui_shown"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#chestui_shown * 1)",
-              "target_property_name": "#collection_length"
-            }
-          ]
-        }
-      }
+      // The slots look for this control by its name when they are made, which is after the theme is.
+      { "chestui_slot_places@chestui_theme.chestui_slot_places": {} }
     ]
   },
   // How far each slot is from its usual place, as one text with '[<slot>x<2000 + x>y<2000 + y>]' for every slot.
