@@ -80,6 +80,7 @@ export interface ChestUICloseEvent {
  * A saved UI stays after its last viewer closes it and after the world closes; only a UI with an ID can be saved.
  * Making a ChestUI with the ID of a UI that is still there takes that one over:
  * its input slots keep what they hold, and everything the script does not set stays as it was.
+ * Only one ChestUI in a script can use an ID at a time, so making a second one throws until the first is removed.
  */
 export type ChestUIOptions =
   { id?: undefined; saved?: false } | { id: string; saved?: boolean };
