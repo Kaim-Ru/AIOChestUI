@@ -226,9 +226,10 @@
       "#chestui_name": "$chestui_theme_name"
     },
     "bindings": [
+      // The "_" in front keeps a title that starts with a digit from being read as a number.
       {
         "binding_type": "view",
-        "source_property_name": "(((((#chestui_title - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((#chestui_title - '§') + '_'))",
+        "source_property_name": "(((((('_' + #chestui_title) - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((('_' + #chestui_title) - '§') + '_'))",
         "target_property_name": "#visible"
       }
     ],
@@ -324,7 +325,7 @@
           "bindings": [
             {
               "binding_type": "view",
-              "source_property_name": "(((((#chestui_title - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((#chestui_title - '§') + '_'))",
+              "source_property_name": "(((((('_' + #chestui_title) - '§') + '_') - (('rcht' + #chestui_name) + 'r_')) + (('rcht' + #chestui_name) + 'r_')) = ((('_' + #chestui_title) - '§') + '_'))",
               "target_property_name": "#chestui_shown"
             },
             {
