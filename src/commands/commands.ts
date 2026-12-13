@@ -26,12 +26,72 @@ const PERMISSION_LEVEL = CommandPermissionLevel.GameDirectors;
 
 export function registerChestUICommands(): void {
   system.beforeEvents.startup.subscribe(({ customCommandRegistry }) => {
-    registerOpen(customCommandRegistry);
-    registerClose(customCommandRegistry);
     registerAdd(customCommandRegistry);
     registerRemove(customCommandRegistry);
+    registerOpen(customCommandRegistry);
+    registerClose(customCommandRegistry);
     registerIds(customCommandRegistry);
   });
+}
+
+function registerAdd(registry: CustomCommandRegistry): void {
+  registry.registerCommand(
+    {
+      name: "chestui:add",
+      description:
+        "Saves a ChestUI from JSON under an ID; saved keeps what the slots hold, shared makes one UI for everyone",
+      permissionLevel: PERMISSION_LEVEL,
+      mandatoryParameters: [
+        { name: "id", type: CustomCommandParamType.String },
+        { name: "json", type: CustomCommandParamType.String },
+      ],
+      optionalParameters: [
+        { name: "saved", type: CustomCommandParamType.Boolean },
+        { name: "shared", type: CustomCommandParamType.Boolean },
+      ],
+    },
+    (_origin, id: string, json: string, saved = false, shared = false) => {
+      if (shared && !saved) {
+        return failure(
+          "shared requires saved, since a UI for everyone has nobody to return its items to.",
+        );
+      }
+      let spec: ChestUISpec;
+      try {
+        assertUIId(id);
+        spec = parseSpec(json);
+      } catch (error) {
+        return failure(errorMessage(error));
+      }
+      if (findUIs(id).length > 0) {
+        return failure(
+          `A ChestUI with ID "${id}" already exists; remove it first.`,
+        );
+      }
+
+      system.run(() => saveUI(id, json, spec, saved, shared));
+      return success(`Saved "${id}".`);
+    },
+  );
+}
+
+function registerRemove(registry: CustomCommandRegistry): void {
+  registry.registerCommand(
+    {
+      name: "chestui:remove",
+      description: "Deletes a saved ChestUI and the copies players keep of it",
+      permissionLevel: PERMISSION_LEVEL,
+      mandatoryParameters: [
+        { name: "id", type: CustomCommandParamType.String },
+      ],
+    },
+    (_origin, id: string) => {
+      if (!isSaved(id)) return failure(`No saved ChestUI "${id}".`);
+
+      system.run(() => removeSaved(id));
+      return success(`Deleted "${id}".`);
+    },
+  );
 }
 
 function registerOpen(registry: CustomCommandRegistry): void {
@@ -91,66 +151,6 @@ function registerClose(registry: CustomCommandRegistry): void {
         }
       });
       return success(`Closed the ChestUI of ${players.length} player(s).`);
-    },
-  );
-}
-
-function registerAdd(registry: CustomCommandRegistry): void {
-  registry.registerCommand(
-    {
-      name: "chestui:add",
-      description:
-        "Saves a ChestUI from JSON under an ID; saved keeps what the slots hold, shared makes one UI for everyone",
-      permissionLevel: PERMISSION_LEVEL,
-      mandatoryParameters: [
-        { name: "id", type: CustomCommandParamType.String },
-        { name: "json", type: CustomCommandParamType.String },
-      ],
-      optionalParameters: [
-        { name: "saved", type: CustomCommandParamType.Boolean },
-        { name: "shared", type: CustomCommandParamType.Boolean },
-      ],
-    },
-    (_origin, id: string, json: string, saved = false, shared = false) => {
-      if (shared && !saved) {
-        return failure(
-          "shared requires saved, since a UI for everyone has nobody to return its items to.",
-        );
-      }
-      let spec: ChestUISpec;
-      try {
-        assertUIId(id);
-        spec = parseSpec(json);
-      } catch (error) {
-        return failure(errorMessage(error));
-      }
-      if (findUIs(id).length > 0) {
-        return failure(
-          `A ChestUI with ID "${id}" already exists; remove it first.`,
-        );
-      }
-
-      system.run(() => saveUI(id, json, spec, saved, shared));
-      return success(`Saved "${id}".`);
-    },
-  );
-}
-
-function registerRemove(registry: CustomCommandRegistry): void {
-  registry.registerCommand(
-    {
-      name: "chestui:remove",
-      description: "Deletes a saved ChestUI and the copies players keep of it",
-      permissionLevel: PERMISSION_LEVEL,
-      mandatoryParameters: [
-        { name: "id", type: CustomCommandParamType.String },
-      ],
-    },
-    (_origin, id: string) => {
-      if (!isSaved(id)) return failure(`No saved ChestUI "${id}".`);
-
-      system.run(() => removeSaved(id));
-      return success(`Deleted "${id}".`);
     },
   );
 }
