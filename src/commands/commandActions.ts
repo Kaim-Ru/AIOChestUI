@@ -1,4 +1,4 @@
-import { Entity, ItemStack, Player, world } from "@minecraft/server";
+import { Entity, ItemStack, Player } from "@minecraft/server";
 import { ChestUI, ChestUIClickEvent, ChestUIInputEvent } from "../chestui";
 import { openFor } from "../host/viewers";
 import {
@@ -21,17 +21,15 @@ import {
 } from "../shared/uiEntityOperations";
 import { newUIId } from "../shared/uiId";
 import { runCommandsAs } from "./playerCommands";
+import { ItemDefinition, UIDefinition } from "./parseUIDefinition";
 import {
-  ItemDefinition,
-  parseUIDefinition,
-  UIDefinition,
-} from "./parseUIDefinition";
+  deleteDefinition,
+  readDefinition,
+  writeDefinition,
+} from "./savedDefinitions";
 
 // UIs made from command JSON. The JSON gives the commands they run, and the UI entity says how they look,
 // so what commands change on a saved entity stays.
-
-// The JSON of a saved UI.
-const DEFINITION_PREFIX = "chestui:spec:";
 
 const commandUIs = new Map<string, ChestUI>();
 
@@ -44,17 +42,6 @@ export function savedIds(): string[] {
     .map(uiIdOf)
     .filter((id) => id !== undefined)
     .sort();
-}
-
-function savedDefinition(id: string): UIDefinition | undefined {
-  const json = world.getDynamicProperty(DEFINITION_PREFIX + id);
-  if (typeof json !== "string") return undefined;
-  try {
-    return parseUIDefinition(json);
-  } catch (error) {
-    console.warn(`[ChestUI] The saved JSON of "${id}" is invalid: ${error}`);
-    return undefined;
-  }
 }
 
 export function openJson(players: Player[], definition: UIDefinition): void {
@@ -71,7 +58,7 @@ export function openJson(players: Player[], definition: UIDefinition): void {
 export function openId(players: Player[], id: string): void {
   const entity = findUIEntity(id);
   if (!entity) throw new Error(`No ChestUI with ID "${id}".`);
-  const definition = savedDefinition(id);
+  const definition = readDefinition(id);
 
   for (const player of players) {
     if (!player.isValid) continue;
@@ -134,7 +121,7 @@ export function saveUI(
     writeShared(entity, shared);
     writeKeepsCopies(entity, saved && !shared);
     draw(uiOf(entity, id, definition), definition, items);
-    world.setDynamicProperty(DEFINITION_PREFIX + id, json);
+    writeDefinition(id, json);
   });
 }
 
@@ -143,7 +130,7 @@ export function removeSaved(id: string): void {
   const entity = findSavedUIEntity(id);
   if (entity) removeUI(entity);
   for (const copy of findCopies(id)) removeUI(copy);
-  world.setDynamicProperty(DEFINITION_PREFIX + id, undefined);
+  deleteDefinition(id);
 }
 
 function removeUI(entity: Entity): void {
