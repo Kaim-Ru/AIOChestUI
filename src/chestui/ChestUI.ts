@@ -26,13 +26,14 @@ import {
   clearViewers,
   findOrCreateUI,
   hasViewers,
+  isViewer,
   KeyDefinition,
   newUIId,
   readInputItems,
-  SAVED_TAG,
+  readSlotItem,
   takeInputItems,
-  viewerTag,
   writeLayout,
+  writeSaved,
   writeSlots,
   writeTheme,
   writeTitle,
@@ -340,7 +341,8 @@ export class ChestUI<
 
   /** Whether `player` has this screen open now. */
   isOpenFor(player: Player): boolean {
-    return this.entity?.hasTag(viewerTag(player.name)) ?? false;
+    const { entity } = this;
+    return entity ? isViewer(entity, player.name) : false;
   }
 
   /** Returns what the input slots hold, by slot; with `key`, only that key's slots. */
@@ -372,8 +374,7 @@ export class ChestUI<
       return;
     }
 
-    if (this.saved) entity.addTag(SAVED_TAG);
-    else entity.removeTag(SAVED_TAG);
+    writeSaved(entity, this.saved);
     // Left from before the world closed or the scripts reloaded, which closes every screen.
     clearViewers(entity);
 
@@ -480,7 +481,7 @@ export class ChestUI<
     const key = keyAt(this.rows, slot);
 
     const { entity } = this;
-    const item = entity && inventoryOf(entity).getItem(slot);
+    const item = entity && readSlotItem(entity, slot);
     const event: ChestUIInputEvent = { ui: this, player, key, slot, item };
     this.keyInputHandlers.get(key)?.(event);
     this.inputHandler?.(event);

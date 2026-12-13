@@ -1,19 +1,21 @@
 import { Entity, ItemStack, Player, world } from "@minecraft/server";
 import { ChestUI, ChestUIClickEvent, ChestUIInputEvent } from "../chestui";
 import { openFor } from "../host/viewers";
-import { inventoryOf } from "../shared/compat";
-import { MAX_SLOTS } from "../shared/grid";
 import {
+  copyLook,
+  findCopies,
   findOrCreateUI,
   findUIs,
-  isLookTag,
+  isCopy,
+  markAsCopy,
   newUIId,
-  readTitle,
-  SAVED_TAG,
-  tagValue,
-  UI_ENTITY,
+  readKeepsCopies,
+  readSaved,
+  readShared,
   uiIdOf,
-  writeTitle,
+  writeKeepsCopies,
+  writeSaved,
+  writeShared,
 } from "../shared/store";
 import { runCommandsAs } from "./playerCommands";
 import { ChestUISpec, createItem, parseSpec } from "./spec";
@@ -23,34 +25,16 @@ import { ChestUISpec, createItem, parseSpec } from "./spec";
 
 // The JSON of a saved UI.
 const SPEC_PREFIX = "chestui:spec:";
-// One UI for everyone; without this tag a saved UI gives each player a copy.
-const SHARED_TAG = "chestui:shared";
-// With this tag the copies are saved too.
-const KEEP_COPIES_TAG = "chestui:keepcopies";
-const COPY_PREFIX = "chestui:copyof:";
-const OWNER_PREFIX = "chestui:owner:";
 
 const commandUIs = new Map<string, ChestUI>();
 
-const copyOf = (entity: Entity): string | undefined =>
-  tagValue(entity, COPY_PREFIX);
-
-const copiesOf = (id: string, playerName?: string): Entity[] =>
-  world.getDimension("overworld").getEntities({
-    type: UI_ENTITY,
-    tags: playerName
-      ? [COPY_PREFIX + id, OWNER_PREFIX + playerName]
-      : [COPY_PREFIX + id],
-  });
-
-const savedUIs = (id: string): Entity[] =>
-  findUIs(id).filter((entity) => entity.hasTag(SAVED_TAG));
+const savedUIs = (id: string): Entity[] => findUIs(id).filter(readSaved);
 
 export const isSaved = (id: string): boolean => savedUIs(id).length > 0;
 
 export function savedIds(): string[] {
   return findUIs()
-    .filter((entity) => entity.hasTag(SAVED_TAG) && !copyOf(entity))
+    .filter((entity) => readSaved(entity) && !isCopy(entity))
     .map(uiIdOf)
     .filter((id) => id !== undefined)
     .sort();
@@ -87,7 +71,7 @@ export function openId(players: Player[], id: string): void {
     if (!player.isValid) continue;
     // Without JSON the UI belongs to a script, which handles what happens in it.
     if (!spec) openFor(entity, player);
-    else if (entity.hasTag(SHARED_TAG)) uiOf(entity, id, spec).show(player);
+    else if (readShared(entity)) uiOf(entity, id, spec).show(player);
     else openOwnCopy(entity, id, spec, player);
   }
 }
@@ -98,8 +82,8 @@ function openOwnCopy(
   spec: ChestUISpec,
   player: Player,
 ): void {
-  const keepsCopies = from.hasTag(KEEP_COPIES_TAG);
-  const kept = keepsCopies ? copiesOf(id, player.name)[0] : undefined;
+  const keepsCopies = readKeepsCopies(from);
+  const kept = keepsCopies ? findCopies(id, player.name)[0] : undefined;
   const keptId = kept && uiIdOf(kept);
   if (kept && keptId) uiOf(kept, keptId, spec).show(player);
   else openNewCopy(from, id, spec, player, keepsCopies);
@@ -120,24 +104,10 @@ function openNewCopy(
     }
 
     copyLook(from, copy);
-    copy.addTag(COPY_PREFIX + id);
-    if (saved) {
-      copy.addTag(SAVED_TAG);
-      copy.addTag(OWNER_PREFIX + player.name);
-    }
+    markAsCopy(copy, id, saved ? player.name : undefined);
+    writeSaved(copy, saved);
     uiOf(copy, copyId, spec).show(player);
   });
-}
-
-function copyLook(from: Entity, to: Entity): void {
-  writeTitle(to, readTitle(from));
-  for (const tag of from.getTags().filter(isLookTag)) to.addTag(tag);
-
-  const source = inventoryOf(from);
-  const target = inventoryOf(to);
-  for (let slot = 0; slot < MAX_SLOTS; slot++) {
-    target.setItem(slot, source.getItem(slot));
-  }
 }
 
 export function saveUI(
@@ -153,10 +123,10 @@ export function saveUI(
   commandUIs.delete(id);
 
   findOrCreateUI(id, (entity) => {
-    // The definition is always kept; KEEP_COPIES_TAG keeps each player's copy too.
-    entity.addTag(SAVED_TAG);
-    if (shared) entity.addTag(SHARED_TAG);
-    else if (saved) entity.addTag(KEEP_COPIES_TAG);
+    // The definition is always kept; `saved` is about what players put in.
+    writeSaved(entity, true);
+    writeShared(entity, shared);
+    writeKeepsCopies(entity, saved && !shared);
     draw(uiOf(entity, id, spec), spec, items);
     world.setDynamicProperty(SPEC_PREFIX + id, json);
   });
@@ -164,7 +134,7 @@ export function saveUI(
 
 /** Removes a saved UI with the copies players have of it. */
 export function removeSaved(id: string): void {
-  for (const entity of [...savedUIs(id), ...copiesOf(id)]) removeUI(entity);
+  for (const entity of [...savedUIs(id), ...findCopies(id)]) removeUI(entity);
   world.setDynamicProperty(SPEC_PREFIX + id, undefined);
 }
 
@@ -185,7 +155,7 @@ function uiOf(entity: Entity, id: string, spec: ChestUISpec): ChestUI {
   const known = commandUIs.get(id);
   if (known) return known;
 
-  const saved = entity.hasTag(SAVED_TAG);
+  const saved = readSaved(entity);
   const ui = new ChestUI(spec.layout, { id, saved });
   runCommandsOf(ui, spec, saved);
   commandUIs.set(id, ui);

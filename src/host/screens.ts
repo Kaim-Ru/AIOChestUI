@@ -1,9 +1,9 @@
 import { Entity, ItemStack, system, VirtualContainer } from "@minecraft/server";
-import { inventoryOf } from "../shared/compat";
 import { COLUMNS } from "../shared/grid";
 import {
   readRows,
   readSlotFlags,
+  readSlotItems,
   readTheme,
   readTitle,
   SlotFlags,
@@ -76,15 +76,12 @@ export function readState(entity: Entity): ScreenState | undefined {
   const rows = readRows(entity);
   if (!rows) return undefined;
 
-  const inventory = inventoryOf(entity);
   return {
     title: readTitle(entity),
     theme: readTheme(entity),
     rows,
     flags: readSlotFlags(entity),
-    items: Array.from({ length: rows * COLUMNS }, (_, slot) =>
-      inventory.getItem(slot),
-    ),
+    items: readSlotItems(entity, rows * COLUMNS),
   };
 }
 

@@ -1,5 +1,5 @@
 import { ItemStack, Player, system, VirtualContainer } from "@minecraft/server";
-import { inventoryOf } from "../shared/compat";
+import { writeSlotItem } from "../shared/store";
 import { sameItem } from "./displayItem";
 import { emit } from "./messages";
 import { ownerOf, RenderedSlot, Screen } from "./screens";
@@ -27,7 +27,7 @@ export function handleSlotChanged(
 
   if (rendered.flags.input) {
     if (sameItem(item, rendered.item)) return;
-    inventoryOf(screen.entity).setItem(slot, item);
+    writeSlotItem(screen.entity, slot, item);
     screen.rendered[slot] = { ...rendered, item, shown: item };
     emit({ type: "input", ui: screen.id, player: player.id, slot });
     return;

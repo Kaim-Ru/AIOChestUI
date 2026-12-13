@@ -5,11 +5,18 @@ import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { DEFAULT_THEME, isTheme } from "./theme";
 
 // Every ChestUI is a chestui:ui entity: its name is the title, its inventory holds the slots and its tags the rest.
-export const UI_ENTITY = "chestui:ui";
+// Only this module reads and writes them.
+const UI_ENTITY = "chestui:ui";
 // The host keeps this chunk loaded with a ticking area.
 export const STORE_LOCATION = { x: 8, y: 310, z: 8 };
 // Kept when the world closes; the other UI entities are removed when they load again.
-export const SAVED_TAG = "chestui:saved";
+const SAVED_TAG = "chestui:saved";
+// One UI for everyone; without this tag a UI saved by a command gives each player a copy.
+const SHARED_TAG = "chestui:shared";
+// With this tag the copies are saved too.
+const KEEP_COPIES_TAG = "chestui:keepcopies";
+const COPY_PREFIX = "chestui:copyof:";
+const OWNER_PREFIX = "chestui:owner:";
 const ID_PREFIX = "chestui:id:";
 const THEME_PREFIX = "chestui:theme:";
 const ROWS_PREFIX = "chestui:rows:";
@@ -63,20 +70,8 @@ export function assertUIId(id: string): void {
   }
 }
 
-export const idTag = (id: string): string => ID_PREFIX + id;
-export const viewerTag = (playerName: string): string =>
-  VIEWER_PREFIX + playerName;
-export const clearViewers = (entity: Entity): void =>
-  removeTags(entity, VIEWER_PREFIX);
-export const hasViewers = (entity: Entity): boolean =>
-  entity.getTags().some((tag) => tag.startsWith(VIEWER_PREFIX));
-
-export function tagValue(entity: Entity, prefix: string): string | undefined {
-  return entity
-    .getTags()
-    .find((tag) => tag.startsWith(prefix))
-    ?.slice(prefix.length);
-}
+export const isUIEntity = (entity: Entity): boolean =>
+  entity.typeId === UI_ENTITY;
 
 export const uiIdOf = (entity: Entity): string | undefined =>
   tagValue(entity, ID_PREFIX);
@@ -96,7 +91,7 @@ function whenStoreReady(run: () => void): void {
 
 function createUIEntity(id: string): Entity {
   const entity = spawnEntity(UI_ENTITY, STORE_LOCATION);
-  entity.addTag(idTag(id));
+  entity.addTag(ID_PREFIX + id);
   return entity;
 }
 
@@ -109,10 +104,27 @@ export function findOrCreateUI(
 }
 
 export function findUIs(id?: string): Entity[] {
-  return world.getDimension("overworld").getEntities({
-    type: UI_ENTITY,
-    tags: id === undefined ? undefined : [idTag(id)],
-  });
+  return queryUIs(id === undefined ? undefined : [ID_PREFIX + id]);
+}
+
+/** The copies players have of the UI with `id`, or only those saved for `ownerName`. */
+export function findCopies(id: string, ownerName?: string): Entity[] {
+  return queryUIs(
+    ownerName
+      ? [COPY_PREFIX + id, OWNER_PREFIX + ownerName]
+      : [COPY_PREFIX + id],
+  );
+}
+
+function queryUIs(tags?: string[]): Entity[] {
+  return world.getDimension("overworld").getEntities({ type: UI_ENTITY, tags });
+}
+
+function tagValue(entity: Entity, prefix: string): string | undefined {
+  return entity
+    .getTags()
+    .find((tag) => tag.startsWith(prefix))
+    ?.slice(prefix.length);
 }
 
 function removeTags(entity: Entity, prefix: string): void {
@@ -126,8 +138,84 @@ function setTagValue(entity: Entity, prefix: string, value: string): void {
   entity.addTag(prefix + value);
 }
 
-/** Whether `tag` describes the look of the UI: its theme, layout or a slot. */
-export const isLookTag = (tag: string): boolean =>
+function writeFlag(entity: Entity, tag: string, value: boolean): void {
+  if (value) {
+    entity.addTag(tag);
+  } else {
+    entity.removeTag(tag);
+  }
+}
+
+export function readSaved(entity: Entity): boolean {
+  return entity.hasTag(SAVED_TAG);
+}
+
+export function writeSaved(entity: Entity, saved: boolean): void {
+  writeFlag(entity, SAVED_TAG, saved);
+}
+
+export function readShared(entity: Entity): boolean {
+  return entity.hasTag(SHARED_TAG);
+}
+
+export function writeShared(entity: Entity, shared: boolean): void {
+  writeFlag(entity, SHARED_TAG, shared);
+}
+
+export function readKeepsCopies(entity: Entity): boolean {
+  return entity.hasTag(KEEP_COPIES_TAG);
+}
+
+export function writeKeepsCopies(entity: Entity, keepsCopies: boolean): void {
+  writeFlag(entity, KEEP_COPIES_TAG, keepsCopies);
+}
+
+export function isCopy(entity: Entity): boolean {
+  return tagValue(entity, COPY_PREFIX) !== undefined;
+}
+
+/** Makes {@link findCopies} find `entity`. */
+export function markAsCopy(
+  entity: Entity,
+  id: string,
+  ownerName?: string,
+): void {
+  entity.addTag(COPY_PREFIX + id);
+  if (ownerName) entity.addTag(OWNER_PREFIX + ownerName);
+}
+
+export function addViewer(entity: Entity, playerName: string): void {
+  entity.addTag(VIEWER_PREFIX + playerName);
+}
+
+export function removeViewer(entity: Entity, playerName: string): void {
+  entity.removeTag(VIEWER_PREFIX + playerName);
+}
+
+export function clearViewers(entity: Entity): void {
+  removeTags(entity, VIEWER_PREFIX);
+}
+
+export function isViewer(entity: Entity, playerName: string): boolean {
+  return entity.hasTag(VIEWER_PREFIX + playerName);
+}
+
+export function hasViewers(entity: Entity): boolean {
+  return tagValue(entity, VIEWER_PREFIX) !== undefined;
+}
+
+/** Copies the title, theme, layout and slots of `from`. */
+export function copyLook(from: Entity, to: Entity): void {
+  writeTitle(to, readTitle(from));
+  for (const tag of from.getTags().filter(isLookTag)) to.addTag(tag);
+
+  const inventory = inventoryOf(to);
+  readSlotItems(from, MAX_SLOTS).forEach((item, slot) =>
+    inventory.setItem(slot, item),
+  );
+}
+
+const isLookTag = (tag: string): boolean =>
   tag.startsWith(THEME_PREFIX) ||
   tag.startsWith(ROWS_PREFIX) ||
   tag.startsWith(LAYOUT_PREFIX) ||
@@ -280,6 +368,30 @@ export function writeSlots(
     writeSlotTags(entity, slot, options);
     inventoryOf(entity).setItem(slot, item?.clone());
   }
+}
+
+export function readSlotItem(
+  entity: Entity,
+  slot: number,
+): ItemStack | undefined {
+  return inventoryOf(entity).getItem(slot);
+}
+
+/** What the first `count` slots hold. */
+export function readSlotItems(
+  entity: Entity,
+  count: number,
+): (ItemStack | undefined)[] {
+  const inventory = inventoryOf(entity);
+  return Array.from({ length: count }, (_, slot) => inventory.getItem(slot));
+}
+
+export function writeSlotItem(
+  entity: Entity,
+  slot: number,
+  item: ItemStack | undefined,
+): void {
+  inventoryOf(entity).setItem(slot, item);
 }
 
 /** What the input slots among `slots` hold, by slot. */

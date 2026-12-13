@@ -1,5 +1,5 @@
 import { EntityInitializationCause, world } from "@minecraft/server";
-import { SAVED_TAG, STORE_LOCATION, UI_ENTITY } from "../shared/store";
+import { isUIEntity, readSaved, STORE_LOCATION } from "../shared/store";
 
 const AREA_ID = "chestui:store";
 
@@ -22,6 +22,6 @@ world.afterEvents.worldLoad.subscribe(() => {
 // Scripts make their ChestUIs again on every load, so only saved UI entities outlive the session.
 world.afterEvents.entitySpawn.subscribe(({ entity, cause }) => {
   if (cause !== EntityInitializationCause.Loaded) return;
-  if (entity.typeId !== UI_ENTITY || entity.hasTag(SAVED_TAG)) return;
+  if (!isUIEntity(entity) || readSaved(entity)) return;
   entity.remove();
 });

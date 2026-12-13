@@ -9,7 +9,7 @@ import {
 } from "@minecraft/server";
 import { ChestUICloseReason } from "../shared/bus";
 import { COLUMNS } from "../shared/grid";
-import { viewerTag } from "../shared/store";
+import { addViewer, removeViewer } from "../shared/store";
 import { holdCamera, isCameraHeld, releaseCamera } from "./camera";
 import { emit } from "./messages";
 import {
@@ -200,7 +200,7 @@ function takeOver(current: Viewer, screen: Screen): boolean {
 function attach(viewer: Viewer, container: VirtualContainer): void {
   viewer.shown = container;
   viewers.set(viewer.playerId, viewer);
-  viewer.screen.entity.addTag(viewerTag(viewer.playerName));
+  addViewer(viewer.screen.entity, viewer.playerName);
   if (isCameraHeld(viewer.playerId)) releaseCameraOnceShown(viewer, container);
 }
 
@@ -244,6 +244,6 @@ function finish(
 
   viewers.delete(playerId);
   if (!keepCamera) releaseCamera(playerId);
-  if (screen.entity.isValid) screen.entity.removeTag(viewerTag(playerName));
+  if (screen.entity.isValid) removeViewer(screen.entity, playerName);
   emit({ type: "close", ui: screen.id, player: playerId, reason });
 }
