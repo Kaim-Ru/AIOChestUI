@@ -19,7 +19,11 @@ import {
   saveUI,
 } from "./commandActions";
 import { errorMessage } from "./jsonValues";
-import { assertItems, ChestUISpec, parseSpec } from "./spec";
+import {
+  assertItems,
+  parseUIDefinition,
+  UIDefinition,
+} from "./parseUIDefinition";
 
 // Commands may only read the world, so they check and report now and make their changes on the next tick.
 
@@ -57,11 +61,11 @@ function registerAdd(registry: CustomCommandRegistry): void {
           "shared requires saved, since a UI for everyone has nobody to return its items to.",
         );
       }
-      let spec: ChestUISpec;
+      let definition: UIDefinition;
       try {
         assertUIId(id);
-        spec = parseSpec(json);
-        assertItems(spec);
+        definition = parseUIDefinition(json);
+        assertItems(definition);
       } catch (error) {
         return failure(errorMessage(error));
       }
@@ -71,7 +75,7 @@ function registerAdd(registry: CustomCommandRegistry): void {
         );
       }
 
-      system.run(() => saveUI(id, json, spec, saved, shared));
+      system.run(() => saveUI(id, json, definition, saved, shared));
       return success(`Saved "${id}".`);
     },
   );
@@ -118,15 +122,15 @@ function registerOpen(registry: CustomCommandRegistry): void {
 }
 
 function openFromJson(players: Player[], json: string): CustomCommandResult {
-  let spec: ChestUISpec;
+  let definition: UIDefinition;
   try {
-    spec = parseSpec(json);
-    assertItems(spec);
+    definition = parseUIDefinition(json);
+    assertItems(definition);
   } catch (error) {
     return failure(errorMessage(error));
   }
 
-  system.run(() => openJson(players, spec));
+  system.run(() => openJson(players, definition));
   return success(`Opened a ChestUI for ${players.length} player(s).`);
 }
 

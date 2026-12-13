@@ -18,7 +18,7 @@ import {
   readStrings,
 } from "./jsonValues";
 
-export interface ItemSpec {
+export interface ItemDefinition {
   item: string;
   amount: number;
   name?: string;
@@ -46,17 +46,17 @@ export interface ItemSpec {
  * ```
  * Commands run as the player and may use {player} {key} {slot} {item} {amount} {reason}.
  */
-export interface ChestUISpec {
+export interface UIDefinition {
   title: string;
   theme: string;
   layout: string[];
-  items: Map<string, ItemSpec>;
+  items: Map<string, ItemDefinition>;
   onInput: string[];
   onClose: string[];
   returnInputs: boolean;
 }
 
-export function parseSpec(text: string): ChestUISpec {
+export function parseUIDefinition(text: string): UIDefinition {
   const json = parseJson(text);
   if (!isObject(json)) throw new Error("The definition must be a JSON object.");
 
@@ -80,10 +80,10 @@ export function parseSpec(text: string): ChestUISpec {
 
 /**
  * Checks that the items exist and stack up to their amounts.
- * Not part of {@link parseSpec}, so a saved UI still opens after the add-on of one of its items is gone.
+ * Not part of {@link parseUIDefinition}, so a saved UI still opens after the add-on of one of its items is gone.
  */
-export function assertItems(spec: ChestUISpec): void {
-  for (const [key, { item, amount }] of spec.items) {
+export function assertItems(definition: UIDefinition): void {
+  for (const [key, { item, amount }] of definition.items) {
     withPath(`items.${key}`, () => {
       const { maxAmount } = new ItemStack(item);
       if (amount > maxAmount) {
@@ -120,7 +120,7 @@ function parseLayout(value: unknown): string[] {
   return rows;
 }
 
-function parseItems(value: unknown): Map<string, ItemSpec> {
+function parseItems(value: unknown): Map<string, ItemDefinition> {
   if (value === undefined) return new Map();
   if (!isObject(value)) {
     throw new Error("items must be an object of key: item.");
@@ -133,7 +133,7 @@ function parseItems(value: unknown): Map<string, ItemSpec> {
   );
 }
 
-function parseItem(value: unknown, path: string): ItemSpec {
+function parseItem(value: unknown, path: string): ItemDefinition {
   const json = typeof value === "string" ? { item: value } : value;
   if (!isObject(json)) {
     throw new Error(`${path} must be an item ID or an object.`);
@@ -154,7 +154,7 @@ function parseItem(value: unknown, path: string): ItemSpec {
 function parseLook(
   json: Record<string, unknown>,
   path: string,
-): Pick<ItemSpec, "options" | "lore"> {
+): Pick<ItemDefinition, "options" | "lore"> {
   const input = readOptionalBoolean(json.input, `${path}.input`) ?? false;
   if (input && (json.commands !== undefined || json.close !== undefined)) {
     throw new Error(`${path}: an input slot has no commands or close.`);
