@@ -91,7 +91,7 @@ const storeReady = new Promise<void>((resolve) => {
 });
 
 function whenStoreReady(run: () => void): void {
-  void storeReady.then(() => system.run(run));
+  storeReady.then(() => system.run(run));
 }
 
 function createUIEntity(id: string): Entity {
@@ -100,19 +100,12 @@ function createUIEntity(id: string): Entity {
   return entity;
 }
 
-export function spawnUIEntity(
+/** Hands over the UI entity with `id`, made when there is none yet. */
+export function findOrCreateUI(
   id: string,
-  spawned: (entity: Entity) => void,
+  found: (entity: Entity) => void,
 ): void {
-  whenStoreReady(() => spawned(createUIEntity(id)));
-}
-
-/** Hands over the UI entity with `id`, which is made only when there is none yet. */
-export function claimUIEntity(
-  id: string,
-  claimed: (entity: Entity) => void,
-): void {
-  whenStoreReady(() => claimed(findUIs(id)[0] ?? createUIEntity(id)));
+  whenStoreReady(() => found(findUIs(id)[0] ?? createUIEntity(id)));
 }
 
 export function findUIs(id?: string): Entity[] {

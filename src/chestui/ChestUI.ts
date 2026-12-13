@@ -23,8 +23,8 @@ import {
 } from "../shared/slotOptions";
 import {
   assertUIId,
-  claimUIEntity,
   clearViewers,
+  findOrCreateUI,
   hasViewers,
   KeyDefinition,
   newUIId,
@@ -173,7 +173,7 @@ export class ChestUI<
     this.id = id ?? newUIId();
 
     dispatchers.set(this.id, (message) => this.dispatch(message));
-    claimUIEntity(this.id, (entity) => this.assignEntity(entity));
+    findOrCreateUI(this.id, (entity) => this.assignEntity(entity));
     if (isSingleLayout(layouts)) this.setRows(layouts);
   }
 

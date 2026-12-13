@@ -4,12 +4,12 @@ import { openFor } from "../host/viewers";
 import { inventoryOf } from "../shared/compat";
 import { MAX_SLOTS } from "../shared/grid";
 import {
+  findOrCreateUI,
   findUIs,
   isLookTag,
   newUIId,
   readTitle,
   SAVED_TAG,
-  spawnUIEntity,
   tagValue,
   UI_ENTITY,
   uiIdOf,
@@ -113,7 +113,7 @@ function openNewCopy(
   saved: boolean,
 ): void {
   const copyId = newUIId();
-  spawnUIEntity(copyId, (copy) => {
+  findOrCreateUI(copyId, (copy) => {
     if (!player.isValid || !from.isValid) {
       copy.remove();
       return;
@@ -152,7 +152,7 @@ export function saveUI(
   commandUIs.get(id)?.dispose();
   commandUIs.delete(id);
 
-  spawnUIEntity(id, (entity) => {
+  findOrCreateUI(id, (entity) => {
     // The definition is always kept; KEEP_COPIES_TAG keeps each player's copy too.
     entity.addTag(SAVED_TAG);
     if (shared) entity.addTag(SHARED_TAG);
