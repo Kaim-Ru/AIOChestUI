@@ -14,6 +14,10 @@
   <img src="./.github/example_pages.png" height="240" alt="Pages example">
 </p>
 
+<p align="center">
+  These come from <a href="https://github.com/Kaim-Ru/AIOChestUI-Examples">AIOChestUI-Examples</a>, which has the code of each one.
+</p>
+
 ## Install
 
 Download `AIOChestUI_v*.mcaddon` from [Releases](../../releases) and open it, then add both packs to your world.
