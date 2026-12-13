@@ -30,7 +30,7 @@ export function registerChestUICommands(): void {
     registerClose(customCommandRegistry);
     registerAdd(customCommandRegistry);
     registerRemove(customCommandRegistry);
-    registerList(customCommandRegistry);
+    registerIds(customCommandRegistry);
   });
 }
 
@@ -155,11 +155,11 @@ function registerRemove(registry: CustomCommandRegistry): void {
   );
 }
 
-function registerList(registry: CustomCommandRegistry): void {
+function registerIds(registry: CustomCommandRegistry): void {
   registry.registerCommand(
     {
-      name: "chestui:list",
-      description: "Lists the saved ChestUIs",
+      name: "chestui:ids",
+      description: "Lists the IDs of the saved ChestUIs",
       permissionLevel: PERMISSION_LEVEL,
     },
     () => {
