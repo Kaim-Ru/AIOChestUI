@@ -1,6 +1,5 @@
 // Turns slot changes into clicks and inputs, and makes the clicks that scripts ask for.
 import { ItemStack, Player, system, VirtualContainer } from "@minecraft/server";
-import { sameItem } from "../shared/displayItem";
 import { writeSlotItem } from "../shared/uiEntityOperations";
 import { emit } from "./messages";
 import { ownerOf, RenderedSlot, Screen } from "./screens";
@@ -9,13 +8,7 @@ import { viewerOf } from "./viewers";
 // Long enough for the empty slot to be seen.
 const PRESS_TICKS = 2;
 
-// Slots emptied by a script click, so their change is not taken for a player's click.
-const pressedSlots = new Set<string>();
-
-const slotName = (screen: Screen, slot: number): string =>
-  `${screen.id}|${slot}`;
-
-/** Call when the game reports that `player` changed a slot of `container`. */
+/** Call when the game reports that `player` changed a slot of `container`; changes made by scripts are not reported. */
 export function handleSlotChanged(
   player: Player,
   container: VirtualContainer,
@@ -27,7 +20,6 @@ export function handleSlotChanged(
   if (!screen || !rendered || !screen.entity.isValid) return;
 
   if (rendered.flags.input) {
-    if (sameItem(item, rendered.item)) return;
     writeSlotItem(screen.entity, slot, item);
     screen.rendered[slot] = { ...rendered, item, shown: item };
     emit({ type: "input", ui: screen.id, player: player.id, slot });
@@ -35,8 +27,6 @@ export function handleSlotChanged(
   }
 
   // The RP turns every click on a display slot into a drop, so any change there is a click.
-  if (sameItem(item, rendered.shown)) return;
-  if (pressedSlots.has(slotName(screen, slot))) return;
   container.setItem(slot, rendered.shown);
   click(screen, player, slot);
 }
@@ -58,13 +48,8 @@ function emptyForAMoment(
   container: VirtualContainer,
   slot: number,
 ): void {
-  const name = slotName(screen, slot);
-  if (pressedSlots.has(name)) return;
-
-  pressedSlots.add(name);
   container.setItem(slot, undefined);
   system.runTimeout(() => {
-    pressedSlots.delete(name);
     if (screen.container === container) {
       container.setItem(slot, screen.rendered[slot]?.shown);
     }
