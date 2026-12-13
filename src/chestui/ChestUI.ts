@@ -95,8 +95,9 @@ function splitOptionsAndHandler(
   optionsOrHandler: SlotOptions | ClickHandler | undefined,
   handler: ClickHandler | InputHandler | undefined,
 ) {
-  if (typeof optionsOrHandler === "function")
+  if (typeof optionsOrHandler === "function") {
     return { options: {}, handler: optionsOrHandler };
+  }
   return { options: optionsOrHandler ?? {}, handler };
 }
 
@@ -293,10 +294,11 @@ export class ChestUI<
   /** Shows the screen; the player's current ChestUI screen is reused when the title, theme and rows match. */
   show(player: Player): this {
     this.assertAlive();
-    if (!this.rows)
+    if (!this.rows) {
       throw new Error(
         "Choose a layout with layout() before showing the ChestUI.",
       );
+    }
     this.shownPlayerIdsNotYetClosed.add(player.id);
     if (this.assignedEntity) this.requestOpen(player.id);
     return this;
@@ -387,10 +389,11 @@ export class ChestUI<
   }
 
   private reportClosedBeforeOpening(player?: Player): void {
-    const playerIds = player
-      ? [player.id].filter((id) => this.shownPlayerIdsNotYetClosed.has(id))
-      : [...this.shownPlayerIdsNotYetClosed];
-    playerIds.forEach((id) => this.handleClose(id, "ServerClosed"));
+    for (const playerId of [...this.shownPlayerIdsNotYetClosed]) {
+      if (!player || player.id === playerId) {
+        this.handleClose(playerId, "ServerClosed");
+      }
+    }
   }
 
   private requestOpen(playerId: string): void {
@@ -427,8 +430,9 @@ export class ChestUI<
   }
 
   private removeIfNoLongerViewed(): void {
-    if (this.saved || this.lifecycle !== "alive" || this.isStillViewed())
+    if (this.saved || this.lifecycle !== "alive" || this.isStillViewed()) {
       return;
+    }
     this.lifecycle = "removedAfterClose";
     dispatchers.delete(this.id);
     this.entity?.remove();

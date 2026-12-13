@@ -23,7 +23,7 @@ export interface ItemDefinition {
   item: string;
   amount: number;
   name?: string;
-  lore?: string[];
+  lore: string[];
   options: SlotOptions;
   commands: string[];
   close: boolean;
@@ -162,14 +162,11 @@ function parseLook(
   }
 
   const display = parseDisplayOptions(json, path);
-  const lore =
-    json.lore === undefined
-      ? undefined
-      : readStrings(json.lore, `${path}.lore`);
+  const lore = readStrings(json.lore, `${path}.lore`);
   withPath(path, () => {
     // An input slot is checked along with the display options, so any given ones are rejected.
     assertSlotOptions(input ? { input: true, ...display } : display);
-    if (!input && lore) assertDisplayLore(lore);
+    if (!input) assertDisplayLore(lore);
   });
   return { options: input ? { input: true } : display, lore };
 }

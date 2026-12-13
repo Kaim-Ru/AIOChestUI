@@ -127,7 +127,7 @@ export function addUI(
   shared: boolean,
 ): void {
   const items = createItems(definition);
-  // Left when its entity was removed by something else, such as /kill.
+  // Left when its entity was removed by something else, such as another script.
   commandUIs.get(id)?.dispose();
   commandUIs.delete(id);
 
@@ -190,7 +190,7 @@ function createItem(definition: ItemDefinition): ItemStack {
   const { item: itemId, amount, name, lore } = definition;
   const item = new ItemStack(itemId, amount);
   if (name !== undefined) item.nameTag = name;
-  if (lore) item.setLore(lore);
+  item.setLore(lore);
   return item;
 }
 
