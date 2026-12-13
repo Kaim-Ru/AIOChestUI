@@ -1,3 +1,4 @@
+// The ChestUI API for this add-on's own scripts, connected straight to the host.
 import { hostBus } from "../host/host";
 import { useBus } from "./connection";
 

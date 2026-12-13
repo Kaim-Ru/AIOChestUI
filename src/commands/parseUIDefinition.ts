@@ -1,3 +1,4 @@
+// Reads and checks the JSON that describes a UI in a command.
 import { ItemStack } from "@minecraft/server";
 import { assertDisplayLore } from "../shared/displayItem";
 import { assertKey, assertRows } from "../shared/grid";

@@ -1,3 +1,4 @@
+// Registers the /chestui: commands, checks their arguments and reports the result.
 import {
   CommandPermissionLevel,
   CustomCommandParamType,

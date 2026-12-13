@@ -1,3 +1,4 @@
+// The options of a slot, with their limits and checks.
 import { utf8Length } from "./text";
 
 // The game reads any JSON UI result that starts with a digit as a number, so a label always starts with "§r".

@@ -1,3 +1,4 @@
+// Keeps the JSON of the saved UIs in the world.
 import { world } from "@minecraft/server";
 import { parseUIDefinition, UIDefinition } from "./parseUIDefinition";
 

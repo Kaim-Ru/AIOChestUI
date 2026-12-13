@@ -1,6 +1,5 @@
+// Holds a player's camera still while their screen closes and reopens, since they are briefly out of any screen.
 import { InputPermissionCategory, Player } from "@minecraft/server";
-
-// While a screen closes and reopens, the player is briefly out of any screen, so the camera is held still.
 
 interface HeldCamera {
   readonly player: Player;

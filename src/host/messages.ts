@@ -1,3 +1,4 @@
+// Tells this add-on and the others what happened on a screen.
 import { system } from "@minecraft/server";
 import { ChestUIMessage, MESSAGE_EVENT } from "../shared/bus";
 

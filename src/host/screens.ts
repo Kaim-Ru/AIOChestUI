@@ -1,3 +1,4 @@
+// Draws UI entities into the containers that players see.
 import { Entity, ItemStack, system, VirtualContainer } from "@minecraft/server";
 import {
   createDisplayItem,

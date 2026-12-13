@@ -1,3 +1,4 @@
+// Tracks who views which screen, and opens, closes and switches the screens.
 import {
   Entity,
   Player,

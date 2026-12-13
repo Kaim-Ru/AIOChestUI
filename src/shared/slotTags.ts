@@ -1,3 +1,4 @@
+// Converts the options of a slot into tags, and tags back into what the slot is.
 import { MAX_SLOTS } from "./grid";
 import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 

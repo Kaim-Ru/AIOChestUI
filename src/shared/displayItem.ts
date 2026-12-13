@@ -1,3 +1,4 @@
+// Makes and checks the items that display slots show, with the markers the RP reads.
 import { ItemStack } from "@minecraft/server";
 import { labelText, MAX_LABEL_OFFSET } from "./slotOptions";
 import { SlotFlags } from "./slotTags";

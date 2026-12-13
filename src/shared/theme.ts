@@ -1,3 +1,4 @@
+// Checks theme names, and puts the theme into the title for the RP.
 import { utf8Length } from "./text";
 
 export const MAX_TITLE_BYTES = 256;

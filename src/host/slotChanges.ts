@@ -1,3 +1,4 @@
+// Turns slot changes into clicks and inputs, and makes the clicks that scripts ask for.
 import { ItemStack, Player, system, VirtualContainer } from "@minecraft/server";
 import { sameItem } from "../shared/displayItem";
 import { writeSlotItem } from "../shared/uiEntityOperations";

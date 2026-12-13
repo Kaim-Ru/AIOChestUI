@@ -1,3 +1,4 @@
+// Finds players.
 import { Player, world } from "@minecraft/server";
 
 export function playerById(id: string): Player | undefined {

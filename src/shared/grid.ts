@@ -1,3 +1,5 @@
+// The 9-column grid of slots: its size, its keys and which slots a key has.
+
 export const INPUT_KEY = "_";
 export const BLANK_KEY = " ";
 export const COLUMNS = 9;

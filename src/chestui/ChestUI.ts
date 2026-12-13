@@ -1,3 +1,4 @@
+// The ChestUI class, with which scripts make a chest screen, show it and react to what players do in it.
 import { Entity, ItemStack, Player } from "@minecraft/server";
 import {
   ChestUICloseReason,

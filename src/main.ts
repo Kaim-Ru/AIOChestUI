@@ -1,3 +1,4 @@
+// The entry point of this add-on.
 import "./host/area";
 import { registerChestUICommands } from "./commands";
 

@@ -1,3 +1,5 @@
+// Measures text.
+
 export function utf8Length(text: string): number {
   let length = 0;
   for (const ch of text) {

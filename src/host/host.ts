@@ -1,3 +1,4 @@
+// Receives the requests and the game events, passes them on, and removes display items that get out of a screen.
 import { EntityComponentTypes, system, world } from "@minecraft/server";
 import {
   Bus,

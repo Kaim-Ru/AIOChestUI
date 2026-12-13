@@ -1,3 +1,4 @@
+// Builds the script of this add-on and the chestui.js that other add-ons copy.
 import { defineConfig } from 'tsdown';
 
 const shared = {

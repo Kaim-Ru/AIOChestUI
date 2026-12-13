@@ -1,3 +1,4 @@
+// Reads the members that differ between versions, since chestui.js also runs on @minecraft/server 1.10 and later.
 import {
   Container,
   Entity,
@@ -7,8 +8,6 @@ import {
   Vector3,
   world,
 } from "@minecraft/server";
-
-// chestui.js also runs on @minecraft/server 1.10 and later, so members that differ between versions are read here.
 
 /** `isValid` is a method in 1.x and a property from 2.0. */
 export function isValid(entity: Entity): boolean {

@@ -1,3 +1,5 @@
+// The types of the layouts a ChestUI takes, and of the keys and names in them.
+
 /** 1-6 rows of 9 characters; each character is a key, `" "` an empty slot and `"_"` an empty input slot. */
 export type ChestUIRows = readonly string[];
 

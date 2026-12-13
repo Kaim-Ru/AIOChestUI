@@ -1,3 +1,4 @@
+// Finds, spawns, reads and writes the UI entities; no other module touches what is in them.
 import { Entity, ItemStack, system, world } from "@minecraft/server";
 import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { COLUMNS, INPUT_KEY, keyAt, MAX_SLOTS } from "./grid";
@@ -12,7 +13,6 @@ import {
 import { DEFAULT_THEME, isTheme } from "./theme";
 
 // Every ChestUI is a chestui:ui entity: its name is the title, its inventory holds the slots and its tags the rest.
-// Only this module reads and writes them.
 const UI_ENTITY = "chestui:ui";
 // The host keeps this chunk loaded with a ticking area.
 export const UI_ENTITY_LOCATION = { x: 8, y: 310, z: 8 };

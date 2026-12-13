@@ -1,3 +1,5 @@
+// Makes and checks the IDs of UIs.
+
 const ID_PATTERN = /^[A-Za-z0-9_][A-Za-z0-9_\-.]{0,63}$/;
 
 // The random part keeps two add-ons that make a UI in the same millisecond apart.

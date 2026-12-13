@@ -1,3 +1,4 @@
+// Runs the commands written in a UI's JSON as a player.
 import { Player } from "@minecraft/server";
 
 type Values = Record<string, string | number>;

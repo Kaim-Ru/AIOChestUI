@@ -1,3 +1,4 @@
+// Does what the commands ask for: opens, closes, adds, removes and lists UIs.
 import { Entity, ItemStack, Player } from "@minecraft/server";
 import { ChestUI } from "../chestui";
 import { closeFor, openFor } from "../host/viewers";

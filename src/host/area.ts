@@ -1,3 +1,4 @@
+// Keeps the place of the UI entities loaded, and removes the unsaved ones left from the last session.
 import { EntityInitializationCause, world } from "@minecraft/server";
 import {
   isUIEntity,

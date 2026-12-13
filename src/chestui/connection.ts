@@ -1,3 +1,4 @@
+// Connects every ChestUI to the host: requests go out, and each message comes back to the ChestUI with its ID.
 import { Bus, ChestUIMessage } from "../shared/bus";
 
 let bus: Bus | undefined;

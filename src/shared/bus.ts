@@ -1,3 +1,4 @@
+// The requests and messages that a ChestUI and the host exchange, and the script events that carry them.
 import { system } from "@minecraft/server";
 import { sendScriptEvent } from "./compat";
 
