@@ -318,6 +318,7 @@ export class ChestUI<
 
   /**
    * Clicks `slot` for `player` as if they had: the item vanishes for a moment, the sound plays and onClick fires.
+   * An empty slot only plays the sound.
    * Does nothing unless the player has this screen open and the slot is a clickable display slot.
    */
   click(player: Player, slot: number): this {

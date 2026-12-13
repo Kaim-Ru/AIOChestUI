@@ -63,6 +63,8 @@ function click(screen: Screen, player: Player, slot: number): void {
 
   const { sound } = rendered.flags;
   if (sound) player.playSound(sound);
+  // An empty slot only makes the sound.
+  if (!rendered.item) return;
   emit({ type: "click", ui: screen.id, player: player.id, slot });
 }
 
@@ -70,8 +72,6 @@ function isClickable(
   rendered: RenderedSlot | undefined,
 ): rendered is RenderedSlot {
   return (
-    rendered?.item !== undefined &&
-    !rendered.flags.input &&
-    !rendered.flags.disabled
+    rendered !== undefined && !rendered.flags.input && !rendered.flags.disabled
   );
 }
