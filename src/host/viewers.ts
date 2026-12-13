@@ -9,7 +9,7 @@ import {
 } from "@minecraft/server";
 import { ChestUICloseReason } from "../shared/bus";
 import { COLUMNS } from "../shared/grid";
-import { addViewer, removeViewer } from "../shared/store";
+import { addViewer, removeViewer } from "../shared/uiEntityOperations";
 import { holdCamera, isCameraHeld, releaseCamera } from "./camera";
 import { emit } from "./messages";
 import {

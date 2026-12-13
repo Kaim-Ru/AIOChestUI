@@ -1,6 +1,8 @@
 import { Entity, ItemStack, system, VirtualContainer } from "@minecraft/server";
 import { COLUMNS } from "../shared/grid";
 import { SlotFlags } from "../shared/slotTags";
+import { utf8Length } from "../shared/text";
+import { MAX_TITLE_BYTES, themeToken } from "../shared/theme";
 import {
   readRows,
   readSlotFlags,
@@ -8,9 +10,7 @@ import {
   readTheme,
   readTitle,
   uiIdOf,
-} from "../shared/store";
-import { utf8Length } from "../shared/text";
-import { MAX_TITLE_BYTES, themeToken } from "../shared/theme";
+} from "../shared/uiEntityOperations";
 import {
   createDisplayItem,
   createUnmarkedItem,

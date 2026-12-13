@@ -3,9 +3,12 @@ import { ChestUI, ChestUIClickEvent, ChestUIInputEvent } from "../chestui";
 import { openFor } from "../host/viewers";
 import {
   copyLook,
+  findAllUIEntities,
   findCopies,
-  findOrCreateUI,
-  findUIs,
+  findOrSpawnUIEntity,
+  findSavedCopy,
+  findSavedUIEntity,
+  findUIEntity,
   isCopy,
   markAsCopy,
   readKeepsCopies,
@@ -15,7 +18,7 @@ import {
   writeKeepsCopies,
   writeSaved,
   writeShared,
-} from "../shared/store";
+} from "../shared/uiEntityOperations";
 import { newUIId } from "../shared/uiId";
 import { runCommandsAs } from "./playerCommands";
 import {
@@ -32,12 +35,11 @@ const DEFINITION_PREFIX = "chestui:spec:";
 
 const commandUIs = new Map<string, ChestUI>();
 
-const savedUIs = (id: string): Entity[] => findUIs(id).filter(readSaved);
-
-export const isSaved = (id: string): boolean => savedUIs(id).length > 0;
+export const isSaved = (id: string): boolean =>
+  findSavedUIEntity(id) !== undefined;
 
 export function savedIds(): string[] {
-  return findUIs()
+  return findAllUIEntities()
     .filter((entity) => readSaved(entity) && !isCopy(entity))
     .map(uiIdOf)
     .filter((id) => id !== undefined)
@@ -67,7 +69,7 @@ export function openJson(players: Player[], definition: UIDefinition): void {
 }
 
 export function openId(players: Player[], id: string): void {
-  const entity = findUIs(id)[0];
+  const entity = findUIEntity(id);
   if (!entity) throw new Error(`No ChestUI with ID "${id}".`);
   const definition = savedDefinition(id);
 
@@ -87,7 +89,7 @@ function openOwnCopy(
   player: Player,
 ): void {
   const keepsCopies = readKeepsCopies(from);
-  const kept = keepsCopies ? findCopies(id, player.name)[0] : undefined;
+  const kept = keepsCopies ? findSavedCopy(id, player.name) : undefined;
   const keptId = kept && uiIdOf(kept);
   if (kept && keptId) uiOf(kept, keptId, definition).show(player);
   else openNewCopy(from, id, definition, player, keepsCopies);
@@ -101,7 +103,7 @@ function openNewCopy(
   saved: boolean,
 ): void {
   const copyId = newUIId();
-  findOrCreateUI(copyId, (copy) => {
+  findOrSpawnUIEntity(copyId, (copy) => {
     if (!player.isValid || !from.isValid) {
       copy.remove();
       return;
@@ -126,7 +128,7 @@ export function saveUI(
   commandUIs.get(id)?.dispose();
   commandUIs.delete(id);
 
-  findOrCreateUI(id, (entity) => {
+  findOrSpawnUIEntity(id, (entity) => {
     // The definition is always kept; `saved` is about what players put in.
     writeSaved(entity, true);
     writeShared(entity, shared);
@@ -138,7 +140,9 @@ export function saveUI(
 
 /** Removes a saved UI with the copies players have of it. */
 export function removeSaved(id: string): void {
-  for (const entity of [...savedUIs(id), ...findCopies(id)]) removeUI(entity);
+  const entity = findSavedUIEntity(id);
+  if (entity) removeUI(entity);
+  for (const copy of findCopies(id)) removeUI(copy);
   world.setDynamicProperty(DEFINITION_PREFIX + id, undefined);
 }
 

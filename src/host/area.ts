@@ -1,7 +1,11 @@
 import { EntityInitializationCause, world } from "@minecraft/server";
-import { isUIEntity, readSaved, STORE_LOCATION } from "../shared/store";
+import {
+  isUIEntity,
+  readSaved,
+  UI_ENTITY_LOCATION,
+} from "../shared/uiEntityOperations";
 
-const AREA_ID = "chestui:store";
+const AREA_ID = "chestui:ui_entities";
 
 // Ticking areas made by scripts disappear when the world closes, so make it on every load.
 world.afterEvents.worldLoad.subscribe(() => {
@@ -9,8 +13,8 @@ world.afterEvents.worldLoad.subscribe(() => {
   if (manager.hasTickingArea(AREA_ID)) return;
   const options = {
     dimension: world.getDimension("overworld"),
-    from: STORE_LOCATION,
-    to: STORE_LOCATION,
+    from: UI_ENTITY_LOCATION,
+    to: UI_ENTITY_LOCATION,
   };
   manager
     .createTickingArea(AREA_ID, options)

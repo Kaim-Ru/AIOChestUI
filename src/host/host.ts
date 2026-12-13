@@ -7,7 +7,7 @@ import {
 } from "../shared/bus";
 import { inventoryOf } from "../shared/compat";
 import { playerById } from "../shared/players";
-import { findUIs } from "../shared/store";
+import { findUIEntity } from "../shared/uiEntityOperations";
 import { isDisplayItem } from "./displayItem";
 import { addListener, emit } from "./messages";
 import { clickByScript, handleSlotChanged } from "./slotChanges";
@@ -41,7 +41,7 @@ function openRequested({ ui, player: playerId }: ChestUIRequest): void {
   const player = playerById(playerId);
   if (!player) return;
 
-  const entity = findUIs(ui)[0];
+  const entity = findUIEntity(ui);
   if (!entity) {
     emit({ type: "close", ui, player: player.id, reason: "OpenFailed" });
     return;

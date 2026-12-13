@@ -1,4 +1,5 @@
 import { Entity, ItemStack, system, world } from "@minecraft/server";
+import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { COLUMNS, INPUT_KEY, keyAt, MAX_SLOTS } from "./grid";
 import { SlotOptions } from "./slotOptions";
 import {
@@ -8,14 +9,13 @@ import {
   slotTagPrefix,
   slotTagsOf,
 } from "./slotTags";
-import { inventoryOf, isChunkLoaded, spawnEntity } from "./compat";
 import { DEFAULT_THEME, isTheme } from "./theme";
 
 // Every ChestUI is a chestui:ui entity: its name is the title, its inventory holds the slots and its tags the rest.
 // Only this module reads and writes them.
 const UI_ENTITY = "chestui:ui";
 // The host keeps this chunk loaded with a ticking area.
-export const STORE_LOCATION = { x: 8, y: 310, z: 8 };
+export const UI_ENTITY_LOCATION = { x: 8, y: 310, z: 8 };
 // Kept when the world closes; the other UI entities are removed when they load again.
 const SAVED_TAG = "chestui:saved";
 // One UI for everyone; without this tag a UI saved by a command gives each player a copy.
@@ -30,7 +30,7 @@ const ROWS_PREFIX = "chestui:rows:";
 // The keys of every slot, to tell whether a UI left from before still has the same layout.
 const LAYOUT_PREFIX = "chestui:layout:";
 const VIEWER_PREFIX = "chestui:viewer:";
-const STORE_CHECK_TICKS = 10;
+const LOCATION_CHECK_TICKS = 10;
 
 export interface KeyDefinition {
   readonly item?: ItemStack;
@@ -43,47 +43,63 @@ export const isUIEntity = (entity: Entity): boolean =>
 export const uiIdOf = (entity: Entity): string | undefined =>
   tagValue(entity, ID_PREFIX);
 
-// UI entities are made and found in the store chunk, so everything waits until it is loaded.
-const storeReady = new Promise<void>((resolve) => {
+// UI entities are made and found at one location, so everything waits until it is loaded.
+const locationLoaded = new Promise<void>((resolve) => {
   const check = (): void => {
-    if (isChunkLoaded(STORE_LOCATION)) resolve();
-    else system.runTimeout(check, STORE_CHECK_TICKS);
+    if (isChunkLoaded(UI_ENTITY_LOCATION)) {
+      resolve();
+    } else {
+      system.runTimeout(check, LOCATION_CHECK_TICKS);
+    }
   };
   system.run(check);
 });
 
-function whenStoreReady(run: () => void): void {
-  storeReady.then(() => system.run(run));
+function whenLocationLoaded(run: () => void): void {
+  locationLoaded.then(() => system.run(run));
 }
 
-function createUIEntity(id: string): Entity {
-  const entity = spawnEntity(UI_ENTITY, STORE_LOCATION);
+function spawnUIEntity(id: string): Entity {
+  const entity = spawnEntity(UI_ENTITY, UI_ENTITY_LOCATION);
   entity.addTag(ID_PREFIX + id);
   return entity;
 }
 
 /** Hands over the UI entity with `id`, made when there is none yet. */
-export function findOrCreateUI(
+export function findOrSpawnUIEntity(
   id: string,
   found: (entity: Entity) => void,
 ): void {
-  whenStoreReady(() => found(findUIs(id)[0] ?? createUIEntity(id)));
+  whenLocationLoaded(() => found(findUIEntity(id) ?? spawnUIEntity(id)));
 }
 
-export function findUIs(id?: string): Entity[] {
-  return queryUIs(id === undefined ? undefined : [ID_PREFIX + id]);
+export function findUIEntity(id: string): Entity | undefined {
+  return queryUIEntities([ID_PREFIX + id])[0];
 }
 
-/** The copies players have of the UI with `id`, or only those saved for `ownerName`. */
-export function findCopies(id: string, ownerName?: string): Entity[] {
-  return queryUIs(
-    ownerName
-      ? [COPY_PREFIX + id, OWNER_PREFIX + ownerName]
-      : [COPY_PREFIX + id],
-  );
+export function findSavedUIEntity(id: string): Entity | undefined {
+  const entity = findUIEntity(id);
+  return entity && readSaved(entity) ? entity : undefined;
 }
 
-function queryUIs(tags?: string[]): Entity[] {
+export function findAllUIEntities(): Entity[] {
+  return queryUIEntities();
+}
+
+/** The copies players have of the UI with `id`. */
+export function findCopies(id: string): Entity[] {
+  return queryUIEntities([COPY_PREFIX + id]);
+}
+
+/** The saved copy `ownerName` has of the UI with `id`, if there is one. */
+export function findSavedCopy(
+  id: string,
+  ownerName: string,
+): Entity | undefined {
+  return queryUIEntities([COPY_PREFIX + id, OWNER_PREFIX + ownerName])[0];
+}
+
+function queryUIEntities(tags?: string[]): Entity[] {
   return world.getDimension("overworld").getEntities({ type: UI_ENTITY, tags });
 }
 

@@ -8,7 +8,7 @@ import {
   system,
 } from "@minecraft/server";
 import { closeFor } from "../host/viewers";
-import { findUIs } from "../shared/store";
+import { findUIEntity } from "../shared/uiEntityOperations";
 import { assertUIId } from "../shared/uiId";
 import {
   isSaved,
@@ -69,7 +69,7 @@ function registerAdd(registry: CustomCommandRegistry): void {
       } catch (error) {
         return failure(errorMessage(error));
       }
-      if (findUIs(id).length > 0) {
+      if (findUIEntity(id)) {
         return failure(
           `A ChestUI with ID "${id}" already exists; remove it first.`,
         );
@@ -135,7 +135,7 @@ function openFromJson(players: Player[], json: string): CustomCommandResult {
 }
 
 function openById(players: Player[], id: string): CustomCommandResult {
-  if (findUIs(id).length === 0) return failure(`No ChestUI with ID "${id}".`);
+  if (!findUIEntity(id)) return failure(`No ChestUI with ID "${id}".`);
 
   system.run(() => openId(players, id));
   return success(`Opened "${id}" for ${players.length} player(s).`);

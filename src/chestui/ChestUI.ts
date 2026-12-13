@@ -21,9 +21,10 @@ import {
   InputSlotOptions,
   SlotOptions,
 } from "../shared/slotOptions";
+import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
 import {
   clearViewers,
-  findOrCreateUI,
+  findOrSpawnUIEntity,
   hasViewers,
   isViewer,
   KeyDefinition,
@@ -35,8 +36,7 @@ import {
   writeSlots,
   writeTheme,
   writeTitle,
-} from "../shared/store";
-import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
+} from "../shared/uiEntityOperations";
 import { assertUIId, newUIId } from "../shared/uiId";
 import { dispatchers, getBus } from "./connection";
 import {
@@ -173,7 +173,7 @@ export class ChestUI<
     this.id = id ?? newUIId();
 
     dispatchers.set(this.id, (message) => this.dispatch(message));
-    findOrCreateUI(this.id, (entity) => this.assignEntity(entity));
+    findOrSpawnUIEntity(this.id, (entity) => this.assignEntity(entity));
     if (isSingleLayout(layouts)) this.setRows(layouts);
   }
 
