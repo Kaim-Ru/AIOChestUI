@@ -19,7 +19,7 @@ import {
   saveUI,
 } from "./commandActions";
 import { errorMessage } from "./jsonValues";
-import { ChestUISpec, parseSpec } from "./spec";
+import { assertItems, ChestUISpec, parseSpec } from "./spec";
 
 // Commands may only read the world, so they check and report now and make their changes on the next tick.
 
@@ -61,6 +61,7 @@ function registerAdd(registry: CustomCommandRegistry): void {
       try {
         assertUIId(id);
         spec = parseSpec(json);
+        assertItems(spec);
       } catch (error) {
         return failure(errorMessage(error));
       }
@@ -120,6 +121,7 @@ function openFromJson(players: Player[], json: string): CustomCommandResult {
   let spec: ChestUISpec;
   try {
     spec = parseSpec(json);
+    assertItems(spec);
   } catch (error) {
     return failure(errorMessage(error));
   }

@@ -78,18 +78,19 @@ export function parseSpec(text: string): ChestUISpec {
   };
 }
 
-export function createItem(spec: ItemSpec): ItemStack {
-  const item = new ItemStack(spec.item);
-  if (spec.amount > item.maxAmount) {
-    throw new Error(
-      `${spec.item} stacks up to ${item.maxAmount}, not ${spec.amount}.`,
-    );
+/**
+ * Checks that the items exist and stack up to their amounts.
+ * Not part of {@link parseSpec}, so a saved UI still opens after the add-on of one of its items is gone.
+ */
+export function assertItems(spec: ChestUISpec): void {
+  for (const [key, { item, amount }] of spec.items) {
+    withPath(`items.${key}`, () => {
+      const { maxAmount } = new ItemStack(item);
+      if (amount > maxAmount) {
+        throw new Error(`${item} stacks up to ${maxAmount}, not ${amount}.`);
+      }
+    });
   }
-
-  item.amount = spec.amount;
-  if (spec.name !== undefined) item.nameTag = spec.name;
-  if (spec.lore) item.setLore(spec.lore);
-  return item;
 }
 
 function parseJson(text: string): unknown {

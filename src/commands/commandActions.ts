@@ -18,7 +18,7 @@ import {
 } from "../shared/store";
 import { newUIId } from "../shared/uiId";
 import { runCommandsAs } from "./playerCommands";
-import { ChestUISpec, createItem, parseSpec } from "./spec";
+import { ChestUISpec, ItemSpec, parseSpec } from "./spec";
 
 // UIs made from command JSON. The JSON gives the commands they run, and the UI entity says how they look,
 // so what commands change on a saved entity stays.
@@ -168,6 +168,13 @@ function createItems(spec: ChestUISpec): Map<string, ItemStack> {
     items.set(key, createItem(item));
   }
   return items;
+}
+
+function createItem(spec: ItemSpec): ItemStack {
+  const item = new ItemStack(spec.item, spec.amount);
+  if (spec.name !== undefined) item.nameTag = spec.name;
+  if (spec.lore) item.setLore(spec.lore);
+  return item;
 }
 
 function draw(
