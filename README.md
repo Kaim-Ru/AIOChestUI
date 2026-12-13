@@ -51,9 +51,81 @@ After a restart, a ChestUI with the same ID takes the kept one over: its input s
 
 ## Commands
 
-- `/chestui:open <players> <json_or_id>`
-- `/chestui:add <id> <json> [saved] [shared]`
-- `/chestui:remove <id>`
+| Command | What it does |
+| --- | --- |
+| `/chestui:open <players> <json_or_id>` | Opens a UI from JSON, or one you added by its ID |
+| `/chestui:add <id> <json> [saved] [shared]` | Adds a UI under an ID; `saved` keeps the items players put in, and `shared` makes one UI for everyone |
+| `/chestui:remove <id>` | Removes a UI, with the items in it |
+| `/chestui:close <players>` | Closes the UI of the players |
+| `/chestui:ids` | Lists the IDs of the saved UIs |
+
+Write the JSON between `"`, with `'` inside it. Paste the examples below into the chat one line at a time.
+
+### Menu
+
+Each button runs its commands as the player who clicks it.
+
+```
+/chestui:open @s "{'title':'Warp','layout':['  a   b  '],'items':{'a':{'item':'minecraft:grass_block','name':'§aSpawn','commands':['tp @s 0 100 0'],'close':true},'b':{'item':'minecraft:netherrack','name':'§cArena','lore':['PvP'],'commands':['tp @s 500 100 500'],'close':true}}}"
+```
+
+### Shop
+
+Sells a diamond for 5 emeralds.
+
+```
+/chestui:open @s "{'title':'Shop','theme':'green','layout':['    d    '],'items':{'d':{'item':'minecraft:diamond','lore':['5 emeralds'],'commands':['execute if entity @s[hasitem={item=emerald,quantity=5..}] run give @s diamond','execute if entity @s[hasitem={item=emerald,quantity=5..}] run clear @s emerald 0 5']}}}"
+```
+
+### Pages
+
+Add each page, and let the buttons open the others.
+With the same title, theme and number of rows on every page, the screen changes without closing.
+
+```
+/chestui:add page1 "{'title':'Pages','layout':['a       >'],'items':{'a':'minecraft:diamond','>':{'item':'minecraft:arrow','name':'Next','commands':['chestui:open @s page2']}}}"
+/chestui:add page2 "{'title':'Pages','layout':['<       b'],'items':{'b':'minecraft:emerald','<':{'item':'minecraft:arrow','name':'Back','commands':['chestui:open @s page1']}}}"
+/chestui:open @s page1
+```
+
+### Backpack and shared chest
+
+`_` is a slot that players can put items into. With `saved`, every player gets their own backpack, which keeps its items after a restart.
+
+```
+/chestui:add backpack "{'title':'Backpack','layout':['_________','_________','_________']}" true
+/chestui:open @s backpack
+```
+
+With `shared` too, everyone looks into the same chest.
+
+```
+/chestui:add teamchest "{'title':'Team Chest','theme':'blue','layout':['_________','_________','_________']}" true true
+/chestui:open @a teamchest
+```
+
+### Trash can
+
+Items left in the slots go back to the player on closing, unless `returnInputs` is `false`.
+
+```
+/chestui:open @s "{'title':'Trash','theme':'red','layout':['_________'],'returnInputs':false}"
+```
+
+### What the JSON can have
+
+| Key | Value |
+| --- | --- |
+| `layout` | 1-6 rows of 9 characters: a space is an empty slot, `_` an input slot, and any other character a key of `items` |
+| `title`, `theme` | The heading, and the background: `default`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `blue`, `purple`, `pink` or `brown` |
+| `items` | What each key shows: an item ID, or an object with the keys below |
+| `onInput`, `onClose` | Commands to run when an input slot changes, and when the screen closes |
+| `returnInputs` | `false` keeps the items of the input slots from going back to the player |
+
+An object in `items` needs `item` and can have `amount`, `name`, `lore`, `commands`, `close`, `label`, `labelOffset`, `labelShadow`, `tooltip`, `disabled` and `sound`.
+With `"input": true`, it is an input slot that starts with the item.
+
+Commands can use `{player}`, `{key}` and `{slot}`; `onInput` also has `{item}` and `{amount}`, and `onClose` has `{player}` and `{reason}`.
 
 ## Develop
 
