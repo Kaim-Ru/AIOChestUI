@@ -6,6 +6,8 @@
 // "$chestui_theme_title_color" and "$chestui_theme_inventory_color" colour the title and "Inventory", [0.3, 0.3, 0.3] unless set;
 // "$chestui_theme_close_color" colours the close button's ×, vanilla's [0.275, 0.271, 0.275] unless set.
 // "$chestui_theme_show_title" and "$chestui_theme_show_inventory" set to false hide the title and "Inventory".
+// "$chestui_theme_frames": 8 plays every texture the theme sets as a looping animation of 8 frames, which the file stacks from top to
+// bottom, all 304px wide and of the same height; "$chestui_theme_fps" is how many of them show in a second, 8 unless set.
 // "$chestui_slot_10_x": 4 and "$chestui_slot_10_y": -12 move slot 10 by 4px right and 12px up, also out of the dialog. Slots count from 0,
 // left to right and then down, and take whole numbers from -1000 to 7999. Only the item moves; the square around it is part of the textures.
 {
@@ -215,6 +217,8 @@
     "$chestui_theme_close_color|default": [0.275, 0.271, 0.275],
     "$chestui_theme_show_title|default": true,
     "$chestui_theme_show_inventory|default": true,
+    "$chestui_theme_frames|default": 1,
+    "$chestui_theme_fps|default": 8,
     "$chestui_theme_tex_1|default": "textures/ui/chestui/default_1",
     "$chestui_theme_tex_2|default": "textures/ui/chestui/default_2",
     "$chestui_theme_tex_3|default": "textures/ui/chestui/default_3",
@@ -239,6 +243,8 @@
               "$chestui_theme_close_color",
               "$chestui_theme_show_title",
               "$chestui_theme_show_inventory",
+              "$chestui_theme_frames",
+              "$chestui_theme_fps",
               "$chestui_theme_tex_1",
               "$chestui_theme_tex_2",
               "$chestui_theme_tex_3",
@@ -290,75 +296,112 @@
       }
     ]
   },
+  "still_image": {
+    "type": "image",
+    "size": ["100%", "100%"]
+  },
+  "moving_image@chestui_theme.still_image": {
+    "uv": "@chestui_theme.frames",
+    // Without a width nothing would show. The animation replaces the height.
+    "uv_size": [304, 258]
+  },
+  // The game works out the height of a frame from the texture's height and the number of frames, and loops.
+  "frames": {
+    "anim_type": "flip_book",
+    "initial_uv": [0, 0],
+    "frame_count": "$chestui_theme_frames",
+    "orientation": "vertical",
+    "fps": "$chestui_theme_fps",
+    "easing": "linear"
+  },
   // What a theme draws, made by the theme's maker.
   "shown_theme": {
     "type": "panel",
     "size": ["100%", "100%"],
     "controls": [
+      // Each texture is drawn still or moving; the default ones, for rows without a texture of their own, are always still.
       {
-        "rows_1": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "rows_1@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_1",
-          "visible": "$container_rows_1"
+          "visible": "$container_rows_1",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_1 = 'textures/ui/chestui/default_1')))"
         }
       },
       {
-        "rows_2": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "moving_rows_1@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_1",
+          "visible": "$container_rows_1",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_1 = 'textures/ui/chestui/default_1'))"
+        }
+      },
+      {
+        "rows_2@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_2",
-          "visible": "$container_rows_2"
+          "visible": "$container_rows_2",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_2 = 'textures/ui/chestui/default_2')))"
         }
       },
       {
-        "rows_3": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "moving_rows_2@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_2",
+          "visible": "$container_rows_2",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_2 = 'textures/ui/chestui/default_2'))"
+        }
+      },
+      {
+        "rows_3@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_3",
-          "visible": "$container_rows_3"
+          "visible": "$container_rows_3",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_3 = 'textures/ui/chestui/default_3')))"
         }
       },
       {
-        "rows_4": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "moving_rows_3@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_3",
+          "visible": "$container_rows_3",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_3 = 'textures/ui/chestui/default_3'))"
+        }
+      },
+      {
+        "rows_4@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_4",
-          "visible": "$container_rows_4"
+          "visible": "$container_rows_4",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_4 = 'textures/ui/chestui/default_4')))"
         }
       },
       {
-        "rows_5": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "moving_rows_4@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_4",
+          "visible": "$container_rows_4",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_4 = 'textures/ui/chestui/default_4'))"
+        }
+      },
+      {
+        "rows_5@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_5",
-          "visible": "$container_rows_5"
+          "visible": "$container_rows_5",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_5 = 'textures/ui/chestui/default_5')))"
         }
       },
       {
-        "rows_6": {
-          "type": "image",
-          "size": [
-            "100%",
-            "100%"
-          ],
+        "moving_rows_5@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_5",
+          "visible": "$container_rows_5",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_5 = 'textures/ui/chestui/default_5'))"
+        }
+      },
+      {
+        "rows_6@chestui_theme.still_image": {
           "texture": "$chestui_theme_tex_6",
-          "visible": "$container_rows_6"
+          "visible": "$container_rows_6",
+          "ignored": "((not ($chestui_theme_frames = 1)) and (not ($chestui_theme_tex_6 = 'textures/ui/chestui/default_6')))"
+        }
+      },
+      {
+        "moving_rows_6@chestui_theme.moving_image": {
+          "texture": "$chestui_theme_tex_6",
+          "visible": "$container_rows_6",
+          "ignored": "(($chestui_theme_frames = 1) or ($chestui_theme_tex_6 = 'textures/ui/chestui/default_6'))"
         }
       },
       {
