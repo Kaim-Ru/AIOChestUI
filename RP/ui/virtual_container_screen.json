@@ -381,6 +381,39 @@
     "button_mappings": "$chestui_drop_mappings"
   },
 
+  // Draws the slot's face itself, except while it is pressed. A button's state can only be seen through the control it shows
+  // for that state, so the face is there once for each of the other two.
+  "chestui_hiding_drop_button@virtual_container.chestui_drop_button": {
+    "default_control": "released",
+    "hover_control": "hovered",
+    "pressed_control": "pressed",
+    "controls": [
+      // 5 down, the button's own layer, so the face is as high as in a slot without this button.
+      { "released@$chestui_face": { "layer": -5 } },
+      {
+        "hovered": {
+          "type": "panel",
+          "controls": [{ "face@$chestui_face": { "layer": -5 } }, { "hover@$chestui_hover": {} }]
+        }
+      },
+      // Like a disabled slot, only the tooltip: the highlight and border would cover what is drawn behind the slot.
+      { "pressed@$chestui_hover": { "$chestui_disabled": true } }
+    ]
+  },
+  // The face for touch, which hides the drop button.
+  "chestui_touch_face": {
+    "type": "panel",
+    "size": ["100%", "100%"],
+    "visible": false,
+    "controls": [{ "face@$chestui_face": {} }],
+    "bindings": [
+      {
+        "binding_name": "#using_touch",
+        "binding_name_override": "#visible"
+      }
+    ]
+  },
+
   // Touch: a tap selects the slot (a radio toggle) to show its tooltip and a use button; $chestui_tip_bindings sets #chestui_tip_text.
   "chestui_touch_select": {
     "type": "toggle",
@@ -661,17 +694,11 @@
     ]
   },
 
-  // Draws the item like the trade screen, with no vanilla slot button, under the drop button.
-  "chestui_display_slot": {
+  // What a display slot shows on its background.
+  "chestui_display_face": {
     "type": "panel",
-    "size": [18, 18],
-    // The children's "ignored" reads these from an ancestor.
-    "$stack_count_required": true,
-    "$durability_bar_required": true,
-    "$storage_bar_required": true,
-    "$item_collection_name": "virtual_container_items",
+    "size": ["100%", "100%"],
     "controls": [
-      { "bg@$background_images": { "layer": 1 } },
       {
         "item_renderer@virtual_container.chestui_item_renderer": {
           "size": [16, 16],
@@ -682,37 +709,14 @@
       },
       { "durability_bar@common.durability_bar": { "layer": 20 } },
       { "storage_bar@common.storage_bar": { "layer": 20 } },
-      { "stack_count_label@common.stack_count_label": { "layer": 27 } },
-      { "drop@virtual_container.chestui_drop_button": {} },
-      {
-        "touch_select@virtual_container.chestui_touch_select": {
-          "$chestui_tip_bindings": [
-            {
-              "binding_type": "collection",
-              "binding_collection_name": "virtual_container_items",
-              "binding_name": "#hover_text",
-              "binding_name_override": "#chestui_raw_hover_text"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#chestui_raw_hover_text - '\n§5§o§r§c§h§u§i') - '\n§7--big§r')",
-              "target_property_name": "#chestui_tip_text"
-            }
-          ]
-        }
-      }
+      { "stack_count_label@common.stack_count_label": { "layer": 27 } }
     ]
   },
   // Shows the label in place of the count.
-  "chestui_display_label_slot": {
+  "chestui_display_label_face": {
     "type": "panel",
-    "size": [18, 18],
-    "$stack_count_required": false,
-    "$durability_bar_required": true,
-    "$storage_bar_required": true,
-    "$item_collection_name": "virtual_container_items",
+    "size": ["100%", "100%"],
     "controls": [
-      { "bg@$background_images": { "layer": 1 } },
       {
         "item_renderer@virtual_container.chestui_item_renderer": {
           "size": [16, 16],
@@ -1052,9 +1056,62 @@
           }
           ]
         }
-      },
+      }
+    ]
+  },
+
+  // Draws the item like the trade screen, with no vanilla slot button, under the drop button.
+  "chestui_display_slot": {
+    "type": "panel",
+    "size": [18, 18],
+    // The children's "ignored" reads these from an ancestor.
+    "$stack_count_required": true,
+    "$durability_bar_required": true,
+    "$storage_bar_required": true,
+    "$item_collection_name": "virtual_container_items",
+    "$chestui_face": "virtual_container.chestui_display_face",
+    "$chestui_hide_while_pressed|default": false,
+    "$chestui_drop_button|default": "virtual_container.chestui_drop_button",
+    "controls": [
+      { "bg@$background_images": { "layer": 1 } },
+      { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
+      { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
+      { "drop@$chestui_drop_button": {} },
       {
-        "drop@virtual_container.chestui_drop_button": {
+        "touch_select@virtual_container.chestui_touch_select": {
+          "$chestui_tip_bindings": [
+            {
+              "binding_type": "collection",
+              "binding_collection_name": "virtual_container_items",
+              "binding_name": "#hover_text",
+              "binding_name_override": "#chestui_raw_hover_text"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "((#chestui_raw_hover_text - '\n§5§o§r§c§h§u§i') - '\n§7--big§r')",
+              "target_property_name": "#chestui_tip_text"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "chestui_display_label_slot": {
+    "type": "panel",
+    "size": [18, 18],
+    "$stack_count_required": false,
+    "$durability_bar_required": true,
+    "$storage_bar_required": true,
+    "$item_collection_name": "virtual_container_items",
+    "$chestui_face": "virtual_container.chestui_display_label_face",
+    "$chestui_hide_while_pressed|default": false,
+    "$chestui_drop_button|default": "virtual_container.chestui_drop_button",
+    "controls": [
+      { "bg@$background_images": { "layer": 1 } },
+      { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
+      { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
+      {
+        "drop@$chestui_drop_button": {
           "$chestui_hover": "virtual_container.chestui_display_label_hover"
         }
       },
@@ -1119,6 +1176,15 @@
     "$chestui_focus_enabled": false,
     "$chestui_sound_volume": 0.0,
     "$chestui_drop_mappings": "$chestui_noop_mappings"
+  },
+
+  "chestui_display_slot_hiding@virtual_container.chestui_display_slot": {
+    "$chestui_hide_while_pressed": true,
+    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button"
+  },
+  "chestui_display_label_slot_hiding@virtual_container.chestui_display_label_slot": {
+    "$chestui_hide_while_pressed": true,
+    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button"
   },
 
   // Holds what a slot's factory makes. The game reads a new control once before it knows the slot's number, so item, count and
@@ -1193,8 +1259,10 @@
   "chestui_normal_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_normal_slot" },
   "chestui_display_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot" },
   "chestui_display_disabled_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot_disabled" },
+  "chestui_display_hiding_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot_hiding" },
   "chestui_label_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot" },
   "chestui_label_disabled_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled" },
+  "chestui_label_hiding_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding" },
 
   // Picks the variant from the last non-empty tooltip, so a press never turns a display slot into a vanilla one;
   // a slot with no item is always a normal slot, so an input slot that a script empties stays usable.
@@ -1272,7 +1340,7 @@
                 ],
                 "controls": [
                   // Makes only the variant the slot needs. The binding builds the name of a property below from the answers to
-                  // "no tooltip?", "unmarked?", "unlabeled?" and "enabled?", and the game then takes that property's value.
+                  // "no tooltip?", "unmarked?", "unlabeled?", "enabled?" and "shown while pressed?", and the game then takes that property's value.
                   // With no tooltip, such as while the mouse button is down, that is the variant saved last.
                   {
                     "chestui_slot_maker": {
@@ -1285,19 +1353,23 @@
                           "normal": "@virtual_container.chestui_normal_variant",
                           "display": "@virtual_container.chestui_display_variant",
                           "display_disabled": "@virtual_container.chestui_display_disabled_variant",
+                          "display_hiding": "@virtual_container.chestui_display_hiding_variant",
                           "label": "@virtual_container.chestui_label_variant",
-                          "label_disabled": "@virtual_container.chestui_label_disabled_variant"
+                          "label_disabled": "@virtual_container.chestui_label_disabled_variant",
+                          "label_hiding": "@virtual_container.chestui_label_hiding_variant"
                         },
                         "factory_variables": ["$background_images"]
                       },
                       "property_bag": {
                         "#collection_length": 0,
-                        "#chestui_variant_truetruetruetrue": ["normal"],
-                        "#chestui_variant_falsetruetruetrue": ["normal"],
-                        "#chestui_variant_falsefalsetruetrue": ["display"],
-                        "#chestui_variant_falsefalsetruefalse": ["display_disabled"],
-                        "#chestui_variant_falsefalsefalsetrue": ["label"],
-                        "#chestui_variant_falsefalsefalsefalse": ["label_disabled"]
+                        "#chestui_variant_truetruetruetruetrue": ["normal"],
+                        "#chestui_variant_falsetruetruetruetrue": ["normal"],
+                        "#chestui_variant_falsefalsetruetruetrue": ["display"],
+                        "#chestui_variant_falsefalsetruefalsetrue": ["display_disabled"],
+                        "#chestui_variant_falsefalsetruetruefalse": ["display_hiding"],
+                        "#chestui_variant_falsefalsefalsetruetrue": ["label"],
+                        "#chestui_variant_falsefalsefalsefalsetrue": ["label_disabled"],
+                        "#chestui_variant_falsefalsefalsetruefalse": ["label_hiding"]
                       },
                       "bindings": [
                         {
@@ -1308,13 +1380,13 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "('#chestui_' + ('variant_' + (#chestui_any_hover_text = '') + ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text)))",
+                          "source_property_name": "('#chestui_' + ('variant_' + (#chestui_any_hover_text = '') + ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§p') = #chestui_any_hover_text)))",
                           "target_property_name": "#collection_length"
                         },
                         {
                           "binding_type": "view",
                           "source_property_name": "#collection_length",
-                          "target_property_name": "#chestui_variant_truetruetruetrue"
+                          "target_property_name": "#chestui_variant_truetruetruetruetrue"
                         }
                       ]
                     }

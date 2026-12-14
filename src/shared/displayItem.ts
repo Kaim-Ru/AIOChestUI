@@ -12,6 +12,7 @@ const BLANK = `${MARKER}§b§r`;
 const DISABLED = `${MARKER}§n§r`;
 const NO_TOOLTIP = `${MARKER}§q§r`;
 const NO_SHADOW = `${MARKER}§s§r`;
+const HIDE_WHILE_PRESSED = `${MARKER}§p§r`;
 const BLANK_ITEM_ID = "chestui:dummyitem";
 
 // An item can show 20 lines of lore, and the marker takes one.
@@ -35,7 +36,9 @@ export function createDisplayItem(
   const marks =
     (flags.disabled ? DISABLED : "") +
     (flags.tooltip ? "" : NO_TOOLTIP) +
-    (flags.labelShadow ? "" : NO_SHADOW);
+    (flags.labelShadow ? "" : NO_SHADOW) +
+    // The RP has no slot that is both disabled and hiding, as a disabled one is never pressed.
+    (flags.hideWhilePressed && !flags.disabled ? HIDE_WHILE_PRESSED : "");
   if (!source) {
     return withMarkerLine(new ItemStack(BLANK_ITEM_ID), BLANK + marks);
   }

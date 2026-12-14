@@ -4,7 +4,7 @@ import { MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
 
 // What a slot is, written as tags such as "chestui:3:offset:1,2".
 const SLOT_TAG =
-  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
+  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|hidepressed|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
 const DEFAULT_SOUND = "random.click";
 
 export interface SlotFlags {
@@ -12,6 +12,7 @@ export interface SlotFlags {
   disabled: boolean;
   tooltip: boolean;
   labelShadow: boolean;
+  hideWhilePressed: boolean;
   labelOffset: readonly [number, number];
   label?: string;
   // Empty plays nothing.
@@ -39,6 +40,7 @@ function defaultSlotFlags(): SlotFlags {
     disabled: false,
     tooltip: true,
     labelShadow: true,
+    hideWhilePressed: false,
     labelOffset: [0, 0],
     sound: DEFAULT_SOUND,
   };
@@ -57,6 +59,9 @@ function applySlotTag(flags: SlotFlags, name: string, value = ""): void {
       break;
     case "noshadow":
       flags.labelShadow = false;
+      break;
+    case "hidepressed":
+      flags.hideWhilePressed = true;
       break;
     case "offset":
       flags.labelOffset = parseOffset(value);
@@ -86,11 +91,20 @@ export function slotTagsOf(slot: number, options: SlotOptions): string[] {
 function settingsOf(options: SlotOptions): string[] {
   if (options.input) return ["input"];
 
-  const { disabled, tooltip, labelShadow, labelOffset, sound, label } = options;
+  const {
+    disabled,
+    tooltip,
+    labelShadow,
+    hideWhilePressed,
+    labelOffset,
+    sound,
+    label,
+  } = options;
   const settings: string[] = [];
   if (disabled) settings.push("disabled");
   if (tooltip === false) settings.push("notooltip");
   if (labelShadow === false) settings.push("noshadow");
+  if (hideWhilePressed) settings.push("hidepressed");
   if (labelOffset) settings.push(`offset:${labelOffset.join(",")}`);
   if (sound !== undefined) settings.push(`sound:${sound || ""}`);
   if (label !== undefined) settings.push(`label:${label}`);

@@ -138,7 +138,7 @@ Items left in the slots go back to the player on closing, unless `returnInputs` 
 | `onInput`, `onClose` | Commands to run when an input slot changes, and when the screen closes |
 | `returnInputs` | `false` keeps the items of the input slots from going back to the player |
 
-An object in `items` needs `item` and can have `amount`, `name`, `lore`, `commands`, `close`, `label`, `labelOffset`, `labelShadow`, `tooltip`, `disabled` and `sound`.
+An object in `items` needs `item` and can have `amount`, `name`, `lore`, `commands`, `close`, `label`, `labelOffset`, `labelShadow`, `tooltip`, `hideWhilePressed`, `disabled` and `sound`.
 With `"input": true`, it is an input slot that starts with the item.
 
 Commands can use `{player}`, `{key}` and `{slot}`; `onInput` also has `{item}` and `{amount}`, and `onClose` has `{player}` and `{reason}`.

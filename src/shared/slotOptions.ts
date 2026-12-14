@@ -27,6 +27,8 @@ export interface DisplaySlotOptions {
   disabled?: boolean;
   /** Shows the tooltip on hover or tap. Defaults to true. */
   tooltip?: boolean;
+  /** Hides the item until the player lets go of the button, so a pressed button can be drawn behind it. Touch does not use this. */
+  hideWhilePressed?: boolean;
   /** Draws the label with a shadow, as item counts have. Defaults to true. */
   labelShadow?: boolean;
   /** Moves the label from the count's place by `[x, y]` pixels, right and down; whole numbers from -{@link MAX_LABEL_OFFSET} to {@link MAX_LABEL_OFFSET}. */
@@ -53,7 +55,7 @@ function assertInputSlotOptions(options: InputSlotOptions): void {
   );
   if (hasDisplayOption) {
     throw new Error(
-      "label, labelShadow, labelOffset, disabled, tooltip and sound only apply to display slots, not to input slots.",
+      "label, labelShadow, labelOffset, disabled, tooltip, hideWhilePressed and sound only apply to display slots, not to input slots.",
     );
   }
 }

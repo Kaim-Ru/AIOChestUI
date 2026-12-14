@@ -177,6 +177,10 @@ function parseDisplayOptions(json: Record<string, unknown>, path: string) {
     disabled: readOptionalBoolean(json.disabled, `${path}.disabled`),
     tooltip: readOptionalBoolean(json.tooltip, `${path}.tooltip`),
     labelShadow: readOptionalBoolean(json.labelShadow, `${path}.labelShadow`),
+    hideWhilePressed: readOptionalBoolean(
+      json.hideWhilePressed,
+      `${path}.hideWhilePressed`,
+    ),
     labelOffset: readOffset(json.labelOffset, `${path}.labelOffset`),
     sound:
       json.sound === false
