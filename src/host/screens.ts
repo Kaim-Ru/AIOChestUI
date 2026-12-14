@@ -150,6 +150,7 @@ function sameFlags(a: SlotFlags, b: SlotFlags): boolean {
     a.tooltip === b.tooltip &&
     a.labelShadow === b.labelShadow &&
     a.hideWhilePressed === b.hideWhilePressed &&
+    a.buttonSize.join() === b.buttonSize.join() &&
     a.labelOffset.join() === b.labelOffset.join() &&
     a.label === b.label &&
     a.sound === b.sound

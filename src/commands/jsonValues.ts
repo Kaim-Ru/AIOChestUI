@@ -34,7 +34,7 @@ export function readStrings(value: unknown, path: string): string[] {
   return value.map((entry, index) => readString(entry, `${path}[${index}]`));
 }
 
-export function readOffset(
+export function readNumberPair(
   value: unknown,
   path: string,
 ): [number, number] | undefined {
@@ -43,7 +43,7 @@ export function readOffset(
     const [x, y]: unknown[] = value;
     if (typeof x === "number" && typeof y === "number") return [x, y];
   }
-  throw new Error(`${path} must be [x, y].`);
+  throw new Error(`${path} must be a list of two numbers.`);
 }
 
 export function readCount(value: unknown, path: string): number {

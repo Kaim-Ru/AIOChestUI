@@ -90,10 +90,11 @@
   "chestui_display_hover": {
     "type": "panel",
     "$chestui_disabled|default": false,
+    "$chestui_hide_highlight|default": false,
     "controls": [
       {
         "highlight@common.highlight_slot": {
-          "ignored": "$chestui_disabled",
+          "ignored": "($chestui_disabled or $chestui_hide_highlight)",
           "bindings": [
             {
               "binding_name": "#show_persistent_bundle_hover_text",
@@ -157,10 +158,11 @@
   "chestui_display_label_hover": {
     "type": "panel",
     "$chestui_disabled|default": false,
+    "$chestui_hide_highlight|default": false,
     "controls": [
       {
         "highlight@common.highlight_slot": {
-          "ignored": "$chestui_disabled",
+          "ignored": "($chestui_disabled or $chestui_hide_highlight)",
           "bindings": [
             {
               "binding_name": "#show_persistent_bundle_hover_text",
@@ -296,7 +298,7 @@
   // Every press becomes button.drop_all from this slot, which the script reads as a click.
   "chestui_drop_button": {
     "type": "button",
-    "size": [18, 18],
+    "size": ["100%", "100%"],
     "layer": 5,
     "sound_name": "random.click",
     "sound_volume": "$chestui_sound_volume",
@@ -388,12 +390,16 @@
     "hover_control": "hovered",
     "pressed_control": "pressed",
     "controls": [
-      // 5 down, the button's own layer, so the face is as high as in a slot without this button.
-      { "released@$chestui_face": { "layer": -5 } },
+      // 8 down, the layers of the button and its area, so the face is as high as in a slot without this button.
+      { "released@$chestui_face": { "size": [18, 18], "layer": -8 } },
       {
         "hovered": {
           "type": "panel",
-          "controls": [{ "face@$chestui_face": { "layer": -5 } }, { "hover@$chestui_hover": {} }]
+          "controls": [
+            { "face@$chestui_face": { "size": [18, 18], "layer": -8 } },
+            // The highlight would cover a "--big" item, which is drawn below it.
+            { "hover@$chestui_hover": { "$chestui_hide_highlight": true } }
+          ]
         }
       },
       // Like a disabled slot, only the tooltip: the highlight and border would cover what is drawn behind the slot.
@@ -414,10 +420,74 @@
     ]
   },
 
+  // Holds a slot's buttons, which fill it.
+  "chestui_button_area": {
+    "type": "panel",
+    "size": [18, 18]
+  },
+  // The same for buttonSize, above the buttons of the slots it reaches over. The marks for the width less 1 are its binary digits
+  // §d§1, §d§2, §d§4 and §d§8, and those for the height less 1 are §e§1, §e§2 and §e§4. Each binding builds the name of a property below from
+  // "no tooltip?" and "no such mark?" for each digit, and the game then takes that property's value, in pixels. With no tooltip, such as
+  // while the mouse button is down, that is the size saved last.
+  "chestui_sized_button_area@virtual_container.chestui_button_area": {
+    "layer": 3,
+    "property_bag": {
+      "#chestui_wide_truetruetruetruetrue": 18,
+      "#chestui_wide_falsetruetruetruetrue": 18,
+      "#chestui_wide_falsefalsetruetruetrue": 36,
+      "#chestui_wide_falsetruefalsetruetrue": 54,
+      "#chestui_wide_falsefalsefalsetruetrue": 72,
+      "#chestui_wide_falsetruetruefalsetrue": 90,
+      "#chestui_wide_falsefalsetruefalsetrue": 108,
+      "#chestui_wide_falsetruefalsefalsetrue": 126,
+      "#chestui_wide_falsefalsefalsefalsetrue": 144,
+      "#chestui_wide_falsetruetruetruefalse": 162,
+      "#chestui_high_truetruetruetrue": 18,
+      "#chestui_high_falsetruetruetrue": 18,
+      "#chestui_high_falsefalsetruetrue": 36,
+      "#chestui_high_falsetruefalsetrue": 54,
+      "#chestui_high_falsefalsefalsetrue": 72,
+      "#chestui_high_falsetruetruefalse": 90,
+      "#chestui_high_falsefalsetruefalse": 108
+    },
+    "bindings": [
+      {
+        "binding_type": "collection_details",
+        "binding_collection_name": "virtual_container_items"
+      },
+      {
+        "binding_type": "collection",
+        "binding_collection_name": "virtual_container_items",
+        "binding_name": "#hover_text",
+        "binding_name_override": "#chestui_size_text"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "('#chestui_' + ('wide_' + (#chestui_size_text = '') + ((#chestui_size_text - '§c§h§u§i§d§1') = #chestui_size_text) + ((#chestui_size_text - '§c§h§u§i§d§2') = #chestui_size_text) + ((#chestui_size_text - '§c§h§u§i§d§4') = #chestui_size_text) + ((#chestui_size_text - '§c§h§u§i§d§8') = #chestui_size_text)))",
+        "target_property_name": "#size_binding_x_absolute"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "#size_binding_x_absolute",
+        "target_property_name": "#chestui_wide_truetruetruetruetrue"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "('#chestui_' + ('high_' + (#chestui_size_text = '') + ((#chestui_size_text - '§c§h§u§i§e§1') = #chestui_size_text) + ((#chestui_size_text - '§c§h§u§i§e§2') = #chestui_size_text) + ((#chestui_size_text - '§c§h§u§i§e§4') = #chestui_size_text)))",
+        "target_property_name": "#size_binding_y_absolute"
+      },
+      {
+        "binding_type": "view",
+        "source_property_name": "#size_binding_y_absolute",
+        "target_property_name": "#chestui_high_truetruetruetrue"
+      }
+    ]
+  },
+
   // Touch: a tap selects the slot (a radio toggle) to show its tooltip and a use button; $chestui_tip_bindings sets #chestui_tip_text.
   "chestui_touch_select": {
     "type": "toggle",
-    "size": [18, 18],
+    "size": ["100%", "100%"],
     "layer": 5,
     "visible": false,
     "radio_toggle_group": true,
@@ -1072,24 +1142,31 @@
     "$chestui_face": "virtual_container.chestui_display_face",
     "$chestui_hide_while_pressed|default": false,
     "$chestui_drop_button|default": "virtual_container.chestui_drop_button",
+    "$chestui_button_area|default": "virtual_container.chestui_button_area",
     "controls": [
       { "bg@$background_images": { "layer": 1 } },
       { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
       { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
-      { "drop@$chestui_drop_button": {} },
       {
-        "touch_select@virtual_container.chestui_touch_select": {
-          "$chestui_tip_bindings": [
+        "buttons@$chestui_button_area": {
+          "controls": [
+            { "drop@$chestui_drop_button": {} },
             {
-              "binding_type": "collection",
-              "binding_collection_name": "virtual_container_items",
-              "binding_name": "#hover_text",
-              "binding_name_override": "#chestui_raw_hover_text"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((#chestui_raw_hover_text - '\n§5§o§r§c§h§u§i') - '\n§7--big§r')",
-              "target_property_name": "#chestui_tip_text"
+              "touch_select@virtual_container.chestui_touch_select": {
+                "$chestui_tip_bindings": [
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "virtual_container_items",
+                    "binding_name": "#hover_text",
+                    "binding_name_override": "#chestui_raw_hover_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#chestui_raw_hover_text - '\n§5§o§r§c§h§u§i') - '\n§7--big§r')",
+                    "target_property_name": "#chestui_tip_text"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -1106,54 +1183,61 @@
     "$chestui_face": "virtual_container.chestui_display_label_face",
     "$chestui_hide_while_pressed|default": false,
     "$chestui_drop_button|default": "virtual_container.chestui_drop_button",
+    "$chestui_button_area|default": "virtual_container.chestui_button_area",
     "controls": [
       { "bg@$background_images": { "layer": 1 } },
       { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
       { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
       {
-        "drop@$chestui_drop_button": {
-          "$chestui_hover": "virtual_container.chestui_display_label_hover"
-        }
-      },
-      {
-        "touch_select@virtual_container.chestui_touch_select": {
-          "$chestui_tip_bindings": [
+        "buttons@$chestui_button_area": {
+          "controls": [
             {
-              "binding_type": "collection",
-              "binding_collection_name": "virtual_container_items",
-              "binding_name": "#hover_text",
-              "binding_name_override": "#chestui_raw_hover_text",
-              "binding_condition": "visible"
+              "drop@$chestui_drop_button": {
+                "$chestui_hover": "virtual_container.chestui_display_label_hover"
+              }
             },
             {
-              "binding_type": "view",
-              "source_property_name": "('%.6s' * #chestui_raw_hover_text)",
-              "target_property_name": "#chestui_prefix"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "('%.24s' * #chestui_raw_hover_text)",
-              "target_property_name": "#chestui_head"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "((('%.12s' * #chestui_raw_hover_text) - #chestui_prefix) - '§')",
-              "target_property_name": "#chestui_length"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#chestui_raw_hover_text - #chestui_head)",
-              "target_property_name": "#chestui_rest"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(('%.0' + #chestui_length + 's') * #chestui_rest)",
-              "target_property_name": "#chestui_label"
-            },
-            {
-              "binding_type": "view",
-              "source_property_name": "(#chestui_prefix + (((#chestui_raw_hover_text - (#chestui_head + #chestui_label)) - '\n§5§o§r§c§h§u§i') - '\n§7--big§r'))",
-              "target_property_name": "#chestui_tip_text"
+              "touch_select@virtual_container.chestui_touch_select": {
+                "$chestui_tip_bindings": [
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "virtual_container_items",
+                    "binding_name": "#hover_text",
+                    "binding_name_override": "#chestui_raw_hover_text",
+                    "binding_condition": "visible"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "('%.6s' * #chestui_raw_hover_text)",
+                    "target_property_name": "#chestui_prefix"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "('%.24s' * #chestui_raw_hover_text)",
+                    "target_property_name": "#chestui_head"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((('%.12s' * #chestui_raw_hover_text) - #chestui_prefix) - '§')",
+                    "target_property_name": "#chestui_length"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#chestui_raw_hover_text - #chestui_head)",
+                    "target_property_name": "#chestui_rest"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(('%.0' + #chestui_length + 's') * #chestui_rest)",
+                    "target_property_name": "#chestui_label"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#chestui_prefix + (((#chestui_raw_hover_text - (#chestui_head + #chestui_label)) - '\n§5§o§r§c§h§u§i') - '\n§7--big§r'))",
+                    "target_property_name": "#chestui_tip_text"
+                  }
+                ]
+              }
             }
           ]
         }
@@ -1180,11 +1264,13 @@
 
   "chestui_display_slot_hiding@virtual_container.chestui_display_slot": {
     "$chestui_hide_while_pressed": true,
-    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button"
+    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button",
+    "$chestui_button_area": "virtual_container.chestui_sized_button_area"
   },
   "chestui_display_label_slot_hiding@virtual_container.chestui_display_label_slot": {
     "$chestui_hide_while_pressed": true,
-    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button"
+    "$chestui_drop_button": "virtual_container.chestui_hiding_drop_button",
+    "$chestui_button_area": "virtual_container.chestui_sized_button_area"
   },
 
   // Holds what a slot's factory makes. The game reads a new control once before it knows the slot's number, so item, count and

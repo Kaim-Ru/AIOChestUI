@@ -1,4 +1,5 @@
 // The options of a slot, with their limits and checks.
+import { COLUMNS, MAX_ROWS } from "./grid";
 import { utf8Length } from "./text";
 
 // The game reads any JSON UI result that starts with a digit as a number, so a label always starts with "§r".
@@ -29,6 +30,14 @@ export interface DisplaySlotOptions {
   tooltip?: boolean;
   /** Hides the item until the player lets go of the button, so a pressed button can be drawn behind it. Touch does not use this. */
   hideWhilePressed?: boolean;
+  /**
+   * Makes the slot a button of `[width, height]` slots around itself, up to 9 wide and 6 high, for an item drawn that large.
+   * It lies over the slots it reaches, which cannot be clicked there, and hides while pressed as with `hideWhilePressed`.
+   * It spreads the same distance to every side, so an even number ends halfway across slots; a theme that moves the slot
+   * by 9 pixels (`$chestui_slot_<n>_x` and `_y`) lines it up with them.
+   * Does nothing while `disabled`.
+   */
+  buttonSize?: readonly [number, number];
   /** Draws the label with a shadow, as item counts have. Defaults to true. */
   labelShadow?: boolean;
   /** Moves the label from the count's place by `[x, y]` pixels, right and down; whole numbers from -{@link MAX_LABEL_OFFSET} to {@link MAX_LABEL_OFFSET}. */
@@ -55,13 +64,13 @@ function assertInputSlotOptions(options: InputSlotOptions): void {
   );
   if (hasDisplayOption) {
     throw new Error(
-      "label, labelShadow, labelOffset, disabled, tooltip, hideWhilePressed and sound only apply to display slots, not to input slots.",
+      "label, labelShadow, labelOffset, disabled, tooltip, hideWhilePressed, buttonSize and sound only apply to display slots, not to input slots.",
     );
   }
 }
 
 function assertDisplaySlotOptions(options: DisplaySlotOptions): void {
-  const { label, labelOffset } = options;
+  const { label, labelOffset, buttonSize } = options;
   if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES) {
     throw new Error(`label must be at most ${MAX_LABEL_BYTES} UTF-8 bytes.`);
   }
@@ -76,4 +85,19 @@ function assertDisplaySlotOptions(options: DisplaySlotOptions): void {
       `labelOffset must be two whole numbers from -${MAX_LABEL_OFFSET} to ${MAX_LABEL_OFFSET}.`,
     );
   }
+
+  if (buttonSize !== undefined && !isButtonSize(buttonSize)) {
+    throw new Error(
+      `buttonSize must be [width, height] in whole slots, up to ${COLUMNS} wide and ${MAX_ROWS} high.`,
+    );
+  }
+}
+
+export function isButtonSize(size: readonly number[]): boolean {
+  const [width = 0, height = 0] = size;
+  const isCount = (value: number, max: number): boolean =>
+    Number.isInteger(value) && value >= 1 && value <= max;
+  return (
+    size.length === 2 && isCount(width, COLUMNS) && isCount(height, MAX_ROWS)
+  );
 }

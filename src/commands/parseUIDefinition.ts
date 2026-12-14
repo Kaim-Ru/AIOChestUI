@@ -12,7 +12,7 @@ import { errorMessage } from "./errorMessage";
 import {
   isObject,
   readCount,
-  readOffset,
+  readNumberPair,
   readOptionalBoolean,
   readOptionalString,
   readString,
@@ -181,7 +181,8 @@ function parseDisplayOptions(json: Record<string, unknown>, path: string) {
       json.hideWhilePressed,
       `${path}.hideWhilePressed`,
     ),
-    labelOffset: readOffset(json.labelOffset, `${path}.labelOffset`),
+    buttonSize: readNumberPair(json.buttonSize, `${path}.buttonSize`),
+    labelOffset: readNumberPair(json.labelOffset, `${path}.labelOffset`),
     sound:
       json.sound === false
         ? false

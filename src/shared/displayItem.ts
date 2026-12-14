@@ -13,6 +13,9 @@ const DISABLED = `${MARKER}§n§r`;
 const NO_TOOLTIP = `${MARKER}§q§r`;
 const NO_SHADOW = `${MARKER}§s§r`;
 const HIDE_WHILE_PRESSED = `${MARKER}§p§r`;
+// The marks for the width and the height of a button, less 1, as binary digits.
+const widthMark = (digit: number): string => `${MARKER}§d§${digit}§r`;
+const heightMark = (digit: number): string => `${MARKER}§e§${digit}§r`;
 const BLANK_ITEM_ID = "chestui:dummyitem";
 
 // An item can show 20 lines of lore, and the marker takes one.
@@ -37,8 +40,8 @@ export function createDisplayItem(
     (flags.disabled ? DISABLED : "") +
     (flags.tooltip ? "" : NO_TOOLTIP) +
     (flags.labelShadow ? "" : NO_SHADOW) +
-    // The RP has no slot that is both disabled and hiding, as a disabled one is never pressed.
-    (flags.hideWhilePressed && !flags.disabled ? HIDE_WHILE_PRESSED : "");
+    // The RP has no slot that is both disabled and a button, as a disabled one is never pressed.
+    (flags.disabled ? "" : buttonMarks(flags));
   if (!source) {
     return withMarkerLine(new ItemStack(BLANK_ITEM_ID), BLANK + marks);
   }
@@ -48,6 +51,23 @@ export function createDisplayItem(
 
   item.nameTag = labeledName(item, flags.label, flags.labelOffset);
   return withMarkerLine(item, LABELED + marks);
+}
+
+function buttonMarks({ hideWhilePressed, buttonSize }: SlotFlags): string {
+  const [width, height] = buttonSize;
+  const size =
+    binaryDigits(width - 1)
+      .map(widthMark)
+      .join("") +
+    binaryDigits(height - 1)
+      .map(heightMark)
+      .join("");
+  return hideWhilePressed || size ? HIDE_WHILE_PRESSED + size : "";
+}
+
+/** The powers of 2 that add up to `value`, which is below 16. */
+function binaryDigits(value: number): number[] {
+  return [1, 2, 4, 8].filter((digit) => value & digit);
 }
 
 /** A clear item without a marker, which makes the RP forget that the slot was a display slot. */
