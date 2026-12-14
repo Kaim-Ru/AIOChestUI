@@ -135,7 +135,7 @@ Items left in the slots go back to the player on closing, unless `returnInputs` 
 | Key | Value |
 | --- | --- |
 | `layout` | 1-6 rows of 9 characters: a space is an empty slot, `_` an input slot, and any other character a key of `items` |
-| `title`, `theme` | The heading, and the background: `default`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `blue`, `purple`, `pink` or `brown` |
+| `title`, `theme` | The heading, and the background: `default`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `blue`, `purple`, `pink`, `brown` or [one you add](#add-a-theme) |
 | `items` | What each key shows: an item ID, or an object with the keys below |
 | `onInput`, `onClose` | Commands to run when an input slot changes, and when the screen closes |
 | `returnInputs` | `false` keeps the items of the input slots from going back to the player |
@@ -144,6 +144,104 @@ An object in `items` needs `item` and can have `amount`, `name`, `lore`, `comman
 With `"input": true`, it is an input slot that starts with the item.
 
 Commands can use `{player}`, `{key}` and `{slot}`; `onInput` also has `{item}` and `{amount}`, and `onClose` has `{player}` and `{reason}`.
+
+## Add a theme
+
+A theme is a background from your own resource pack.
+
+1. Draw a PNG for each number of rows you use.
+   The easiest start is a copy of `default_1.png` to `default_6.png` in [RP/textures/ui/chestui](RP/textures/ui/chestui).
+2. Put this in `ui/chestui_theme.json` of your resource pack. The path and the file name must stay the same.
+
+   ```json
+   {
+     "namespace": "chestui_theme",
+     "bg": {
+       "modifications": [
+         {
+           "array_name": "controls",
+           "operation": "insert_back",
+           "value": {
+             "ocean@chestui_theme.theme": {
+               "$chestui_theme_name": "ocean",
+               "$chestui_theme_tex_3": "textures/ui/ocean_3"
+             }
+           }
+         }
+       ]
+     }
+   }
+   ```
+
+   For more themes, add one such object to `modifications` for each.
+3. Add your resource pack to the world, above the one of All-in-One ChestUI.
+4. Use it with `.theme("ocean")`, or `'theme':'ocean'` in a command.
+
+[AIOChestUI-Examples](https://github.com/Kaim-Ru/AIOChestUI-Examples/blob/main/RP/ui/chestui_theme.json) has themes made this way.
+
+### Properties of a theme
+
+Only `$chestui_theme_name` is required.
+
+| Property | Default | What it does |
+| --- | --- | --- |
+| `$chestui_theme_name` | | The name to use the theme by: 1-16 lowercase letters or digits, without `rcht` |
+| `$chestui_theme_tex_1` to `$chestui_theme_tex_6` | The default background | The texture for 1 to 6 rows, without `.png` |
+| `$chestui_theme_title_color` | `[0.3, 0.3, 0.3]` | The color of the title, as red, green and blue from 0 to 1 |
+| `$chestui_theme_inventory_color` | `[0.3, 0.3, 0.3]` | The color of "Inventory" |
+| `$chestui_theme_close_color` | `[0.275, 0.271, 0.275]` | The color of the × of the close button |
+| `$chestui_theme_show_title` | `true` | `false` hides the title |
+| `$chestui_theme_show_inventory` | `true` | `false` hides "Inventory" |
+| `$chestui_theme_frames` | `1` | The number of frames of an [animated theme](#animate-a-theme) |
+| `$chestui_theme_fps` | `8` | How many frames show in a second |
+| `$chestui_slot_<n>_x`, `$chestui_slot_<n>_y` | `0` | How far to [move slot `<n>`](#move-slots), in pixels to the right and down |
+
+### Size of the textures
+
+A texture is the dialog with 64px around it, where you can draw outside the dialog. Keep the dialog itself opaque, as the default background is behind it.
+
+| Part | Place from the top left, in pixels |
+| --- | --- |
+| Whole texture | 304 wide, 240 + 18 × rows high |
+| Dialog | From (64, 64), 176 wide, 112 + 18 × rows high |
+| Slots | From (71, 85), each 18 × 18 with its frame |
+| Inventory | From (71, 96 + 18 × rows), 3 rows of 9 slots |
+| Hotbar | From (71, 153 + 18 × rows), 9 slots |
+
+### Move slots
+
+Slots count from 0, left to right and then down. This moves slot 10 by 4px to the right and 12px up:
+
+```json
+"$chestui_slot_10_x": 4,
+"$chestui_slot_10_y": -12
+```
+
+Write only the slots to move, in whole numbers from -1000 to 7999; they can also go outside the dialog.
+Only the item and its clickable area move. The frame around it is part of the texture, so draw it at the new place.
+The numbers apply to every number of rows.
+
+### Animate a theme
+
+Stack the frames from top to bottom in one texture, and set how many there are. They play in a loop.
+
+```json
+"$chestui_theme_tex_3": "textures/ui/ocean_3",
+"$chestui_theme_frames": 8,
+"$chestui_theme_fps": 6
+```
+
+Each frame has the size above, so 8 frames for 3 rows are 304 × 2352px. The width must be exactly 304px.
+Every texture the theme sets needs the same number of frames.
+
+### Draw a pressed button
+
+An item with `hideWhilePressed` or `buttonSize` hides until the player lets go of the button.
+Draw the pressed button in the texture behind it, and it looks pressed for as long as it is held.
+
+```js
+ui.theme("ocean").item("a", new ItemStack("my:button"), { hideWhilePressed: true }, onPress);
+```
 
 ## Develop
 
