@@ -9,7 +9,9 @@
 </p>
 
 <p align="center">
+  <img src="./.github/example_wheel.png" height="240" alt="Wheel example">
   <img src="./.github/example_shop.png" height="240" alt="Shop example">
+  <br>
   <img src="./.github/example_bag.png" height="240" alt="Saved Bag example">
   <img src="./.github/example_pages.png" height="240" alt="Pages example">
 </p>
