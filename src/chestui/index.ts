@@ -22,5 +22,6 @@ export { MAX_LABEL_BYTES, MAX_LABEL_OFFSET } from "../shared/slotOptions";
 export type {
   DisplaySlotOptions,
   InputSlotOptions,
+  LabelAlign,
   SlotOptions,
 } from "../shared/slotOptions";

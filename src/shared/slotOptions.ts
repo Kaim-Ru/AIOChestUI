@@ -16,6 +16,19 @@ export const labelText = (label: string): string => LABEL_PREFIX + label;
 /** The farthest `labelOffset` moves a label, in pixels; the RP reads each offset plus this as two digits. */
 export const MAX_LABEL_OFFSET = 49;
 
+/** The point of the slot that the same point of the label sits on. */
+export type LabelAlign =
+  "bottom_right" | "top_right" | "bottom_left" | "top_left" | "center";
+
+// The RP knows each one by its place here; the first is the default and has no mark.
+export const LABEL_ALIGNS: readonly LabelAlign[] = [
+  "bottom_right",
+  "top_right",
+  "bottom_left",
+  "top_left",
+  "center",
+];
+
 /** Options for a display slot, which shows an item that players cannot take. */
 export interface DisplaySlotOptions {
   input?: false;
@@ -40,7 +53,12 @@ export interface DisplaySlotOptions {
   buttonSize?: readonly [number, number];
   /** Draws the label with a shadow, as item counts have. Defaults to true. */
   labelShadow?: boolean;
-  /** Moves the label from the count's place by `[x, y]` pixels, right and down; whole numbers from -{@link MAX_LABEL_OFFSET} to {@link MAX_LABEL_OFFSET}. */
+  /**
+   * Which point of the slot the label is lined up with, by the same point of the label: `"bottom_right"` (the count's place,
+   * the default), `"top_right"`, `"bottom_left"`, `"top_left"` or `"center"`.
+   */
+  labelAlign?: LabelAlign;
+  /** Moves the label from where `labelAlign` puts it by `[x, y]` pixels, right and down; whole numbers from -{@link MAX_LABEL_OFFSET} to {@link MAX_LABEL_OFFSET}. */
   labelOffset?: readonly [number, number];
   /** The sound ID played to the player who clicks, `"random.click"` unless set; `false` plays nothing. */
   sound?: string | false;
@@ -64,15 +82,19 @@ function assertInputSlotOptions(options: InputSlotOptions): void {
   );
   if (hasDisplayOption) {
     throw new Error(
-      "label, labelShadow, labelOffset, disabled, tooltip, hideWhilePressed, buttonSize and sound only apply to display slots, not to input slots.",
+      "label, labelShadow, labelAlign, labelOffset, disabled, tooltip, hideWhilePressed, buttonSize and sound only apply to display slots, not to input slots.",
     );
   }
 }
 
 function assertDisplaySlotOptions(options: DisplaySlotOptions): void {
-  const { label, labelOffset, buttonSize } = options;
+  const { label, labelAlign, labelOffset, buttonSize } = options;
   if (label !== undefined && utf8Length(label) > MAX_LABEL_BYTES) {
     throw new Error(`label must be at most ${MAX_LABEL_BYTES} UTF-8 bytes.`);
+  }
+
+  if (labelAlign !== undefined && !LABEL_ALIGNS.includes(labelAlign)) {
+    throw new Error(`labelAlign must be one of ${LABEL_ALIGNS.join(", ")}.`);
   }
 
   const isOffsetInRange = (value: number): boolean =>

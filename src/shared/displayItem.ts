@@ -1,6 +1,6 @@
 // Makes and checks the items that display slots show, with the markers the RP reads.
 import { ItemStack } from "@minecraft/server";
-import { labelText, MAX_LABEL_OFFSET } from "./slotOptions";
+import { LABEL_ALIGNS, labelText, MAX_LABEL_OFFSET } from "./slotOptions";
 import { SlotFlags } from "./slotTags";
 import { utf8Length } from "./text";
 
@@ -16,6 +16,8 @@ const HIDE_WHILE_PRESSED = `${MARKER}§p§r`;
 // The marks for the width and the height of a button, less 1, as binary digits.
 const widthMark = (digit: number): string => `${MARKER}§d§${digit}§r`;
 const heightMark = (digit: number): string => `${MARKER}§e§${digit}§r`;
+// The mark of a labelAlign other than the default, by its place in LABEL_ALIGNS.
+const alignMark = (place: number): string => `${MARKER}§a§${place}§r`;
 const BLANK_ITEM_ID = "chestui:dummyitem";
 
 // An item can show 20 lines of lore, and the marker takes one.
@@ -50,7 +52,11 @@ export function createDisplayItem(
   if (flags.label === undefined) return withMarkerLine(item, DISPLAY + marks);
 
   item.nameTag = labeledName(item, flags.label, flags.labelOffset);
-  return withMarkerLine(item, LABELED + marks);
+  const align = LABEL_ALIGNS.indexOf(flags.labelAlign);
+  return withMarkerLine(
+    item,
+    LABELED + marks + (align > 0 ? alignMark(align) : ""),
+  );
 }
 
 function buttonMarks({ hideWhilePressed, buttonSize }: SlotFlags): string {

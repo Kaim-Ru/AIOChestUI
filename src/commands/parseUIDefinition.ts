@@ -5,6 +5,7 @@ import { assertKey, assertRows } from "../shared/grid";
 import {
   assertSlotOptions,
   DisplaySlotOptions,
+  LabelAlign,
   SlotOptions,
 } from "../shared/slotOptions";
 import { assertTheme, assertTitle, DEFAULT_THEME } from "../shared/theme";
@@ -182,6 +183,9 @@ function parseDisplayOptions(json: Record<string, unknown>, path: string) {
       `${path}.hideWhilePressed`,
     ),
     buttonSize: readNumberPair(json.buttonSize, `${path}.buttonSize`),
+    // assertSlotOptions rejects any other text.
+    labelAlign: readOptionalString(json.labelAlign, `${path}.labelAlign`) as
+      LabelAlign | undefined,
     labelOffset: readNumberPair(json.labelOffset, `${path}.labelOffset`),
     sound:
       json.sound === false

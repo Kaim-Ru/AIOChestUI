@@ -843,6 +843,9 @@
   "chestui_display_label_face": {
     "type": "panel",
     "size": ["100%", "100%"],
+    // Which point of the label sits on the same point of the slot; anchors cannot be bound, so each labelAlign is its own variant.
+    "$chestui_label_anchor|default": "bottom_right",
+    "$chestui_label_nudge|default": [0, 1],
     "controls": [
       {
         "item_renderer@virtual_container.chestui_item_renderer": {
@@ -855,12 +858,12 @@
       { "durability_bar@common.durability_bar": { "layer": 20 } },
       { "storage_bar@common.storage_bar": { "layer": 20 } },
       {
-        // A 1px panel in the slot's bottom right, so that anchored offsets inside it count in pixels.
+        // A 1px panel at the slot's anchor point, so that anchored offsets inside it count in pixels.
         "chestui_label_anchor": {
           "type": "panel",
           "size": [1, 1],
-          "anchor_from": "bottom_right",
-          "anchor_to": "bottom_right",
+          "anchor_from": "$chestui_label_anchor",
+          "anchor_to": "$chestui_label_anchor",
           "controls": [
             {
               // Works out the label's x offset alone: one control holding a longer chain propagated past the game's depth limit.
@@ -987,7 +990,7 @@
             {
               // Everything that draws the label, moved as one by labelOffset; vanilla uses anchored offsets on panels of fixed size.
               // An anchored offset counts in the parent's size and grows away from the anchor, so this panel sits top-left in a
-              // 1px parent (dividing in the binding crashed the game); the labels are anchored to its bottom right as they were to the slot's.
+              // 1px parent (dividing in the binding crashed the game); the labels are anchored to it as they would be to the slot.
               "chestui_label_area": {
                 "type": "panel",
                 "size": ["100%", "100%"],
@@ -1107,9 +1110,9 @@
                     "chestui_label": {
                       "type": "label",
                       "size": ["default", "default"],
-                      "offset": [0, 1],
-                      "anchor_from": "bottom_right",
-                      "anchor_to": "bottom_right",
+                      "offset": "$chestui_label_nudge",
+                      "anchor_from": "$chestui_label_anchor",
+                      "anchor_to": "$chestui_label_anchor",
                       "layer": 27,
                       "shadow": true,
                       "color": "$item_stack_count_color",
@@ -1136,9 +1139,9 @@
                     "chestui_label_flat": {
                       "type": "label",
                       "size": ["default", "default"],
-                      "offset": [0, 1],
-                      "anchor_from": "bottom_right",
-                      "anchor_to": "bottom_right",
+                      "offset": "$chestui_label_nudge",
+                      "anchor_from": "$chestui_label_anchor",
+                      "anchor_to": "$chestui_label_anchor",
                       "layer": 27,
                       "shadow": false,
                       "color": "$item_stack_count_color",
@@ -1437,6 +1440,66 @@
   "chestui_label_hiding_variant@virtual_container.chestui_slot_variant": {
     "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding"
   },
+  "chestui_label_top_right_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot",
+    "$chestui_label_anchor": "top_right",
+    "$chestui_label_nudge": [0, 0]
+  },
+  "chestui_label_disabled_top_right_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled",
+    "$chestui_label_anchor": "top_right",
+    "$chestui_label_nudge": [0, 0]
+  },
+  "chestui_label_hiding_top_right_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding",
+    "$chestui_label_anchor": "top_right",
+    "$chestui_label_nudge": [0, 0]
+  },
+  "chestui_label_bottom_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot",
+    "$chestui_label_anchor": "bottom_left",
+    "$chestui_label_nudge": [1, 1]
+  },
+  "chestui_label_disabled_bottom_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled",
+    "$chestui_label_anchor": "bottom_left",
+    "$chestui_label_nudge": [1, 1]
+  },
+  "chestui_label_hiding_bottom_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding",
+    "$chestui_label_anchor": "bottom_left",
+    "$chestui_label_nudge": [1, 1]
+  },
+  "chestui_label_top_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot",
+    "$chestui_label_anchor": "top_left",
+    "$chestui_label_nudge": [1, 0]
+  },
+  "chestui_label_disabled_top_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled",
+    "$chestui_label_anchor": "top_left",
+    "$chestui_label_nudge": [1, 0]
+  },
+  "chestui_label_hiding_top_left_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding",
+    "$chestui_label_anchor": "top_left",
+    "$chestui_label_nudge": [1, 0]
+  },
+  "chestui_label_center_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot",
+    "$chestui_label_anchor": "center",
+    "$chestui_label_nudge": [0, 0]
+  },
+  "chestui_label_disabled_center_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled",
+    "$chestui_label_anchor": "center",
+    "$chestui_label_nudge": [0, 0]
+  },
+  "chestui_label_hiding_center_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding",
+    "$chestui_label_anchor": "center",
+    "$chestui_label_nudge": [0, 0]
+  },
 
   // Picks the variant from the last non-empty tooltip, so a press never turns a display slot into a vanilla one;
   // a slot with no item is always a normal slot, so an input slot that a script empties stays usable.
@@ -1514,7 +1577,8 @@
                 ],
                 "controls": [
                   // Makes only the variant the slot needs. The binding builds the name of a property below from the answers to
-                  // "no tooltip?", "unmarked?", "unlabeled?", "enabled?" and "shown while pressed?", and the game then takes that property's value.
+                  // "no tooltip?", "unmarked?", "unlabeled?", "enabled?", "shown while pressed?" and "not aligned to point 1-4?" (labelAlign),
+                  // and the game then takes that property's value.
                   // With no tooltip, such as while the mouse button is down, that is the variant saved last.
                   {
                     "chestui_slot_maker": {
@@ -1530,27 +1594,83 @@
                           "display_hiding": "@virtual_container.chestui_display_hiding_variant",
                           "label": "@virtual_container.chestui_label_variant",
                           "label_disabled": "@virtual_container.chestui_label_disabled_variant",
-                          "label_hiding": "@virtual_container.chestui_label_hiding_variant"
+                          "label_hiding": "@virtual_container.chestui_label_hiding_variant",
+                          "label_top_right": "@virtual_container.chestui_label_top_right_variant",
+                          "label_disabled_top_right": "@virtual_container.chestui_label_disabled_top_right_variant",
+                          "label_hiding_top_right": "@virtual_container.chestui_label_hiding_top_right_variant",
+                          "label_bottom_left": "@virtual_container.chestui_label_bottom_left_variant",
+                          "label_disabled_bottom_left": "@virtual_container.chestui_label_disabled_bottom_left_variant",
+                          "label_hiding_bottom_left": "@virtual_container.chestui_label_hiding_bottom_left_variant",
+                          "label_top_left": "@virtual_container.chestui_label_top_left_variant",
+                          "label_disabled_top_left": "@virtual_container.chestui_label_disabled_top_left_variant",
+                          "label_hiding_top_left": "@virtual_container.chestui_label_hiding_top_left_variant",
+                          "label_center": "@virtual_container.chestui_label_center_variant",
+                          "label_disabled_center": "@virtual_container.chestui_label_disabled_center_variant",
+                          "label_hiding_center": "@virtual_container.chestui_label_hiding_center_variant"
                         },
                         "factory_variables": ["$background_images"]
                       },
                       "property_bag": {
                         "#collection_length": 0,
-                        "#chestui_variant_truetruetruetruetrue": ["normal"],
-                        "#chestui_variant_falsetruetruetruetrue": ["normal"],
-                        "#chestui_variant_falsefalsetruetruetrue": ["display"],
-                        "#chestui_variant_falsefalsetruefalsetrue": [
+                        "#chestui_variant_truetruetruetruetruetruetruetruetrue": [
+                          "normal"
+                        ],
+                        "#chestui_variant_falsetruetruetruetruetruetruetruetrue": [
+                          "normal"
+                        ],
+                        "#chestui_variant_falsefalsetruetruetruetruetruetruetrue": [
+                          "display"
+                        ],
+                        "#chestui_variant_falsefalsetruefalsetruetruetruetruetrue": [
                           "display_disabled"
                         ],
-                        "#chestui_variant_falsefalsetruetruefalse": [
+                        "#chestui_variant_falsefalsetruetruefalsetruetruetruetrue": [
                           "display_hiding"
                         ],
-                        "#chestui_variant_falsefalsefalsetruetrue": ["label"],
-                        "#chestui_variant_falsefalsefalsefalsetrue": [
+                        "#chestui_variant_falsefalsefalsetruetruetruetruetruetrue": [
+                          "label"
+                        ],
+                        "#chestui_variant_falsefalsefalsefalsetruetruetruetruetrue": [
                           "label_disabled"
                         ],
-                        "#chestui_variant_falsefalsefalsetruefalse": [
+                        "#chestui_variant_falsefalsefalsetruefalsetruetruetruetrue": [
                           "label_hiding"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruetruefalsetruetruetrue": [
+                          "label_top_right"
+                        ],
+                        "#chestui_variant_falsefalsefalsefalsetruefalsetruetruetrue": [
+                          "label_disabled_top_right"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruefalsefalsetruetruetrue": [
+                          "label_hiding_top_right"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruetruetruefalsetruetrue": [
+                          "label_bottom_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsefalsetruetruefalsetruetrue": [
+                          "label_disabled_bottom_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruefalsetruefalsetruetrue": [
+                          "label_hiding_bottom_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruetruetruetruefalsetrue": [
+                          "label_top_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsefalsetruetruetruefalsetrue": [
+                          "label_disabled_top_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruefalsetruetruefalsetrue": [
+                          "label_hiding_top_left"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruetruetruetruetruefalse": [
+                          "label_center"
+                        ],
+                        "#chestui_variant_falsefalsefalsefalsetruetruetruetruefalse": [
+                          "label_disabled_center"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruefalsetruetruetruefalse": [
+                          "label_hiding_center"
                         ]
                       },
                       "bindings": [
@@ -1562,13 +1682,13 @@
                         },
                         {
                           "binding_type": "view",
-                          "source_property_name": "('#chestui_' + ('variant_' + (#chestui_any_hover_text = '') + ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§p') = #chestui_any_hover_text)))",
+                          "source_property_name": "('#chestui_' + ('variant_' + (#chestui_any_hover_text = '') + ((#chestui_any_hover_text - '§c§h§u§i') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§t') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§n') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§p') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§a§1') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§a§2') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§a§3') = #chestui_any_hover_text) + ((#chestui_any_hover_text - '§c§h§u§i§a§4') = #chestui_any_hover_text)))",
                           "target_property_name": "#collection_length"
                         },
                         {
                           "binding_type": "view",
                           "source_property_name": "#collection_length",
-                          "target_property_name": "#chestui_variant_truetruetruetruetrue"
+                          "target_property_name": "#chestui_variant_truetruetruetruetruetruetruetruetrue"
                         }
                       ]
                     }

@@ -1,10 +1,16 @@
 // Converts the options of a slot into tags, and tags back into what the slot is.
 import { MAX_SLOTS } from "./grid";
-import { isButtonSize, MAX_LABEL_OFFSET, SlotOptions } from "./slotOptions";
+import {
+  isButtonSize,
+  LABEL_ALIGNS,
+  LabelAlign,
+  MAX_LABEL_OFFSET,
+  SlotOptions,
+} from "./slotOptions";
 
 // What a slot is, written as tags such as "chestui:3:offset:1,2".
 const SLOT_TAG =
-  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|hidepressed|size|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
+  /^chestui:(?<slot>\d+):(?<name>input|disabled|notooltip|noshadow|hidepressed|size|align|offset|label|sound)(?::(?<value>[\s\S]*))?$/;
 const DEFAULT_SOUND = "random.click";
 
 export interface SlotFlags {
@@ -14,6 +20,7 @@ export interface SlotFlags {
   labelShadow: boolean;
   hideWhilePressed: boolean;
   buttonSize: readonly [number, number];
+  labelAlign: LabelAlign;
   labelOffset: readonly [number, number];
   label?: string;
   // Empty plays nothing.
@@ -43,6 +50,7 @@ function defaultSlotFlags(): SlotFlags {
     labelShadow: true,
     hideWhilePressed: false,
     buttonSize: [1, 1],
+    labelAlign: "bottom_right",
     labelOffset: [0, 0],
     sound: DEFAULT_SOUND,
   };
@@ -68,6 +76,9 @@ function applySlotTag(flags: SlotFlags, name: string, value = ""): void {
     case "size":
       flags.buttonSize = parseButtonSize(value);
       break;
+    case "align":
+      flags.labelAlign = parseLabelAlign(value);
+      break;
     case "offset":
       flags.labelOffset = parseOffset(value);
       break;
@@ -78,6 +89,10 @@ function applySlotTag(flags: SlotFlags, name: string, value = ""): void {
       flags.sound = value;
       break;
   }
+}
+
+function parseLabelAlign(text: string): LabelAlign {
+  return LABEL_ALIGNS.find((align) => align === text) ?? "bottom_right";
 }
 
 // Offsets written by hand into a tag are kept within what the RP can read.
@@ -107,6 +122,7 @@ function settingsOf(options: SlotOptions): string[] {
     labelShadow,
     hideWhilePressed,
     buttonSize,
+    labelAlign,
     labelOffset,
     sound,
     label,
@@ -117,6 +133,7 @@ function settingsOf(options: SlotOptions): string[] {
   if (labelShadow === false) settings.push("noshadow");
   if (hideWhilePressed) settings.push("hidepressed");
   if (buttonSize) settings.push(`size:${buttonSize.join(",")}`);
+  if (labelAlign) settings.push(`align:${labelAlign}`);
   if (labelOffset) settings.push(`offset:${labelOffset.join(",")}`);
   if (sound !== undefined) settings.push(`sound:${sound || ""}`);
   if (label !== undefined) settings.push(`label:${label}`);
