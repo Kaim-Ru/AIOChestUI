@@ -60,9 +60,19 @@
           "offset": [-66, 66],
           "controls": [
             // Black at 1 - 0xae / 0xc6 darkens vanilla's #c6c6c6 panel to its hover #aeaeae.
-            { "default@chestui_theme.close_image": { "$chestui_close_shade": 0 } },
-            { "hover@chestui_theme.close_image": { "$chestui_close_shade": 0.121 } },
-            { "pressed@chestui_theme.close_image": { "$chestui_close_shade": 0.121 } }
+            {
+              "default@chestui_theme.close_image": { "$chestui_close_shade": 0 }
+            },
+            {
+              "hover@chestui_theme.close_image": {
+                "$chestui_close_shade": 0.121
+              }
+            },
+            {
+              "pressed@chestui_theme.close_image": {
+                "$chestui_close_shade": 0.121
+              }
+            }
           ]
         }
       }
@@ -97,10 +107,7 @@
   },
   "theme": {
     "type": "panel",
-    "size": [
-      "100%",
-      "100%"
-    ],
+    "size": ["100%", "100%"],
     "layer": 1,
     "$chestui_theme_name|default": "",
     // How far each slot is from its usual place, in pixels to the right and down.
@@ -251,24 +258,114 @@
               "$chestui_theme_tex_4",
               "$chestui_theme_tex_5",
               "$chestui_theme_tex_6",
-              "$chestui_slot_0_x", "$chestui_slot_0_y", "$chestui_slot_1_x", "$chestui_slot_1_y", "$chestui_slot_2_x", "$chestui_slot_2_y",
-              "$chestui_slot_3_x", "$chestui_slot_3_y", "$chestui_slot_4_x", "$chestui_slot_4_y", "$chestui_slot_5_x", "$chestui_slot_5_y",
-              "$chestui_slot_6_x", "$chestui_slot_6_y", "$chestui_slot_7_x", "$chestui_slot_7_y", "$chestui_slot_8_x", "$chestui_slot_8_y",
-              "$chestui_slot_9_x", "$chestui_slot_9_y", "$chestui_slot_10_x", "$chestui_slot_10_y", "$chestui_slot_11_x", "$chestui_slot_11_y",
-              "$chestui_slot_12_x", "$chestui_slot_12_y", "$chestui_slot_13_x", "$chestui_slot_13_y", "$chestui_slot_14_x", "$chestui_slot_14_y",
-              "$chestui_slot_15_x", "$chestui_slot_15_y", "$chestui_slot_16_x", "$chestui_slot_16_y", "$chestui_slot_17_x", "$chestui_slot_17_y",
-              "$chestui_slot_18_x", "$chestui_slot_18_y", "$chestui_slot_19_x", "$chestui_slot_19_y", "$chestui_slot_20_x", "$chestui_slot_20_y",
-              "$chestui_slot_21_x", "$chestui_slot_21_y", "$chestui_slot_22_x", "$chestui_slot_22_y", "$chestui_slot_23_x", "$chestui_slot_23_y",
-              "$chestui_slot_24_x", "$chestui_slot_24_y", "$chestui_slot_25_x", "$chestui_slot_25_y", "$chestui_slot_26_x", "$chestui_slot_26_y",
-              "$chestui_slot_27_x", "$chestui_slot_27_y", "$chestui_slot_28_x", "$chestui_slot_28_y", "$chestui_slot_29_x", "$chestui_slot_29_y",
-              "$chestui_slot_30_x", "$chestui_slot_30_y", "$chestui_slot_31_x", "$chestui_slot_31_y", "$chestui_slot_32_x", "$chestui_slot_32_y",
-              "$chestui_slot_33_x", "$chestui_slot_33_y", "$chestui_slot_34_x", "$chestui_slot_34_y", "$chestui_slot_35_x", "$chestui_slot_35_y",
-              "$chestui_slot_36_x", "$chestui_slot_36_y", "$chestui_slot_37_x", "$chestui_slot_37_y", "$chestui_slot_38_x", "$chestui_slot_38_y",
-              "$chestui_slot_39_x", "$chestui_slot_39_y", "$chestui_slot_40_x", "$chestui_slot_40_y", "$chestui_slot_41_x", "$chestui_slot_41_y",
-              "$chestui_slot_42_x", "$chestui_slot_42_y", "$chestui_slot_43_x", "$chestui_slot_43_y", "$chestui_slot_44_x", "$chestui_slot_44_y",
-              "$chestui_slot_45_x", "$chestui_slot_45_y", "$chestui_slot_46_x", "$chestui_slot_46_y", "$chestui_slot_47_x", "$chestui_slot_47_y",
-              "$chestui_slot_48_x", "$chestui_slot_48_y", "$chestui_slot_49_x", "$chestui_slot_49_y", "$chestui_slot_50_x", "$chestui_slot_50_y",
-              "$chestui_slot_51_x", "$chestui_slot_51_y", "$chestui_slot_52_x", "$chestui_slot_52_y", "$chestui_slot_53_x", "$chestui_slot_53_y"
+              "$chestui_slot_0_x",
+              "$chestui_slot_0_y",
+              "$chestui_slot_1_x",
+              "$chestui_slot_1_y",
+              "$chestui_slot_2_x",
+              "$chestui_slot_2_y",
+              "$chestui_slot_3_x",
+              "$chestui_slot_3_y",
+              "$chestui_slot_4_x",
+              "$chestui_slot_4_y",
+              "$chestui_slot_5_x",
+              "$chestui_slot_5_y",
+              "$chestui_slot_6_x",
+              "$chestui_slot_6_y",
+              "$chestui_slot_7_x",
+              "$chestui_slot_7_y",
+              "$chestui_slot_8_x",
+              "$chestui_slot_8_y",
+              "$chestui_slot_9_x",
+              "$chestui_slot_9_y",
+              "$chestui_slot_10_x",
+              "$chestui_slot_10_y",
+              "$chestui_slot_11_x",
+              "$chestui_slot_11_y",
+              "$chestui_slot_12_x",
+              "$chestui_slot_12_y",
+              "$chestui_slot_13_x",
+              "$chestui_slot_13_y",
+              "$chestui_slot_14_x",
+              "$chestui_slot_14_y",
+              "$chestui_slot_15_x",
+              "$chestui_slot_15_y",
+              "$chestui_slot_16_x",
+              "$chestui_slot_16_y",
+              "$chestui_slot_17_x",
+              "$chestui_slot_17_y",
+              "$chestui_slot_18_x",
+              "$chestui_slot_18_y",
+              "$chestui_slot_19_x",
+              "$chestui_slot_19_y",
+              "$chestui_slot_20_x",
+              "$chestui_slot_20_y",
+              "$chestui_slot_21_x",
+              "$chestui_slot_21_y",
+              "$chestui_slot_22_x",
+              "$chestui_slot_22_y",
+              "$chestui_slot_23_x",
+              "$chestui_slot_23_y",
+              "$chestui_slot_24_x",
+              "$chestui_slot_24_y",
+              "$chestui_slot_25_x",
+              "$chestui_slot_25_y",
+              "$chestui_slot_26_x",
+              "$chestui_slot_26_y",
+              "$chestui_slot_27_x",
+              "$chestui_slot_27_y",
+              "$chestui_slot_28_x",
+              "$chestui_slot_28_y",
+              "$chestui_slot_29_x",
+              "$chestui_slot_29_y",
+              "$chestui_slot_30_x",
+              "$chestui_slot_30_y",
+              "$chestui_slot_31_x",
+              "$chestui_slot_31_y",
+              "$chestui_slot_32_x",
+              "$chestui_slot_32_y",
+              "$chestui_slot_33_x",
+              "$chestui_slot_33_y",
+              "$chestui_slot_34_x",
+              "$chestui_slot_34_y",
+              "$chestui_slot_35_x",
+              "$chestui_slot_35_y",
+              "$chestui_slot_36_x",
+              "$chestui_slot_36_y",
+              "$chestui_slot_37_x",
+              "$chestui_slot_37_y",
+              "$chestui_slot_38_x",
+              "$chestui_slot_38_y",
+              "$chestui_slot_39_x",
+              "$chestui_slot_39_y",
+              "$chestui_slot_40_x",
+              "$chestui_slot_40_y",
+              "$chestui_slot_41_x",
+              "$chestui_slot_41_y",
+              "$chestui_slot_42_x",
+              "$chestui_slot_42_y",
+              "$chestui_slot_43_x",
+              "$chestui_slot_43_y",
+              "$chestui_slot_44_x",
+              "$chestui_slot_44_y",
+              "$chestui_slot_45_x",
+              "$chestui_slot_45_y",
+              "$chestui_slot_46_x",
+              "$chestui_slot_46_y",
+              "$chestui_slot_47_x",
+              "$chestui_slot_47_y",
+              "$chestui_slot_48_x",
+              "$chestui_slot_48_y",
+              "$chestui_slot_49_x",
+              "$chestui_slot_49_y",
+              "$chestui_slot_50_x",
+              "$chestui_slot_50_y",
+              "$chestui_slot_51_x",
+              "$chestui_slot_51_y",
+              "$chestui_slot_52_x",
+              "$chestui_slot_52_y",
+              "$chestui_slot_53_x",
+              "$chestui_slot_53_y"
             ]
           },
           "property_bag": {
@@ -427,29 +524,20 @@
   },
   "bg": {
     "type": "panel",
-    "size": [
-      "100% + 128px",
-      "100% + 128px"
-    ],
+    "size": ["100% + 128px", "100% + 128px"],
     "anchor_from": "center",
     "anchor_to": "center",
     "controls": [
       {
         "base": {
           "type": "panel",
-          "size": [
-            "100%",
-            "100%"
-          ],
+          "size": ["100%", "100%"],
           "layer": 0,
           "controls": [
             {
               "default_1": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_1",
                 "visible": "$container_rows_1"
               }
@@ -457,10 +545,7 @@
             {
               "default_2": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_2",
                 "visible": "$container_rows_2"
               }
@@ -468,10 +553,7 @@
             {
               "default_3": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_3",
                 "visible": "$container_rows_3"
               }
@@ -479,10 +561,7 @@
             {
               "default_4": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_4",
                 "visible": "$container_rows_4"
               }
@@ -490,10 +569,7 @@
             {
               "default_5": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_5",
                 "visible": "$container_rows_5"
               }
@@ -501,10 +577,7 @@
             {
               "default_6": {
                 "type": "image",
-                "size": [
-                  "100%",
-                  "100%"
-                ],
+                "size": ["100%", "100%"],
                 "texture": "textures/ui/chestui/default_6",
                 "visible": "$container_rows_6"
               }
@@ -533,7 +606,9 @@
                                 "chestui_slot_places": {
                                   "type": "panel",
                                   "size": [0, 0],
-                                  "property_bag": { "#chestui_places": "[00x2000y2000][01x2000y2000][02x2000y2000][03x2000y2000][04x2000y2000][05x2000y2000][06x2000y2000][07x2000y2000][08x2000y2000][09x2000y2000][10x2000y2000][11x2000y2000][12x2000y2000][13x2000y2000][14x2000y2000][15x2000y2000][16x2000y2000][17x2000y2000][18x2000y2000][19x2000y2000][20x2000y2000][21x2000y2000][22x2000y2000][23x2000y2000][24x2000y2000][25x2000y2000][26x2000y2000][27x2000y2000][28x2000y2000][29x2000y2000][30x2000y2000][31x2000y2000][32x2000y2000][33x2000y2000][34x2000y2000][35x2000y2000][36x2000y2000][37x2000y2000][38x2000y2000][39x2000y2000][40x2000y2000][41x2000y2000][42x2000y2000][43x2000y2000][44x2000y2000][45x2000y2000][46x2000y2000][47x2000y2000][48x2000y2000][49x2000y2000][50x2000y2000][51x2000y2000][52x2000y2000][53x2000y2000]" }
+                                  "property_bag": {
+                                    "#chestui_places": "[00x2000y2000][01x2000y2000][02x2000y2000][03x2000y2000][04x2000y2000][05x2000y2000][06x2000y2000][07x2000y2000][08x2000y2000][09x2000y2000][10x2000y2000][11x2000y2000][12x2000y2000][13x2000y2000][14x2000y2000][15x2000y2000][16x2000y2000][17x2000y2000][18x2000y2000][19x2000y2000][20x2000y2000][21x2000y2000][22x2000y2000][23x2000y2000][24x2000y2000][25x2000y2000][26x2000y2000][27x2000y2000][28x2000y2000][29x2000y2000][30x2000y2000][31x2000y2000][32x2000y2000][33x2000y2000][34x2000y2000][35x2000y2000][36x2000y2000][37x2000y2000][38x2000y2000][39x2000y2000][40x2000y2000][41x2000y2000][42x2000y2000][43x2000y2000][44x2000y2000][45x2000y2000][46x2000y2000][47x2000y2000][48x2000y2000][49x2000y2000][50x2000y2000][51x2000y2000][52x2000y2000][53x2000y2000]"
+                                  }
                                 }
                               }
                             ]

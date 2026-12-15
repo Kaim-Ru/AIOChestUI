@@ -31,12 +31,36 @@
   "desktop_panel": {
     "type": "panel",
     "variables": [
-      { "requires": "$container_rows_1", "$container_root_size": [176, 130], "$container_top_half_size": ["100%", 42] },
-      { "requires": "$container_rows_2", "$container_root_size": [176, 148], "$container_top_half_size": ["100%", 60] },
-      { "requires": "$container_rows_3", "$container_root_size": [176, 166], "$container_top_half_size": ["100%", 78] },
-      { "requires": "$container_rows_4", "$container_root_size": [176, 184], "$container_top_half_size": ["100%", 96] },
-      { "requires": "$container_rows_5", "$container_root_size": [176, 202], "$container_top_half_size": ["100%", 114] },
-      { "requires": "$container_rows_6", "$container_root_size": [176, 220], "$container_top_half_size": ["100%", 132] }
+      {
+        "requires": "$container_rows_1",
+        "$container_root_size": [176, 130],
+        "$container_top_half_size": ["100%", 42]
+      },
+      {
+        "requires": "$container_rows_2",
+        "$container_root_size": [176, 148],
+        "$container_top_half_size": ["100%", 60]
+      },
+      {
+        "requires": "$container_rows_3",
+        "$container_root_size": [176, 166],
+        "$container_top_half_size": ["100%", 78]
+      },
+      {
+        "requires": "$container_rows_4",
+        "$container_root_size": [176, 184],
+        "$container_top_half_size": ["100%", 96]
+      },
+      {
+        "requires": "$container_rows_5",
+        "$container_root_size": [176, 202],
+        "$container_top_half_size": ["100%", 114]
+      },
+      {
+        "requires": "$container_rows_6",
+        "$container_root_size": [176, 220],
+        "$container_top_half_size": ["100%", 132]
+      }
     ],
     "controls": [
       { "container_gamepad_helpers@common.container_gamepad_helpers": {} },
@@ -55,21 +79,40 @@
           "size": "$container_root_size",
           "layer": 1,
           "controls": [
-            { "common_panel@common.common_panel": { "$dialog_background": "chestui_theme.bg", "$show_close_button": false } },
+            {
+              "common_panel@common.common_panel": {
+                "$dialog_background": "chestui_theme.bg",
+                "$show_close_button": false
+              }
+            },
             {
               "container_panel": {
                 "type": "panel",
                 "layer": 5,
                 "controls": [
                   { "panel_top_half@virtual_container.panel_top_half": {} },
-                  { "inventory_panel_bottom_half@virtual_container.chestui_inventory_half": {} },
-                  { "hotbar_grid@common.hotbar_grid_template": { "$background_images": "common.empty_panel" } },
-                  { "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {} },
-                  { "flying_item_renderer@common.flying_item_renderer": { "layer": 15 } }
+                  {
+                    "inventory_panel_bottom_half@virtual_container.chestui_inventory_half": {}
+                  },
+                  {
+                    "hotbar_grid@common.hotbar_grid_template": {
+                      "$background_images": "common.empty_panel"
+                    }
+                  },
+                  {
+                    "inventory_take_progress_icon_button@common.inventory_take_progress_icon_button": {}
+                  },
+                  {
+                    "flying_item_renderer@common.flying_item_renderer": {
+                      "layer": 15
+                    }
+                  }
                 ]
               }
             },
-            { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+            {
+              "inventory_selected_icon_button@common.inventory_selected_icon_button": {}
+            },
             { "gamepad_cursor@common.gamepad_cursor_button": {} }
           ]
         }
@@ -731,7 +774,14 @@
       {
         "plain": {
           "type": "panel",
-          "controls": [{ "item@common.item_renderer": { "size": ["100%", "100%"], "layer": 0 } }],
+          "controls": [
+            {
+              "item@common.item_renderer": {
+                "size": ["100%", "100%"],
+                "layer": 0
+              }
+            }
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -749,7 +799,14 @@
           "type": "panel",
           "layer": -5,
           "visible": false,
-          "controls": [{ "item@common.item_renderer": { "size": ["100%", "100%"], "layer": 0 } }],
+          "controls": [
+            {
+              "item@common.item_renderer": {
+                "size": ["100%", "100%"],
+                "layer": 0
+              }
+            }
+          ],
           "bindings": [
             {
               "binding_type": "view",
@@ -805,325 +862,334 @@
           "anchor_from": "bottom_right",
           "anchor_to": "bottom_right",
           "controls": [
-          {
-            // Works out the label's x offset alone: one control holding a longer chain propagated past the game's depth limit.
-            // It is held as format codes ("§4§7"), which no number reading touches; the last step drops "§", which turns the
-            // digits into a number, and takes off the 50 the BP added.
-            "chestui_offset_x": {
-              "type": "panel",
-              "size": [0, 0],
-              "property_bag": { "#chestui_x_prev": "" },
-              "bindings": [
-                {
-                  "binding_type": "collection",
-                  "binding_collection_name": "virtual_container_items",
-                  "binding_name": "#hover_text",
-                  "binding_name_override": "#chestui_raw_hover_text"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(('%.18s' * #chestui_raw_hover_text) - ('%.12s' * #chestui_raw_hover_text))",
-                  "target_property_name": "#chestui_x_now"
-                },
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_x_memory",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_x_prev",
-                  "target_property_name": "#chestui_x_prev"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(((((((('%.99' + ('x' + (#chestui_x_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
-                  "target_property_name": "#chestui_keep_format"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(#chestui_x_now + (#chestui_keep_format * #chestui_x_prev))",
-                  "target_property_name": "#chestui_x_held"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "((#chestui_x_held - '§') - 50)",
-                  "target_property_name": "#chestui_x"
-                }
-              ]
-            }
-          },
-          {
-            "chestui_offset_x_memory": {
-              "type": "panel",
-              "size": [0, 0],
-              "property_bag": { "#chestui_x_prev": "" },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_x",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_x_held",
-                  "target_property_name": "#chestui_x_prev"
-                }
-              ]
-            }
-          },
-          {
-            // Works out the label's y offset alone: one control holding a longer chain propagated past the game's depth limit.
-            // It is held as format codes ("§4§7"), which no number reading touches; the last step drops "§", which turns the
-            // digits into a number, and takes off the 50 the BP added.
-            "chestui_offset_y": {
-              "type": "panel",
-              "size": [0, 0],
-              "property_bag": { "#chestui_y_prev": "" },
-              "bindings": [
-                {
-                  "binding_type": "collection",
-                  "binding_collection_name": "virtual_container_items",
-                  "binding_name": "#hover_text",
-                  "binding_name_override": "#chestui_raw_hover_text"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(('%.24s' * #chestui_raw_hover_text) - ('%.18s' * #chestui_raw_hover_text))",
-                  "target_property_name": "#chestui_y_now"
-                },
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_y_memory",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_y_prev",
-                  "target_property_name": "#chestui_y_prev"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(((((((('%.99' + ('x' + (#chestui_y_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
-                  "target_property_name": "#chestui_keep_format"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "(#chestui_y_now + (#chestui_keep_format * #chestui_y_prev))",
-                  "target_property_name": "#chestui_y_held"
-                },
-                {
-                  "binding_type": "view",
-                  "source_property_name": "((#chestui_y_held - '§') - 50)",
-                  "target_property_name": "#chestui_y"
-                }
-              ]
-            }
-          },
-          {
-            "chestui_offset_y_memory": {
-              "type": "panel",
-              "size": [0, 0],
-              "property_bag": { "#chestui_y_prev": "" },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_y",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_y_held",
-                  "target_property_name": "#chestui_y_prev"
-                }
-              ]
-            }
-          },
-          {
-            // Everything that draws the label, moved as one by labelOffset; vanilla uses anchored offsets on panels of fixed size.
-            // An anchored offset counts in the parent's size and grows away from the anchor, so this panel sits top-left in a
-            // 1px parent (dividing in the binding crashed the game); the labels are anchored to its bottom right as they were to the slot's.
-            "chestui_label_area": {
-              "type": "panel",
-              "size": ["100%", "100%"],
-              "anchor_from": "top_left",
-              "anchor_to": "top_left",
-              "use_anchored_offset": true,
-              "property_bag": { "#anchored_offset_value_x": 0.0, "#anchored_offset_value_y": 0.0 },
-              "bindings": [
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_x",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_x",
-                  "target_property_name": "#anchored_offset_value_x"
-                },
-                {
-                  "binding_type": "view",
-                  "source_control_name": "chestui_offset_y",
-                  "resolve_sibling_scope": true,
-                  "source_property_name": "#chestui_y",
-                  "target_property_name": "#anchored_offset_value_y"
-                }
-              ],
-              "controls": [
-              {
-                // Works out the label and whether it has a shadow; chestui_label or chestui_label_flat draws it.
-                "chestui_label_source": {
-                  "type": "panel",
-                  "size": [0, 0],
-                  "property_bag": { "#chestui_label_prev": "", "#chestui_flat_prev": false },
-                  // While the current label is empty (the tooltip empties while a mouse button is down), the previous one from chestui_label_memory is shown.
-                  // No step may start with a digit, since every result is re-read with strtol; '%.0' keeps an empty length from meaning the whole text.
-                  "bindings": [
-                    {
-                      "binding_type": "collection",
-                      "binding_collection_name": "virtual_container_items",
-                      "binding_name": "#hover_text",
-                      "binding_name_override": "#chestui_raw_hover_text"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "((('%.12s' * #chestui_raw_hover_text) - ('%.6s' * #chestui_raw_hover_text)) - '§')",
-                      "target_property_name": "#chestui_length"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(#chestui_raw_hover_text - ('%.24s' * #chestui_raw_hover_text))",
-                      "target_property_name": "#chestui_rest"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(('%.0' + #chestui_length + 's') * #chestui_rest)",
-                      "target_property_name": "#chestui_label_now"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_memory",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_label_prev",
-                      "target_property_name": "#chestui_label_prev"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_memory",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_flat_prev",
-                      "target_property_name": "#chestui_flat_prev"
-                    },
-                    // §s in the marker line asks for no shadow; while the tooltip is empty, the previous answer holds.
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(((#chestui_label_now = '') and #chestui_flat_prev) or ((not (#chestui_label_now = '')) and (not ((#chestui_raw_hover_text - '§c§h§u§i§s') = #chestui_raw_hover_text))))",
-                      "target_property_name": "#chestui_flat"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(((((((('%.99' + ('x' + (#chestui_label_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
-                      "target_property_name": "#chestui_keep_format"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "(#chestui_label_now + (#chestui_keep_format * #chestui_label_prev))",
-                      "target_property_name": "#chestui_label"
-                    },
-                    // Hidden while the slot is empty, such as right after a click drops the item; the label itself is kept.
-                    {
-                      "binding_type": "collection",
-                      "binding_collection_name": "virtual_container_items",
-                      "binding_name": "#item_id_aux",
-                      "binding_name_override": "#chestui_item_id"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "((#chestui_item_id = 0) or (#chestui_item_id = -1))",
-                      "target_property_name": "#chestui_no_item"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "((not #chestui_no_item) and (not #chestui_flat))",
-                      "target_property_name": "#chestui_shadow_visible"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_property_name": "((not #chestui_no_item) and #chestui_flat)",
-                      "target_property_name": "#chestui_flat_visible"
-                    }
-                  ]
-                }
-              },
-              {
-                "chestui_label": {
-                  "type": "label",
-                  "size": ["default", "default"],
-                  "offset": [0, 1],
-                  "anchor_from": "bottom_right",
-                  "anchor_to": "bottom_right",
-                  "layer": 27,
-                  "shadow": true,
-                  "color": "$item_stack_count_color",
-                  "text": "#chestui_label",
-                  "bindings": [
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_label",
-                      "target_property_name": "#chestui_label"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_shadow_visible",
-                      "target_property_name": "#visible"
-                    }
-                  ]
-                }
-              },
-              {
-                "chestui_label_flat": {
-                  "type": "label",
-                  "size": ["default", "default"],
-                  "offset": [0, 1],
-                  "anchor_from": "bottom_right",
-                  "anchor_to": "bottom_right",
-                  "layer": 27,
-                  "shadow": false,
-                  "color": "$item_stack_count_color",
-                  "text": "#chestui_label",
-                  "bindings": [
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_label",
-                      "target_property_name": "#chestui_label"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_flat_visible",
-                      "target_property_name": "#visible"
-                    }
-                  ]
-                }
-              },
-              {
-                "chestui_label_memory": {
-                  "type": "panel",
-                  "size": [0, 0],
-                  "property_bag": { "#chestui_label_prev": "", "#chestui_flat_prev": false },
-                  "bindings": [
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_label",
-                      "target_property_name": "#chestui_label_prev"
-                    },
-                    {
-                      "binding_type": "view",
-                      "source_control_name": "chestui_label_source",
-                      "resolve_sibling_scope": true,
-                      "source_property_name": "#chestui_flat",
-                      "target_property_name": "#chestui_flat_prev"
-                    }
-                  ]
-                }
+            {
+              // Works out the label's x offset alone: one control holding a longer chain propagated past the game's depth limit.
+              // It is held as format codes ("§4§7"), which no number reading touches; the last step drops "§", which turns the
+              // digits into a number, and takes off the 50 the BP added.
+              "chestui_offset_x": {
+                "type": "panel",
+                "size": [0, 0],
+                "property_bag": { "#chestui_x_prev": "" },
+                "bindings": [
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "virtual_container_items",
+                    "binding_name": "#hover_text",
+                    "binding_name_override": "#chestui_raw_hover_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(('%.18s' * #chestui_raw_hover_text) - ('%.12s' * #chestui_raw_hover_text))",
+                    "target_property_name": "#chestui_x_now"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_x_memory",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_x_prev",
+                    "target_property_name": "#chestui_x_prev"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((((((('%.99' + ('x' + (#chestui_x_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
+                    "target_property_name": "#chestui_keep_format"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#chestui_x_now + (#chestui_keep_format * #chestui_x_prev))",
+                    "target_property_name": "#chestui_x_held"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#chestui_x_held - '§') - 50)",
+                    "target_property_name": "#chestui_x"
+                  }
+                ]
               }
-              ]
+            },
+            {
+              "chestui_offset_x_memory": {
+                "type": "panel",
+                "size": [0, 0],
+                "property_bag": { "#chestui_x_prev": "" },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_x",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_x_held",
+                    "target_property_name": "#chestui_x_prev"
+                  }
+                ]
+              }
+            },
+            {
+              // Works out the label's y offset alone: one control holding a longer chain propagated past the game's depth limit.
+              // It is held as format codes ("§4§7"), which no number reading touches; the last step drops "§", which turns the
+              // digits into a number, and takes off the 50 the BP added.
+              "chestui_offset_y": {
+                "type": "panel",
+                "size": [0, 0],
+                "property_bag": { "#chestui_y_prev": "" },
+                "bindings": [
+                  {
+                    "binding_type": "collection",
+                    "binding_collection_name": "virtual_container_items",
+                    "binding_name": "#hover_text",
+                    "binding_name_override": "#chestui_raw_hover_text"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(('%.24s' * #chestui_raw_hover_text) - ('%.18s' * #chestui_raw_hover_text))",
+                    "target_property_name": "#chestui_y_now"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_y_memory",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_y_prev",
+                    "target_property_name": "#chestui_y_prev"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(((((((('%.99' + ('x' + (#chestui_y_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
+                    "target_property_name": "#chestui_keep_format"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "(#chestui_y_now + (#chestui_keep_format * #chestui_y_prev))",
+                    "target_property_name": "#chestui_y_held"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_property_name": "((#chestui_y_held - '§') - 50)",
+                    "target_property_name": "#chestui_y"
+                  }
+                ]
+              }
+            },
+            {
+              "chestui_offset_y_memory": {
+                "type": "panel",
+                "size": [0, 0],
+                "property_bag": { "#chestui_y_prev": "" },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_y",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_y_held",
+                    "target_property_name": "#chestui_y_prev"
+                  }
+                ]
+              }
+            },
+            {
+              // Everything that draws the label, moved as one by labelOffset; vanilla uses anchored offsets on panels of fixed size.
+              // An anchored offset counts in the parent's size and grows away from the anchor, so this panel sits top-left in a
+              // 1px parent (dividing in the binding crashed the game); the labels are anchored to its bottom right as they were to the slot's.
+              "chestui_label_area": {
+                "type": "panel",
+                "size": ["100%", "100%"],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "use_anchored_offset": true,
+                "property_bag": {
+                  "#anchored_offset_value_x": 0.0,
+                  "#anchored_offset_value_y": 0.0
+                },
+                "bindings": [
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_x",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_x",
+                    "target_property_name": "#anchored_offset_value_x"
+                  },
+                  {
+                    "binding_type": "view",
+                    "source_control_name": "chestui_offset_y",
+                    "resolve_sibling_scope": true,
+                    "source_property_name": "#chestui_y",
+                    "target_property_name": "#anchored_offset_value_y"
+                  }
+                ],
+                "controls": [
+                  {
+                    // Works out the label and whether it has a shadow; chestui_label or chestui_label_flat draws it.
+                    "chestui_label_source": {
+                      "type": "panel",
+                      "size": [0, 0],
+                      "property_bag": {
+                        "#chestui_label_prev": "",
+                        "#chestui_flat_prev": false
+                      },
+                      // While the current label is empty (the tooltip empties while a mouse button is down), the previous one from chestui_label_memory is shown.
+                      // No step may start with a digit, since every result is re-read with strtol; '%.0' keeps an empty length from meaning the whole text.
+                      "bindings": [
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "virtual_container_items",
+                          "binding_name": "#hover_text",
+                          "binding_name_override": "#chestui_raw_hover_text"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((('%.12s' * #chestui_raw_hover_text) - ('%.6s' * #chestui_raw_hover_text)) - '§')",
+                          "target_property_name": "#chestui_length"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#chestui_raw_hover_text - ('%.24s' * #chestui_raw_hover_text))",
+                          "target_property_name": "#chestui_rest"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(('%.0' + #chestui_length + 's') * #chestui_rest)",
+                          "target_property_name": "#chestui_label_now"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_memory",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_label_prev",
+                          "target_property_name": "#chestui_label_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_memory",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_flat_prev",
+                          "target_property_name": "#chestui_flat_prev"
+                        },
+                        // §s in the marker line asks for no shadow; while the tooltip is empty, the previous answer holds.
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((#chestui_label_now = '') and #chestui_flat_prev) or ((not (#chestui_label_now = '')) and (not ((#chestui_raw_hover_text - '§c§h§u§i§s') = #chestui_raw_hover_text))))",
+                          "target_property_name": "#chestui_flat"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(((((((('%.99' + ('x' + (#chestui_label_now = ''))) + 'y') - 'xtruey') - 'truexy') - '99xfalsey') - '99falsexy') + '0s')",
+                          "target_property_name": "#chestui_keep_format"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "(#chestui_label_now + (#chestui_keep_format * #chestui_label_prev))",
+                          "target_property_name": "#chestui_label"
+                        },
+                        // Hidden while the slot is empty, such as right after a click drops the item; the label itself is kept.
+                        {
+                          "binding_type": "collection",
+                          "binding_collection_name": "virtual_container_items",
+                          "binding_name": "#item_id_aux",
+                          "binding_name_override": "#chestui_item_id"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((#chestui_item_id = 0) or (#chestui_item_id = -1))",
+                          "target_property_name": "#chestui_no_item"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((not #chestui_no_item) and (not #chestui_flat))",
+                          "target_property_name": "#chestui_shadow_visible"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_property_name": "((not #chestui_no_item) and #chestui_flat)",
+                          "target_property_name": "#chestui_flat_visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "chestui_label": {
+                      "type": "label",
+                      "size": ["default", "default"],
+                      "offset": [0, 1],
+                      "anchor_from": "bottom_right",
+                      "anchor_to": "bottom_right",
+                      "layer": 27,
+                      "shadow": true,
+                      "color": "$item_stack_count_color",
+                      "text": "#chestui_label",
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_label",
+                          "target_property_name": "#chestui_label"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_shadow_visible",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "chestui_label_flat": {
+                      "type": "label",
+                      "size": ["default", "default"],
+                      "offset": [0, 1],
+                      "anchor_from": "bottom_right",
+                      "anchor_to": "bottom_right",
+                      "layer": 27,
+                      "shadow": false,
+                      "color": "$item_stack_count_color",
+                      "text": "#chestui_label",
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_label",
+                          "target_property_name": "#chestui_label"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_flat_visible",
+                          "target_property_name": "#visible"
+                        }
+                      ]
+                    }
+                  },
+                  {
+                    "chestui_label_memory": {
+                      "type": "panel",
+                      "size": [0, 0],
+                      "property_bag": {
+                        "#chestui_label_prev": "",
+                        "#chestui_flat_prev": false
+                      },
+                      "bindings": [
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_label",
+                          "target_property_name": "#chestui_label_prev"
+                        },
+                        {
+                          "binding_type": "view",
+                          "source_control_name": "chestui_label_source",
+                          "resolve_sibling_scope": true,
+                          "source_property_name": "#chestui_flat",
+                          "target_property_name": "#chestui_flat_prev"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
             }
-          }
           ]
         }
       }
@@ -1146,7 +1212,11 @@
     "controls": [
       { "bg@$background_images": { "layer": 1 } },
       { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
-      { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
+      {
+        "touch_face@virtual_container.chestui_touch_face": {
+          "ignored": "(not $chestui_hide_while_pressed)"
+        }
+      },
       {
         "buttons@$chestui_button_area": {
           "controls": [
@@ -1187,7 +1257,11 @@
     "controls": [
       { "bg@$background_images": { "layer": 1 } },
       { "face@$chestui_face": { "ignored": "$chestui_hide_while_pressed" } },
-      { "touch_face@virtual_container.chestui_touch_face": { "ignored": "(not $chestui_hide_while_pressed)" } },
+      {
+        "touch_face@virtual_container.chestui_touch_face": {
+          "ignored": "(not $chestui_hide_while_pressed)"
+        }
+      },
       {
         "buttons@$chestui_button_area": {
           "controls": [
@@ -1342,13 +1416,27 @@
     ],
     "controls": [{ "slot@$chestui_variant": {} }]
   },
-  "chestui_normal_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_normal_slot" },
-  "chestui_display_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot" },
-  "chestui_display_disabled_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot_disabled" },
-  "chestui_display_hiding_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_slot_hiding" },
-  "chestui_label_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot" },
-  "chestui_label_disabled_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled" },
-  "chestui_label_hiding_variant@virtual_container.chestui_slot_variant": { "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding" },
+  "chestui_normal_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_normal_slot"
+  },
+  "chestui_display_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_slot"
+  },
+  "chestui_display_disabled_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_slot_disabled"
+  },
+  "chestui_display_hiding_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_slot_hiding"
+  },
+  "chestui_label_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot"
+  },
+  "chestui_label_disabled_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_disabled"
+  },
+  "chestui_label_hiding_variant@virtual_container.chestui_slot_variant": {
+    "$chestui_variant": "virtual_container.chestui_display_label_slot_hiding"
+  },
 
   // Picks the variant from the last non-empty tooltip, so a press never turns a display slot into a vanilla one;
   // a slot with no item is always a normal slot, so an input slot that a script empties stays usable.
@@ -1451,11 +1539,19 @@
                         "#chestui_variant_truetruetruetruetrue": ["normal"],
                         "#chestui_variant_falsetruetruetruetrue": ["normal"],
                         "#chestui_variant_falsefalsetruetruetrue": ["display"],
-                        "#chestui_variant_falsefalsetruefalsetrue": ["display_disabled"],
-                        "#chestui_variant_falsefalsetruetruefalse": ["display_hiding"],
+                        "#chestui_variant_falsefalsetruefalsetrue": [
+                          "display_disabled"
+                        ],
+                        "#chestui_variant_falsefalsetruetruefalse": [
+                          "display_hiding"
+                        ],
                         "#chestui_variant_falsefalsefalsetruetrue": ["label"],
-                        "#chestui_variant_falsefalsefalsefalsetrue": ["label_disabled"],
-                        "#chestui_variant_falsefalsefalsetruefalse": ["label_hiding"]
+                        "#chestui_variant_falsefalsefalsefalsetrue": [
+                          "label_disabled"
+                        ],
+                        "#chestui_variant_falsefalsefalsetruefalse": [
+                          "label_hiding"
+                        ]
                       },
                       "bindings": [
                         {
@@ -1503,7 +1599,9 @@
     "anchor_from": "top_left",
     "controls": [
       {
-        "container_label@virtual_container.container_label": { "visible": false }
+        "container_label@virtual_container.container_label": {
+          "visible": false
+        }
       },
       {
         "item_grid@virtual_container.chestui_item_grid": {

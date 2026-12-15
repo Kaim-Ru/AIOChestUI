@@ -35,7 +35,9 @@ import { ChestUI } from "./chestui.js";
 // One layout is used as it is.
 new ChestUI(["a   b    "])
   .title("Shop")
-  .item("a", new ItemStack("minecraft:diamond"), ({ player }) => player.sendMessage("Diamond"))
+  .item("a", new ItemStack("minecraft:diamond"), ({ player }) =>
+    player.sendMessage("Diamond"),
+  )
   .item("b", new ItemStack("minecraft:emerald"))
   .onClick(({ player, key }) => player.sendMessage(`Clicked ${key}`))
   .show(player);
@@ -57,13 +59,13 @@ After a restart, a ChestUI with the same ID takes the kept one over: its input s
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `/chestui:open <players> <json_or_id>` | Opens a UI from JSON, or one you added by its ID |
+| Command                                     | What it does                                                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `/chestui:open <players> <json_or_id>`      | Opens a UI from JSON, or one you added by its ID                                                      |
 | `/chestui:add <id> <json> [saved] [shared]` | Adds a UI under an ID; `saved` keeps the items players put in, and `shared` makes one UI for everyone |
-| `/chestui:remove <id>` | Removes a UI, with the items in it |
-| `/chestui:close <players>` | Closes the UI of the players |
-| `/chestui:ids` | Lists the IDs of the saved UIs |
+| `/chestui:remove <id>`                      | Removes a UI, with the items in it                                                                    |
+| `/chestui:close <players>`                  | Closes the UI of the players                                                                          |
+| `/chestui:ids`                              | Lists the IDs of the saved UIs                                                                        |
 
 Write the JSON between `"`, with `'` inside it. Each block below is one command to paste into the chat.
 
@@ -132,13 +134,13 @@ Items left in the slots go back to the player on closing, unless `returnInputs` 
 
 ### What the JSON can have
 
-| Key | Value |
-| --- | --- |
-| `layout` | 1-6 rows of 9 characters: a space is an empty slot, `_` an input slot, and any other character a key of `items` |
-| `title`, `theme` | The heading, and the background: `default`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `blue`, `purple`, `pink`, `brown` or [one you add](#add-a-theme) |
-| `items` | What each key shows: an item ID, or an object with the keys below |
-| `onInput`, `onClose` | Commands to run when an input slot changes, and when the screen closes |
-| `returnInputs` | `false` keeps the items of the input slots from going back to the player |
+| Key                  | Value                                                                                                                                                            |
+| -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout`             | 1-6 rows of 9 characters: a space is an empty slot, `_` an input slot, and any other character a key of `items`                                                  |
+| `title`, `theme`     | The heading, and the background: `default`, `red`, `orange`, `yellow`, `lime`, `green`, `cyan`, `blue`, `purple`, `pink`, `brown` or [one you add](#add-a-theme) |
+| `items`              | What each key shows: an item ID, or an object with the keys below                                                                                                |
+| `onInput`, `onClose` | Commands to run when an input slot changes, and when the screen closes                                                                                           |
+| `returnInputs`       | `false` keeps the items of the input slots from going back to the player                                                                                         |
 
 An object in `items` needs `item` and can have `amount`, `name`, `lore`, `commands`, `close`, `label`, `labelOffset`, `labelShadow`, `tooltip`, `hideWhilePressed`, `buttonSize`, `disabled` and `sound`.
 With `"input": true`, it is an input slot that starts with the item.
@@ -174,6 +176,7 @@ A theme is a background from your own resource pack.
    ```
 
    For more themes, add one such object to `modifications` for each.
+
 3. Add your resource pack to the world, above the one of All-in-One ChestUI.
 4. Use it with `.theme("ocean")`, or `'theme':'ocean'` in a command.
 
@@ -183,30 +186,30 @@ A theme is a background from your own resource pack.
 
 Only `$chestui_theme_name` is required.
 
-| Property | Default | What it does |
-| --- | --- | --- |
-| `$chestui_theme_name` | | The name to use the theme by: 1-16 lowercase letters or digits, without `rcht` |
-| `$chestui_theme_tex_1` to `$chestui_theme_tex_6` | The default background | The texture for 1 to 6 rows, without `.png` |
-| `$chestui_theme_title_color` | `[0.3, 0.3, 0.3]` | The color of the title, as red, green and blue from 0 to 1 |
-| `$chestui_theme_inventory_color` | `[0.3, 0.3, 0.3]` | The color of "Inventory" |
-| `$chestui_theme_close_color` | `[0.275, 0.271, 0.275]` | The color of the × of the close button |
-| `$chestui_theme_show_title` | `true` | `false` hides the title |
-| `$chestui_theme_show_inventory` | `true` | `false` hides "Inventory" |
-| `$chestui_theme_frames` | `1` | The number of frames of an [animated theme](#animate-a-theme) |
-| `$chestui_theme_fps` | `8` | How many frames show in a second |
-| `$chestui_slot_<n>_x`, `$chestui_slot_<n>_y` | `0` | How far to [move slot `<n>`](#move-slots), in pixels to the right and down |
+| Property                                         | Default                 | What it does                                                                   |
+| ------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------ |
+| `$chestui_theme_name`                            |                         | The name to use the theme by: 1-16 lowercase letters or digits, without `rcht` |
+| `$chestui_theme_tex_1` to `$chestui_theme_tex_6` | The default background  | The texture for 1 to 6 rows, without `.png`                                    |
+| `$chestui_theme_title_color`                     | `[0.3, 0.3, 0.3]`       | The color of the title, as red, green and blue from 0 to 1                     |
+| `$chestui_theme_inventory_color`                 | `[0.3, 0.3, 0.3]`       | The color of "Inventory"                                                       |
+| `$chestui_theme_close_color`                     | `[0.275, 0.271, 0.275]` | The color of the × of the close button                                         |
+| `$chestui_theme_show_title`                      | `true`                  | `false` hides the title                                                        |
+| `$chestui_theme_show_inventory`                  | `true`                  | `false` hides "Inventory"                                                      |
+| `$chestui_theme_frames`                          | `1`                     | The number of frames of an [animated theme](#animate-a-theme)                  |
+| `$chestui_theme_fps`                             | `8`                     | How many frames show in a second                                               |
+| `$chestui_slot_<n>_x`, `$chestui_slot_<n>_y`     | `0`                     | How far to [move slot `<n>`](#move-slots), in pixels to the right and down     |
 
 ### Size of the textures
 
 A texture is the dialog with 64px around it, where you can draw outside the dialog. Keep the dialog itself opaque, as the default background is behind it.
 
-| Part | Place from the top left, in pixels |
-| --- | --- |
-| Whole texture | 304 wide, 240 + 18 × rows high |
-| Dialog | From (64, 64), 176 wide, 112 + 18 × rows high |
-| Slots | From (71, 85), each 18 × 18 with its frame |
-| Inventory | From (71, 96 + 18 × rows), 3 rows of 9 slots |
-| Hotbar | From (71, 153 + 18 × rows), 9 slots |
+| Part          | Place from the top left, in pixels            |
+| ------------- | --------------------------------------------- |
+| Whole texture | 304 wide, 240 + 18 × rows high                |
+| Dialog        | From (64, 64), 176 wide, 112 + 18 × rows high |
+| Slots         | From (71, 85), each 18 × 18 with its frame    |
+| Inventory     | From (71, 96 + 18 × rows), 3 rows of 9 slots  |
+| Hotbar        | From (71, 153 + 18 × rows), 9 slots           |
 
 ### Move slots
 
@@ -240,7 +243,12 @@ An item with `hideWhilePressed` or `buttonSize` hides until the player lets go o
 Draw the pressed button in the texture behind it, and it looks pressed for as long as it is held.
 
 ```js
-ui.theme("ocean").item("a", new ItemStack("my:button"), { hideWhilePressed: true }, onPress);
+ui.theme("ocean").item(
+  "a",
+  new ItemStack("my:button"),
+  { hideWhilePressed: true },
+  onPress,
+);
 ```
 
 ## Develop
