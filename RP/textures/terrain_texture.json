@@ -37,6 +37,57 @@
     "chestui_slot_blocker_brown": {
       "textures": "textures/blocks/chestui/slot_blocker_brown"
     },
+    "chestui_slot_blocker_glass": {
+      "textures": "textures/blocks/glass"
+    },
+    "chestui_slot_blocker_glass_white": {
+      "textures": "textures/blocks/glass_white"
+    },
+    "chestui_slot_blocker_glass_light_gray": {
+      "textures": "textures/blocks/glass_silver"
+    },
+    "chestui_slot_blocker_glass_gray": {
+      "textures": "textures/blocks/glass_gray"
+    },
+    "chestui_slot_blocker_glass_black": {
+      "textures": "textures/blocks/glass_black"
+    },
+    "chestui_slot_blocker_glass_brown": {
+      "textures": "textures/blocks/glass_brown"
+    },
+    "chestui_slot_blocker_glass_red": {
+      "textures": "textures/blocks/glass_red"
+    },
+    "chestui_slot_blocker_glass_orange": {
+      "textures": "textures/blocks/glass_orange"
+    },
+    "chestui_slot_blocker_glass_yellow": {
+      "textures": "textures/blocks/glass_yellow"
+    },
+    "chestui_slot_blocker_glass_lime": {
+      "textures": "textures/blocks/glass_lime"
+    },
+    "chestui_slot_blocker_glass_green": {
+      "textures": "textures/blocks/glass_green"
+    },
+    "chestui_slot_blocker_glass_cyan": {
+      "textures": "textures/blocks/glass_cyan"
+    },
+    "chestui_slot_blocker_glass_light_blue": {
+      "textures": "textures/blocks/glass_light_blue"
+    },
+    "chestui_slot_blocker_glass_blue": {
+      "textures": "textures/blocks/glass_blue"
+    },
+    "chestui_slot_blocker_glass_purple": {
+      "textures": "textures/blocks/glass_purple"
+    },
+    "chestui_slot_blocker_glass_magenta": {
+      "textures": "textures/blocks/glass_magenta"
+    },
+    "chestui_slot_blocker_glass_pink": {
+      "textures": "textures/blocks/glass_pink"
+    },
     "chestui_slot_blocker_big_3x3": {
       "textures": "textures/blocks/chestui/slot_blocker_big_3x3"
     }

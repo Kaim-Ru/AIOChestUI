@@ -33,6 +33,57 @@
   "chestui:slot_blocker_brown": {
     "sound": "stone"
   },
+  "chestui:slot_blocker_glass": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_white": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_light_gray": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_gray": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_black": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_brown": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_red": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_orange": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_yellow": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_lime": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_green": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_cyan": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_light_blue": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_blue": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_purple": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_magenta": {
+    "sound": "glass"
+  },
+  "chestui:slot_blocker_glass_pink": {
+    "sound": "glass"
+  },
   "chestui:slot_blocker_big_3x3": {
     "sound": "stone"
   }

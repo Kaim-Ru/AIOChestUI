@@ -1,0 +1,57 @@
+{
+  "format_version": "1.26.70",
+  "minecraft:crafting_items_catalog": {
+    "categories": [
+      {
+        "category_name": "construction",
+        "groups": [
+          {
+            "group_identifier": {
+              "icon": "chestui:slot_blocker_glass",
+              "name": "chestui:itemGroup.name.glass_slot_blocker"
+            },
+            "items": [
+              "chestui:slot_blocker_glass",
+              "chestui:slot_blocker_glass_white",
+              "chestui:slot_blocker_glass_light_gray",
+              "chestui:slot_blocker_glass_gray",
+              "chestui:slot_blocker_glass_black",
+              "chestui:slot_blocker_glass_brown",
+              "chestui:slot_blocker_glass_red",
+              "chestui:slot_blocker_glass_orange",
+              "chestui:slot_blocker_glass_yellow",
+              "chestui:slot_blocker_glass_lime",
+              "chestui:slot_blocker_glass_green",
+              "chestui:slot_blocker_glass_cyan",
+              "chestui:slot_blocker_glass_light_blue",
+              "chestui:slot_blocker_glass_blue",
+              "chestui:slot_blocker_glass_purple",
+              "chestui:slot_blocker_glass_magenta",
+              "chestui:slot_blocker_glass_pink"
+            ]
+          },
+          {
+            "group_identifier": {
+              "icon": "chestui:slot_blocker",
+              "name": "chestui:itemGroup.name.slot_blocker"
+            },
+            "items": [
+              "chestui:slot_blocker",
+              "chestui:slot_blocker_red",
+              "chestui:slot_blocker_orange",
+              "chestui:slot_blocker_yellow",
+              "chestui:slot_blocker_lime",
+              "chestui:slot_blocker_green",
+              "chestui:slot_blocker_cyan",
+              "chestui:slot_blocker_blue",
+              "chestui:slot_blocker_purple",
+              "chestui:slot_blocker_pink",
+              "chestui:slot_blocker_brown",
+              "chestui:slot_blocker_big_3x3"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
