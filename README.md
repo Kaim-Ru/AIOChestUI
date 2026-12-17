@@ -213,14 +213,16 @@ A texture is the dialog with 64px around it, where you can draw outside the dial
 
 ### Move slots
 
-Slots count from 0, left to right and then down. This moves slot 10 by 4px to the right and 12px up:
+Slots count from 0, left to right and then down. Each one is placed by its top left, in pixels from the top left of the texture, like the table above.
+This puts slot 10 at (93, 91), 4px to the right of its usual place and 12px up:
 
 ```json
-"$chestui_slot_10_x": 4,
-"$chestui_slot_10_y": -12
+"$chestui_slot_10_x": 93,
+"$chestui_slot_10_y": 91
 ```
 
 Write only the slots to move, in whole numbers from -1000 to 7999; they can also go outside the dialog.
+Slot n is usually at (71 + 18 × (n mod 9), 85 + 18 × ⌊n / 9⌋).
 Only the item and its clickable area move. The frame around it is part of the texture, so draw it at the new place.
 The numbers apply to every number of rows.
 

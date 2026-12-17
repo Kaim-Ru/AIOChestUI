@@ -1505,19 +1505,21 @@
   // a slot with no item is always a normal slot, so an input slot that a script empties stays usable.
   "chestui_slot": {
     "type": "panel",
-    "size": [18, 18],
+    "size": [1, 1],
     "$background_images|default": "common.cell_image_panel",
     "controls": [
       {
-        // An anchored offset counts in the size of the parent, so a parent of 1px makes it count in pixels.
+        // The top left of the theme's texture, 64px out from the dialog's. An anchored offset counts in the size of the parent,
+        // so a parent of 1px makes it count in pixels.
         "origin": {
           "type": "panel",
           "size": [1, 1],
           "anchor_from": "top_left",
           "anchor_to": "top_left",
+          "offset": [-64, -64],
           "controls": [
             {
-              // Moves the slot by what the shown theme says for it (chestui_slot_places in chestui_theme.json).
+              // Puts the slot where the shown theme says (chestui_slot_places in chestui_theme.json), less the grid's 1px per slot.
               "moved": {
                 "type": "panel",
                 "size": [18, 18],
@@ -1571,7 +1573,7 @@
                   },
                   {
                     "binding_type": "view",
-                    "source_property_name": "(((('%.0' + #chestui_y_to + 's') * #chestui_places) - (('%.0' + #chestui_y_from + 's') * #chestui_places)) - 2000)",
+                    "source_property_name": "((((('%.0' + #chestui_y_to + 's') * #chestui_places) - (('%.0' + #chestui_y_from + 's') * #chestui_places)) - 2000) - #collection_index)",
                     "target_property_name": "#anchored_offset_value_y"
                   }
                 ],
@@ -1707,7 +1709,10 @@
       }
     ]
   },
+  // Stacks the slots 1px apart at the dialog's top left, and each slot goes to its own place from there. A grid, since it makes
+  // the slots after the theme, whose places they look for only once; and not 0px apart, as the game then makes only one slot.
   "chestui_item_grid@virtual_container.item_grid": {
+    "size": [1, "default"],
     "grid_item_template": "virtual_container.chestui_slot"
   },
 
@@ -1725,7 +1730,7 @@
       },
       {
         "item_grid@virtual_container.chestui_item_grid": {
-          "offset": [7, 10],
+          "offset": [0, -11],
           "$background_images": "common.empty_panel"
         }
       }
