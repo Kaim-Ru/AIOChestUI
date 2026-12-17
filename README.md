@@ -23,6 +23,7 @@
 ## Install
 
 Download `AIOChestUI_v*.mcaddon` from [Releases](../../releases) and open it, then add both packs to your world.
+It needs Minecraft 1.26.70 or later, with the Beta APIs experiment turned on in the world.
 
 ## Use from another add-on
 
@@ -186,18 +187,18 @@ A theme is a background from your own resource pack.
 
 Only `$chestui_theme_name` is required.
 
-| Property                                         | Default                 | What it does                                                                   |
-| ------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------ |
-| `$chestui_theme_name`                            |                         | The name to use the theme by: 1-16 lowercase letters or digits, without `rcht` |
-| `$chestui_theme_tex_1` to `$chestui_theme_tex_6` | The default background  | The texture for 1 to 6 rows, without `.png`                                    |
-| `$chestui_theme_title_color`                     | `[0.3, 0.3, 0.3]`       | The color of the title, as red, green and blue from 0 to 1                     |
-| `$chestui_theme_inventory_color`                 | `[0.3, 0.3, 0.3]`       | The color of "Inventory"                                                       |
-| `$chestui_theme_close_color`                     | `[0.275, 0.271, 0.275]` | The color of the × of the close button                                         |
-| `$chestui_theme_show_title`                      | `true`                  | `false` hides the title                                                        |
-| `$chestui_theme_show_inventory`                  | `true`                  | `false` hides "Inventory"                                                      |
-| `$chestui_theme_frames`                          | `1`                     | The number of frames of an [animated theme](#animate-a-theme)                  |
-| `$chestui_theme_fps`                             | `8`                     | How many frames show in a second                                               |
-| `$chestui_slot_<n>_x`, `$chestui_slot_<n>_y`     | `0`                     | How far to [move slot `<n>`](#move-slots), in pixels to the right and down     |
+| Property                                         | Default                 | What it does                                                                              |
+| ------------------------------------------------ | ----------------------- | ----------------------------------------------------------------------------------------- |
+| `$chestui_theme_name`                            |                         | The name to use the theme by: 1-16 lowercase letters or digits, without `rcht`            |
+| `$chestui_theme_tex_1` to `$chestui_theme_tex_6` | The default background  | The texture for 1 to 6 rows, without `.png`                                               |
+| `$chestui_theme_title_color`                     | `[0.3, 0.3, 0.3]`       | The color of the title, as red, green and blue from 0 to 1                                |
+| `$chestui_theme_inventory_color`                 | `[0.3, 0.3, 0.3]`       | The color of "Inventory"                                                                  |
+| `$chestui_theme_close_color`                     | `[0.275, 0.271, 0.275]` | The color of the × of the close button                                                    |
+| `$chestui_theme_show_title`                      | `true`                  | `false` hides the title                                                                   |
+| `$chestui_theme_show_inventory`                  | `true`                  | `false` hides "Inventory"                                                                 |
+| `$chestui_theme_frames`                          | `1`                     | The number of frames of an [animated theme](#animate-a-theme)                             |
+| `$chestui_theme_fps`                             | `8`                     | How many frames show in a second                                                          |
+| `$chestui_slot_<n>_x`, `$chestui_slot_<n>_y`     | Its usual place         | Where the top left of [slot `<n>`](#move-slots) is, in pixels from the texture's top left |
 
 ### Size of the textures
 
